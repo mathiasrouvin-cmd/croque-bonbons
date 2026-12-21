@@ -15,7 +15,7 @@ npm start          # http://localhost:3000, base stockée dans data/
 
 **Option A : Supabase + hébergement statique** (configuration actuelle)
 1. La base est installée sur le projet Supabase `croque-bonbons` avec les fichiers de `supabase/migrations/`, dans l'ordre. Pour un autre projet : les exécuter, puis changer `public/config.js`.
-2. Déposer le dossier `public/` sur un hébergeur statique HTTPS (Netlify, Cloudflare Pages, GitHub Pages…).
+2. Le site est servi par GitHub Pages (https://mathiasrouvin-cmd.github.io/croque-bonbons/) depuis la branche `gh-pages`. Pour le mettre à jour : `git subtree push --prefix=public origin gh-pages`.
 
 ### Activer la connexion Google
 Le bouton est toujours visible dans le profil ; il fonctionne une fois ces réglages faits, sans reconstruire l'APK.
