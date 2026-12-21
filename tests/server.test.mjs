@@ -97,9 +97,10 @@ test('Google : création, reconnexion, liaison, jamais de connexion sans mot de 
   const g1 = '11111111-1111-4111-8111-111111111111', g2 = '22222222-2222-4222-8222-222222222222';
   await fails(rpc(db, 'cb_google', {}), /invalide/);
   await fails(as(g1, 'google', {}, 'email'), /invalide/);
-  assert.equal((await as(g1, 'google')).needs_name, true);
-  await fails(as(g1, 'google', { p_name: 'bob' }), /déjà pris/);
-  const r = await as(g1, 'google', { p_name: 'Gigi' }); assert.equal(r.created, true); assert.equal(r.me.password, false);
+  const r = await as(g1, 'google'); assert.equal(r.created, true); assert.match(r.me.name, /^[A-Z][a-z]+\d{4}$/);
+  await fails(rpc(db, 'cb_rename', { p_token: r.token, p_name: 'bob', p_avatar: 1 }), /déjà pris/);
+  await fails(rpc(db, 'cb_rename', { p_token: r.token, p_name: '<b>', p_avatar: 1 }), /Pseudo/);
+  assert.equal((await rpc(db, 'cb_rename', { p_token: r.token, p_name: 'Gigi', p_avatar: 9 })).avatar, 5); assert.equal(r.me.password, false);
   assert.equal((await as(g1, 'google')).me.id, r.me.id);
   for (const p of ['', null, 'x']) assert.match((await rpc(db, 'cb_login', { p_name: 'Gigi', p_password: p })).error, /incorrect/);
   await fails(as(g1, 'google_link', { p_token: T.Bob }), /déjà lié/);

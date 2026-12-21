@@ -18,7 +18,7 @@ npm start          # http://localhost:3000, base stockée dans data/
 2. Déposer le dossier `public/` sur un hébergeur statique HTTPS (Netlify, Cloudflare Pages, GitHub Pages…).
 
 ### Activer la connexion Google
-Le bouton apparaît tout seul dans le jeu une fois ces réglages faits.
+Le bouton est toujours visible dans le profil ; il fonctionne une fois ces réglages faits, sans reconstruire l'APK.
 1. [Google Cloud Console](https://console.cloud.google.com/auth/clients) : créer un client OAuth « Application Web » avec l'URI de redirection `https://jupdsajqorgqyjhhhlxt.supabase.co/auth/v1/callback`. Publier l'écran de consentement, sinon seuls les comptes de test peuvent se connecter.
 2. Supabase, Authentication > Sign In / Providers > Google : activer, coller l'ID client et le secret.
 3. Supabase, Authentication > URL Configuration : dans Redirect URLs, ajouter `croquebonbons://auth` (APK) et l'adresse de la PWA ; mettre cette dernière aussi en Site URL.
