@@ -1,6 +1,6 @@
 // Réseau d'abord, cache en secours : toujours à jour en ligne, jouable hors ligne.
-const CACHE = 'croque-bonbons-v3';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'api.js', 'art.js', 'config.js', 'engine.js', 'game.js', 'fx.js', 'sound.js', 'levels.js', 'ui.js', 'social.js',
+const CACHE = 'croque-bonbons-v4';
+const FILES = ['./', 'index.html', 'confidentialite.html', 'style.css', 'app.js', 'api.js', 'art.js', 'config.js', 'engine.js', 'game.js', 'fx.js', 'sound.js', 'levels.js', 'ui.js', 'social.js',
   'manifest.webmanifest', 'fonts/lilita.woff2', 'fonts/nunito-700.woff2', 'fonts/nunito-900.woff2', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

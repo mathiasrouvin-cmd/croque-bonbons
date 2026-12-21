@@ -84,7 +84,8 @@ export function profileView(root, rerender) {
         const inp = S.me.password === false ? field(`Recopie ton pseudo (${S.me.name})`, { id: 'f-del', autocomplete: 'off' }) : field('Mot de passe', { id: 'f-del', type: 'password', autocomplete: 'current-password' });
         const ok = await modal('Supprimer le compte ?', h('div', {}, h('p', {}, 'Progression, pièces, messages et place dans la guilde seront effacés définitivement.'), inp), [{ label: 'Annuler', value: false, kind: 'ghost' }, { label: 'Supprimer', value: true, kind: 'danger' }]);
         if (ok) guard(null, async () => { await call('delete_account', { p_password: inp.querySelector('input').value }); forget(); toast('Compte supprimé.'); rerender(); });
-      } }, 'Supprimer mon compte')) : authForm(rerender)));
+      } }, 'Supprimer mon compte')) : authForm(rerender),
+    solo ? '' : h('p.center', {}, h('a.link', { href: 'confidentialite.html' }, 'Règles de confidentialité'))));
 }
 
 // ---------- Classement ----------
