@@ -1,0 +1,66 @@
+// Toutes les illustrations sont des SVG dessinés ici.
+export const COLORS = ['#ef2b4f', '#ff8a1e', '#ffd02e', '#2fbf5b', '#2b9cf0', '#a245e0'];
+const DARK = ['#a80d31', '#c4540a', '#d08f00', '#127a37', '#1262b3', '#6a1fa3'];
+export const NAMES = ['fraise', 'orange', 'citron', 'pomme', 'myrtille', 'raisin'];
+const SHAPE = [
+  'M50 88C18 66 9 48 12 32 15 15 38 10 50 28 62 10 85 15 88 32 91 48 82 66 50 88Z',
+  'M50 12A38 38 0 1 1 49.9 12Z',
+  'M50 8 62 34 90 37 69 57 75 86 50 71 25 86 31 57 10 37 38 34Z',
+  'M28 14H72Q86 14 86 28V72Q86 86 72 86H28Q14 86 14 72V28Q14 14 28 14Z',
+  'M50 8C62 28 84 44 84 62A34 29 0 0 1 16 62C16 44 38 28 50 8Z',
+  'M50 9 86 30V70L50 91 14 70V30Z',
+];
+const svg = (inner, box = '0 0 100 100') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${inner}</svg>`;
+let uid = 0;
+export function candy(c, s = null, face = false) {
+  const id = 'g' + ++uid, d = SHAPE[c];
+  let deco = '';
+  if (s === 'h' || s === 'v') {
+    const bars = [18, 38, 58, 78].map(p => s === 'h' ? `<rect x="0" y="${p}" width="100" height="9"/>` : `<rect x="${p - 5}" y="0" width="9" height="100"/>`).join('');
+    deco = `<g clip-path="url(#c${id})" fill="#fff" opacity=".88">${bars}</g>`;
+  }
+  const wrap = s === 'w' ? `<path d="M4 20 24 26 26 6 50 14 74 6 76 26 96 20 88 50 96 80 76 74 74 94 50 86 26 94 24 74 4 80 12 50Z" fill="#fff" stroke="${DARK[c]}" stroke-width="3" stroke-linejoin="round"/>` : '';
+  const eyes = face ? `<g><circle cx="37" cy="50" r="8" fill="#fff"/><circle cx="63" cy="50" r="8" fill="#fff"/><circle cx="39" cy="51" r="4.5" fill="#3a1024"/><circle cx="61" cy="51" r="4.5" fill="#3a1024"/><path d="M40 65Q50 75 60 65" fill="none" stroke="#3a1024" stroke-width="4" stroke-linecap="round"/></g>` : '';
+  return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${wrap}<g ${s === 'w' ? 'transform="translate(17 17) scale(.66)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="4" stroke-linejoin="round"/>${deco}<ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".75" transform="rotate(-28 36 30)"/>${eyes}</g>`);
+}
+const bomb = () => svg(`<circle cx="50" cy="50" r="39" fill="#4a2115" stroke="#2a0f08" stroke-width="4"/>${Array.from({ length: 16 }, (_, i) => {
+  const a = i * 2.4, r = 6 + i * 1.85; return `<rect x="-6" y="-2.6" width="12" height="5.2" rx="2.6" fill="${COLORS[i % 6]}" transform="translate(${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}) rotate(${i * 47})"/>`;
+}).join('')}<ellipse cx="36" cy="26" rx="13" ry="6" fill="#fff" opacity=".4" transform="rotate(-25 36 26)"/>`);
+const crate = hp => svg(`<rect x="8" y="8" width="84" height="84" rx="14" fill="${hp > 1 ? '#8a4413' : '#d98a35'}" stroke="#5e2a08" stroke-width="5"/><path d="M50 10V90M10 50H90" stroke="#5e2a08" stroke-width="4" opacity=".55"/><rect x="17" y="17" width="26" height="8" rx="4" fill="#fff" opacity=".45"/>${hp > 1 ? '' : '<path d="M22 30 40 46 32 62 52 74 60 60 78 72" fill="none" stroke="#5e2a08" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'}`);
+const cherry = () => svg(`<path d="M32 60Q38 26 66 12Q64 38 70 58" fill="none" stroke="#3b7d1d" stroke-width="6" stroke-linecap="round"/><path d="M66 12Q90 6 94 26 74 32 66 12Z" fill="#4eb52a" stroke="#2c6d12" stroke-width="3"/><circle cx="31" cy="70" r="21" fill="#d3103c" stroke="#7d0420" stroke-width="4"/><circle cx="71" cy="70" r="21" fill="#d3103c" stroke="#7d0420" stroke-width="4"/><ellipse cx="24" cy="62" rx="7" ry="4" fill="#fff" opacity=".8" transform="rotate(-30 24 62)"/><ellipse cx="64" cy="62" rx="7" ry="4" fill="#fff" opacity=".8" transform="rotate(-30 64 62)"/>`);
+const jelly = () => svg('<rect x="6" y="6" width="88" height="88" rx="18" fill="#ff7ab0" stroke="#d81e5b" stroke-width="5"/><rect x="18" y="18" width="34" height="10" rx="5" fill="#fff" opacity=".7"/>');
+const star = on => svg(`<path d="${SHAPE[2]}" fill="${on ? '#ffd02e' : '#00000026'}" stroke="${on ? '#d08f00' : '#00000022'}" stroke-width="6" stroke-linejoin="round"/>`);
+const coin = () => svg('<circle cx="50" cy="50" r="42" fill="#ffc31f" stroke="#b87900" stroke-width="6"/><circle cx="50" cy="50" r="28" fill="none" stroke="#b87900" stroke-width="4" opacity=".6"/><path d="M50 32 56 45 70 46 59 55 63 69 50 61 37 69 41 55 30 46 44 45Z" fill="#fff3b8"/>');
+const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const ICON = {
+  bomb: bomb(), cherry: cherry(), jelly: jelly(), crate: crate(1), star: star(true), starOff: star(false), coin: coin(),
+  map: line('<path d="M5 21c0-4 14-3 14-8S5 10 5 5"/><circle cx="5" cy="4" r="2"/><circle cx="5" cy="21" r="1"/>'),
+  shield: line('<path d="M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z"/>'),
+  cup: line('<path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8"/>'),
+  user: line('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'),
+  back: line('<path d="m15 5-7 7 7 7"/>'), lock: line('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  sound: line('<path d="M4 9v6h4l5 4V5L8 9ZM17 9c1 2 1 4 0 6"/>'), mute: line('<path d="M4 9v6h4l5 4V5L8 9ZM17 9l5 6M22 9l-5 6"/>'),
+  hammer: line('<path d="m13 7 5 5M4 20l9-9M11 5l4-2 6 6-2 4Z"/>'), shuffle: line('<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M19 4l3 3-3 3M19 14l3 3-3 3"/>'),
+  gift: line('<path d="M4 11h16v9H4ZM3 7h18v4H3ZM12 7v13M12 7C8 7 7 3 9 3s3 4 3 4 1-4 3-4 1 4-3 4"/>'), x: line('<path d="M6 6l12 12M18 6 6 18"/>'),
+  send: line('<path d="M4 12 20 4l-4 16-5-6ZM11 14l9-10"/>'),
+};
+export const goalIcon = k => k === 'score' ? ICON.star : k[0] === 'c' && /^c\d$/.test(k) ? candy(+k[1]) : k === 'crates' ? ICON.crate : k === 'cherries' ? ICON.cherry : ICON.jelly;
+
+const EMB = [['#d81e5b', '#ffd02e'], ['#127a57', '#fff3b8'], ['#1262b3', '#ff8a1e'], ['#5b2140', '#ff7ab0'], ['#c4540a', '#fff'], ['#2a7f9e', '#ef2b4f']];
+export const emblem = n => svg(`<path d="M50 5 90 18V48C90 74 70 89 50 96 30 89 10 74 10 48V18Z" fill="${EMB[n][0]}" stroke="#3a1024" stroke-width="5"/><g transform="translate(24 22) scale(.52)"><path d="${SHAPE[n]}" fill="${EMB[n][1]}"/></g>`);
+
+export const BOSSES = ['Baron Carie', 'Dame Mélasse', 'Roi Réglisse', 'Ogre Praline'];
+const BC = [['#7fae3a', '#486b14'], ['#a4541d', '#5e2a08'], ['#4c3a5e', '#221530'], ['#c98a52', '#7a4517']];
+export const boss = tier => {
+  const [a, b] = BC[(tier - 1) % 4];
+  return svg(`<ellipse cx="100" cy="182" rx="66" ry="9" fill="#000" opacity=".22"/><path d="M52 60 38 18 74 44ZM148 60 162 18 126 44Z" fill="#ffe9c4" stroke="${b}" stroke-width="5" stroke-linejoin="round"/><path d="M100 34C152 34 172 74 170 116 168 160 146 180 128 176 114 172 112 160 100 160 88 160 86 172 72 176 54 180 32 160 30 116 28 74 48 34 100 34Z" fill="${a}" stroke="${b}" stroke-width="6"/><path d="M26 112C8 110 6 136 22 142M174 112C192 110 194 136 178 142" fill="none" stroke="${b}" stroke-width="13" stroke-linecap="round"/><circle cx="72" cy="88" r="19" fill="#fff"/><circle cx="128" cy="88" r="19" fill="#fff"/><circle cx="77" cy="92" r="8" fill="#3a1024"/><circle cx="123" cy="92" r="8" fill="#3a1024"/><path d="M48 66 90 78M152 66 110 78" stroke="${b}" stroke-width="9" stroke-linecap="round"/><path d="M60 122Q100 112 140 122 136 154 100 154 64 154 60 122Z" fill="#5c0f24" stroke="${b}" stroke-width="5"/><path d="M70 121 77 135 85 119ZM92 118 100 133 108 118ZM115 119 123 135 130 121Z" fill="#fff"/><g transform="translate(76 2) scale(.48)"><path d="M10 70 4 20 30 44 50 10 70 44 96 20 90 70Z" fill="#ffd02e" stroke="#b87900" stroke-width="7" stroke-linejoin="round"/></g>`, '0 0 200 195');
+};
+
+/** Une classe CSS par type de pièce : le plateau n'a qu'à changer de classe. */
+export function installPieces() {
+  const css = [], add = (k, s) => css.push(`.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`);
+  for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w']) add(c + s, candy(c, s || null));
+  add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add(12, cherry());
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
+}
+export const pieceClass = p => 'p-' + p.c + (p.c === 11 ? '-' + Math.min(p.hp, 2) : p.s ?? '');
