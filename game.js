@@ -2,21 +2,13 @@ import { Board, W, H, CRATE, CHERRY } from './engine.js';
 import { COLORS, ICON, goalIcon, pieceClass } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
 import { S, save, player, spend, COST } from './api.js';
+import { play } from './sound.js';
+import { Fx } from './fx.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let ac;
-function tone(f, d = 0.12, type = 'sine', v = 0.12, to = f) {
-  if (S.mute) return;
-  try {
-    ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
-  } catch { /* pas d'audio */ }
-}
-const NOTES = [392, 440, 494, 587, 659, 784, 880, 988, 1175, 1319];
+const pos = (x, y) => `translate(${x * 100}%,${y * 100}%)`;
+const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : '#ffd98a');
 
 /** Lance une partie. opts : { level, seed, title, boosters, lose(view) }. Résout { won, score } ou null si abandon. */
 export function playGame(opts) { return new Promise(done => new Game(opts, done)); }
@@ -31,7 +23,7 @@ class Game {
     this.onpop = () => { history.pushState({ game: 1 }, ''); this.quit(); };
     addEventListener('popstate', this.onpop);
     this.finish = r => {
-      clearTimeout(this.hint); cancelAnimationFrame(this.raf); this.dead = true;
+      clearTimeout(this.hint); this.fx.stop(); this.dead = true;
       removeEventListener('popstate', this.onpop); history.back();
       $('#game').hidden = true; $('#game').replaceChildren(); done(r);
     };
@@ -40,14 +32,14 @@ class Game {
   build() {
     this.movesEl = h('b'); this.scoreEl = h('b'); this.goalsEl = h('.goals');
     this.board = h('.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
-    this.fx = h('canvas.fx'); this.parts = [];
+    this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas);
     this.jellies = [];
     for (let i = 0; i < W * H; i++) {
       const at = `--x:${i % W};--y:${(i / W) | 0}`;
       if (!this.b.hole[i]) this.board.append(h('.cell' + ((i % W + ((i / W) | 0)) % 2 ? '.odd' : ''), { style: at }));
       this.jellies.push(this.board.appendChild(h('.jelly', { style: at })));
     }
-    const mute = h('button.round', { 'aria-label': 'Son', html: S.mute ? ICON.mute : ICON.sound, onclick: () => { S.mute = !S.mute; save(); mute.innerHTML = S.mute ? ICON.mute : ICON.sound; } });
+    const mute = h('button.round', { 'aria-label': 'Son', html: S.mute ? ICON.mute : ICON.sound, onclick: () => { S.mute = !S.mute; save(); mute.innerHTML = S.mute ? ICON.mute : ICON.sound; play('tap'); } });
     const tool = (k, label) => h('button.tool', { 'data-k': k, onclick: e => this.useTool(k, e.currentTarget) }, ico(ICON[k]), h('span', {}, label), h('span.cost', {}, ico(ICON.coin), COST[k]));
     this.tools = h('.tools', {}, this.boosters ? [tool('hammer', 'Marteau'), tool('shuffle', 'Mélange')] : h('p', {}, this.note));
     const root = $('#game');
@@ -55,7 +47,7 @@ class Game {
       h('.ghead', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('h1', {}, this.title), mute),
       h('.hud', {}, h('.stat', {}, h('span', {}, 'Coups'), this.movesEl), this.goalsEl, h('.stat', {}, h('span', {}, 'Score'), this.scoreEl)),
       h('.bwrap', {}, this.board), this.tools);
-    this.board.append(this.fx);
+    this.board.append(this.canvas);
     root.hidden = false;
     this.board.addEventListener('pointerdown', e => this.down(e));
     this.board.addEventListener('pointermove', e => this.move(e));
@@ -90,6 +82,7 @@ class Game {
   select(i) {
     this.board.querySelector('.sel')?.classList.remove('sel');
     this.sel = i;
+    if (i != null) play('pick');
     if (i != null) this.els.get(this.b.cells[i]?.id)?.classList.add('sel');
   }
   key(e) {
@@ -114,13 +107,12 @@ class Game {
     this.busy = true; clearTimeout(this.hint);
     const steps = this.b.swap(a, z);
     if (!steps) {
-      tone(200, 0.12, 'triangle', 0.1, 140);
-      if (this.b.cells[a].c !== CRATE && this.b.cells[z].c !== CRATE) {
-        this.place(p, z); this.place(q, a); await wait(170); this.place(p, a); this.place(q, z); await wait(170);
-      }
+      play('bad');
+      if (this.b.cells[a].c !== CRATE && this.b.cells[z].c !== CRATE) { this.nudge(p, a, z); this.nudge(q, z, a); await wait(300); }
       this.busy = false; return this.armHint();
     }
-    tone(520, 0.08, 'sine', 0.08, 660);
+    p.style.zIndex = 1; // le bonbon déplacé passe au-dessus
+    play('swap');
     await this.run(steps); await this.check();
   }
   async useTool(k, btn) {
@@ -151,54 +143,171 @@ class Game {
     const b = this.b;
     if (this.dead) return;
     if (b.won()) {
-      this.banner('Sucré !'); tone(660, 0.5, 'triangle', 0.15, 1320); await wait(900);
+      this.banner('Sucré !'); play('win'); await wait(900);
       if (b.moves) await this.run(b.finale(), 0.6);
       await wait(300); if (!this.dead) this.finish({ won: true, score: b.score }); return;
     }
     if (b.moves > 0) { this.busy = false; return this.armHint(); }
     if (!b.goals().length) { this.banner('Terminé !'); await wait(1000); if (!this.dead) this.finish({ won: true, score: b.score }); return; }
-    tone(330, 0.5, 'triangle', 0.13, 150); await wait(400);
+    play('lose'); await wait(400);
     if (this.dead) return;
     if (await this.lose(this)) { b.moves += 5; this.sync(b.snapshot()); this.busy = false; return this.armHint(); }
     if (!this.dead) this.finish({ won: false, score: b.score });
   }
 
   // ---------- Animation ----------
-  async run(steps, speed = 1) {
-    const k = calm.matches ? 0.5 : speed;
+  // Chaque pièce a deux couches : l'extérieure se déplace, l'intérieure (<i>) se déforme.
+  // Tout passe par transform/opacity, que le navigateur anime sans bloquer.
+  async run(steps) {
     for (const s of steps) {
       if (this.dead) return;
-      if (s.type === 'clear') {
-        this.effects(s);
-        tone(NOTES[Math.min(s.mult - 1, 9)], 0.16, 'triangle', 0.13, NOTES[Math.min(s.mult, 9)]);
-        if (s.fx.length) tone(180, 0.3, 'sawtooth', 0.07, 60);
-      }
-      this.sync(s);
-      if (s.type === 'clear' && s.mult === 4) this.banner('Délicieux !');
-      if (s.type === 'clear' && s.mult === 6) this.banner('Divin !');
-      if (s.type === 'shuffle') this.banner('On mélange !');
-      await wait({ swap: 190, clear: 240, fall: 300, shuffle: 600, convert: 500 }[s.type] * k);
+      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 200, shuffle: 620, convert: 480 }[s.type]);
+      if (s.type === 'shuffle') { this.banner('On mélange !'); play('shuffle'); }
+      if (s.type === 'convert') play('make');
+      await wait(calm.matches ? ms * 0.6 : ms);
     }
   }
-  place(el, i) { el.style.setProperty('--x', i % W); el.style.setProperty('--y', (i / W) | 0); }
+  /** Déplace une pièce vers la case i. */
+  place(el, i, dur = 0, delay = 0, easing = 'cubic-bezier(.35,0,.25,1)') {
+    const to = pos(i % W, (i / W) | 0), from = el.style.transform;
+    el.dataset.i = i;
+    if (from === to) return false;
+    el.style.transform = to;
+    if (dur && !calm.matches) el.animate([{ transform: from }, { transform: to }], { duration: dur, delay, easing, fill: 'backwards' });
+    return true;
+  }
+  nudge(el, a, z) {
+    const f = pos(a % W, (a / W) | 0), dx = (z % W - a % W) * 0.45, dy = (((z / W) | 0) - ((a / W) | 0)) * 0.45;
+    el.animate([{ transform: f }, { transform: pos(a % W + dx, ((a / W) | 0) + dy), offset: 0.45 }, { transform: f }], { duration: 280, easing: 'ease-in-out' });
+  }
+  spawn(p, i, y) {
+    const el = h('div.piece', {}, h('i.' + pieceClass(p)));
+    el.style.transform = pos(i % W, y); el.dataset.i = i;
+    this.els.set(p.id, el); this.board.insertBefore(el, this.canvas);
+    return el;
+  }
+  skin(el, p) { const c = pieceClass(p); if (el.firstChild.className !== c) { el.firstChild.className = c; return true; } }
+  /** Aligne l'affichage sur un état du moteur (échange, mélange, début de partie). */
   sync(s, first) {
-    const seen = new Set(), drop = [];
     s.cells.forEach((p, i) => {
       if (!p) return;
-      seen.add(p.id);
-      let el = this.els.get(p.id);
-      const cls = 'piece ' + pieceClass(p);
-      if (!el) {
-        el = h('div', { style: `--x:${i % W};--y:${(i / W) | 0}` });
-        const n = s.spawned?.[p.id];
-        if (n || first) { el.style.setProperty('--y', n ? -n : ((i / W) | 0) - H); drop.push([el, i]); }
-        el.className = cls + (s.type === 'clear' ? ' born' : '');
-        this.els.set(p.id, el); this.board.insertBefore(el, this.fx);
-      } else { if (!el.className.startsWith(cls) || el.classList.contains('hinted')) el.className = cls; this.place(el, i); }
+      const y = (i / W) | 0, el = this.els.get(p.id) ?? this.spawn(p, i, first ? y - H : y);
+      el.classList.remove('hinted');
+      if (this.skin(el, p) && s.type === 'convert') this.grow(el);
+      if (first) this.drop(el, i, H, (H - y) * 28 + (i % W) * 14); else this.place(el, i, s.type === 'shuffle' ? 520 : 190);
     });
-    if (drop.length) { this.board.offsetWidth; drop.forEach(([el, i]) => this.place(el, i)); }
-    for (const [id, el] of this.els) if (!seen.has(id)) { this.els.delete(id); el.classList.add('gone'); setTimeout(() => el.remove(), 260); }
-    s.jelly.forEach((v, i) => (this.jellies[i].className = 'jelly j' + v));
+    if (first) s.jelly.forEach((v, i) => this.jelly(i, v));
+    this.status(s);
+  }
+  jelly(i, v) { const c = 'jelly j' + v; if (this.jellies[i].className !== c) { this.jellies[i].className = c; return true; } }
+  grow(el, delay = 0) {
+    if (!calm.matches) el.firstChild.animate([{ transform: 'scale(.3)', filter: 'brightness(2.4)' }, { transform: 'scale(1.28)', filter: 'brightness(1.5)', offset: 0.55 }, { transform: 'scale(1)', filter: 'brightness(1)' }],
+      { duration: 340, delay, easing: 'ease-out', fill: 'backwards' });
+  }
+  /** Chute avec accélération, puis léger rebond à l'arrivée. */
+  drop(el, i, dist, delay) {
+    const dur = 150 * Math.sqrt(dist);
+    this.place(el, i, dur, delay, 'cubic-bezier(.5,.05,.85,.65)');
+    if (!calm.matches) el.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(5%) scale(1.09,.9)', offset: 0.3 }, { transform: 'translateY(-3%) scale(.97,1.04)', offset: 0.65 }, { transform: 'none' }],
+      { duration: 230, delay: delay + dur, easing: 'ease-out' });
+    return dur + delay;
+  }
+  fall(s) {
+    let end = 0;
+    for (let x = 0; x < W; x++) for (let y = H - 1, n = 0; y >= 0; y--) {
+      const i = y * W + x, p = s.cells[i]; if (!p) continue;
+      const born = s.spawned[p.id];
+      const el = this.els.get(p.id) ?? this.spawn(p, i, born ? -born : y), from = born ? -born : (el.dataset.i / W) | 0;
+      this.skin(el, p);
+      if (from !== y) end = Math.max(end, this.drop(el, i, y - from, n++ * 16));
+    }
+    this.status(s);
+    if (end) setTimeout(() => this.dead || play('land'), end);
+    return end + 60;
+  }
+  /** Instant où chaque case est touchée : les effets se propagent au lieu de tout casser d'un coup. */
+  timing(s) {
+    const at = new Map(), hit = (i, t) => { if (t < (at.get(i) ?? Infinity)) at.set(i, t); };
+    s.direct.forEach((i, n) => hit(i, s.salvo ? n * 55 : 0));
+    const starts = s.fx.map(f => {
+      const t0 = at.get(f.i) ?? 0, x = f.i % W, y = (f.i / W) | 0;
+      if (f.t === 'h') for (let k = 0; k < W; k++) hit(y * W + k, t0 + Math.abs(k - x) * 30);
+      if (f.t === 'v') for (let k = 0; k < H; k++) hit(k * W + x, t0 + Math.abs(k - y) * 30);
+      if (f.t === 'w') for (let i = 0; i < W * H; i++) { const d = Math.max(Math.abs(i % W - x), Math.abs(((i / W) | 0) - y)); if (d <= f.r) hit(i, t0 + d * 55); }
+      if (f.t === 'z') f.to.forEach((i, n) => hit(i, t0 + 190 + n * 24));
+      return t0;
+    });
+    const max = Math.max(0, ...at.values()), k = max > 750 ? 750 / max : 1; // les grosses chaînes restent rythmées
+    return { when: i => (at.get(i) ?? 0) * k, starts: starts.map(t => t * k), k };
+  }
+  clear(s) {
+    const { when, starts, k } = this.timing(s), alive = new Map(), merge = new Map();
+    s.cells.forEach((p, i) => p && alive.set(p.id, i));
+    for (const m of s.made) for (const i of m.cells) merge.set(i, m.at);
+    const bits = calm.matches ? 0 : s.removed > 30 ? 4 : s.removed > 14 ? 6 : 9;
+    let end = 0, crates = 0, jellies = 0;
+    for (const [id, el] of this.els) {
+      if (alive.has(id)) continue;
+      const i = +el.dataset.i, t = when(i), goal = merge.get(i), p = this.shown?.[i], color = colorOf(p ?? { c: 0 });
+      this.els.delete(id); el.classList.add('gone'); el.classList.remove('hinted', 'sel');
+      if (p?.c === CRATE && crates++ < 4) play('crate', t / 1000);
+      let life = 210;
+      if (goal != null && !s.fx.length) { // les bonbons alignés fusionnent dans le nouveau bonbon spécial
+        life = 170;
+        el.animate([{ transform: el.style.transform }, { transform: pos(goal % W, (goal / W) | 0) }], { duration: life, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
+        el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: life, fill: 'forwards' });
+      } else {
+        el.firstChild.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.2)', opacity: 1, filter: 'brightness(1.5)', offset: 0.35 }, { transform: 'scale(.15)', opacity: 0, filter: 'brightness(1.9)' }],
+          { duration: life, delay: t, easing: 'ease-out', fill: 'both' });
+        if (bits) this.fx.burst(i, color, t + life * 0.3, bits);
+      }
+      setTimeout(() => el.remove(), t + life + 30);
+      end = Math.max(end, t + life);
+    }
+    for (const [id, i] of alive) {
+      const p = s.cells[i], el = this.els.get(id);
+      if (!el) { this.grow(this.spawn(p, i, (i / W) | 0), s.fx.length ? 60 : 140); play('make'); end = Math.max(end, 400); continue; }
+      if (pieceClass(p) !== el.firstChild.className) { // caramel fissuré
+        this.skin(el, p); if (crates++ < 4) play('crate', 0);
+        el.firstChild.animate([{ transform: 'none' }, { transform: 'rotate(-7deg)' }, { transform: 'rotate(6deg)' }, { transform: 'none' }], { duration: 240 });
+        if (bits) this.fx.burst(i, '#8a4413', 0, 4);
+      }
+    }
+    s.jelly.forEach((v, i) => { const t = when(i); if (this.jellies[i].className !== 'jelly j' + v) { setTimeout(() => this.jelly(i, v), t); if (jellies++ < 4) play('jelly', t / 1000 + 0.05); } });
+    this.effects(s, starts, k);
+    if (s.cherry) play('cherry'); else if (s.removed) play('pop', s.mult, s.removed);
+    if (s.mult === 4) this.banner('Délicieux !');
+    if (s.mult === 6) this.banner('Divin !');
+    if (s.gain) {
+      const x = Math.min(W - 1, Math.max(1, s.at % W + 0.5)), el = h('.gain', { style: `left:${x * 12.5}%;top:${((s.at / W) | 0) * 12.5}%` }, '+' + nf(s.gain));
+      this.board.append(el); setTimeout(() => el.remove(), 900);
+    }
+    this.status(s);
+    return end + 20;
+  }
+  effects(s, starts, k) {
+    const heard = { stripe: 0, wrap: 0, bomb: 0 }, sound = (n, t, x) => { if (heard[n]++ < 3) play(n, t / 1000, x); };
+    let shake = 0;
+    const power = Math.min(1, 1.6 / Math.sqrt(s.fx.length || 1)); // beaucoup de rayons à la fois : chacun est adouci
+    s.fx.forEach((f, n) => {
+      const t = starts[n], p = this.shown?.[f.i], color = colorOf(p ?? { c: 9 });
+      if (f.t === 'h' || f.t === 'v') { sound('stripe', t); if (!calm.matches && n < 30) this.fx.beam(f.i, f.t, color, t, power); }
+      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t); if (f.r) shake = Math.max(shake, Math.min(f.r, 3)); if (!calm.matches && n < 30) this.fx.blast(f.i, f.r, color, t); }
+      else {
+        sound('bomb', t, f.to.length); shake = Math.max(shake, 1);
+        f.to.forEach((j, m) => {
+          const lag = m * 24 * k;
+          if (!calm.matches) this.fx.bolt(f.i, j, COLORS[m % 6], t + lag, 190 * k);
+          const el = f.as && this.board.querySelector(`.piece[data-i="${j}"]`); // bombe + spécial : les bonbons se transforment
+          if (el) setTimeout(() => { el.firstChild.className = pieceClass({ ...this.shownBefore[j], s: f.as[m] }); }, t + lag + 150 * k);
+        });
+      }
+    });
+    if (shake && !calm.matches) this.board.animate([0, 1, -0.8, 0.5, -0.25, 0].map(v => ({ transform: `translate(${v * shake * 2.5}px,${-v * shake * 1.8}px)` })), { duration: 320, delay: Math.min(...starts) + 40, easing: 'ease-out' });
+  }
+  /** Compteurs ; mémorise aussi l'état affiché, utile à l'étape suivante. */
+  status(s) {
+    this.shownBefore = this.shown; this.shown = s.cells;
     this.movesEl.textContent = s.moves; this.movesEl.parentElement.classList.toggle('low', s.moves <= 5);
     this.scoreEl.textContent = nf(s.score);
     if (!this.goalEls) {
@@ -209,45 +318,6 @@ class Game {
       const left = g.need - g.have;
       this.goalEls[i].lastChild.textContent = left ? nf(left) : 'OK'; this.goalEls[i].classList.toggle('ok', !left);
     });
-  }
-  effects(s) {
-    const size = this.board.clientWidth / W, at = i => [(i % W + 0.5) * size, (((i / W) | 0) + 0.5) * size];
-    const alive = new Set(s.cells.filter(Boolean).map(p => p.id));
-    if (!calm.matches) for (const [id, el] of this.els) if (!alive.has(id)) {
-      const x = (+el.style.getPropertyValue('--x') + 0.5) * size, y = (+el.style.getPropertyValue('--y') + 0.5) * size;
-      const c = COLORS[+/p-(\d+)/.exec(el.className)?.[1]] ?? '#d98a35';
-      for (let n = 0; n < 6; n++) this.parts.push({ x, y, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.7) * 7, r: size * (0.05 + Math.random() * 0.07), c, t: 1 });
-    }
-    for (const f of s.fx.slice(0, 24)) {
-      if (f.t === 'z') { for (const j of f.to.slice(0, 30)) this.parts.push({ line: [at(f.i), at(j)], t: 1, c: '#fff' }); continue; }
-      const el = h('.beam.' + f.t, { style: `--x:${f.i % W};--y:${(f.i / W) | 0};--r:${f.r ?? 0}` });
-      this.board.append(el); setTimeout(() => el.remove(), 380);
-    }
-    if (s.gain) {
-      const el = h('.gain', { style: `--x:${s.at % W};--y:${(s.at / W) | 0}` }, '+' + nf(s.gain));
-      this.board.append(el); setTimeout(() => el.remove(), 800);
-    }
-    if (this.parts.length && !this.raf) this.draw();
-  }
-  draw() {
-    const c = this.fx, dpr = Math.min(devicePixelRatio, 2), w = this.board.clientWidth;
-    if (c.width !== Math.round(w * dpr)) c.width = c.height = Math.round(w * dpr);
-    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    let last = performance.now();
-    const tick = now => {
-      const k = Math.min(3, (now - last) / 16.7); last = now;
-      g.clearRect(0, 0, w, w);
-      this.parts = this.parts.filter(p => (p.t -= 0.035 * k) > 0);
-      for (const p of this.parts) {
-        g.globalAlpha = p.t; g.fillStyle = g.strokeStyle = p.c;
-        g.beginPath();
-        if (p.line) { g.lineWidth = 5 * p.t; g.moveTo(...p.line[0]); g.lineTo(...p.line[1]); g.stroke(); continue; }
-        p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.35 * k;
-        g.arc(p.x, p.y, p.r, 0, 7); g.fill();
-      }
-      this.raf = this.parts.length ? requestAnimationFrame(tick) : 0;
-    };
-    this.raf = requestAnimationFrame(tick);
   }
   banner(t) { const el = h('.banner', {}, t); this.board.append(el); setTimeout(() => el.remove(), 1100); }
   armHint() {

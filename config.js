@@ -1,5 +1,5 @@
-// Adresse du serveur. '' = même origine que la page (npm start).
-// Pour Supabase : API_URL = 'https://<projet>.supabase.co', API_KEY = clé publique (publishable).
-export const API_URL = '';
-export const API_KEY = '';
+// Serveur utilisé par la PWA hébergée et par l'APK. `npm start` ignore ces valeurs et sert sa propre base.
+// La clé « publishable » est faite pour être publique : elle ne donne accès qu'aux fonctions cb_*.
+export const API_URL = 'https://jupdsajqorgqyjhhhlxt.supabase.co';
+export const API_KEY = 'sb_publishable_w3Qj16nl1InS8ibPmsUqTQ_uXMh4t92';
 export const SOLO_ONLY = false; // true = démo sans comptes ni guildes

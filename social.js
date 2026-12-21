@@ -1,6 +1,6 @@
 import { $, h, ico, nf, toast, modal, confirmBox, guard } from './ui.js';
 import { ICON, candy, emblem, boss, BOSSES } from './art.js';
-import { S, save, solo, call, callMe, signIn, signOut, forget, player, progress, NetError } from './api.js';
+import { S, save, solo, call, callMe, signIn, signOut, forget, googleReady, startGoogle, player, progress, NetError } from './api.js';
 import { ARENA } from './engine.js';
 import { playGame } from './game.js';
 
@@ -10,6 +10,24 @@ const empty = (title, text, ...more) => h('.empty', {}, h('h2', {}, title), h('p
 const seg = (items, cur, pick) => h('.seg', { role: 'tablist' }, items.map(([k, l, n]) => h('button', { role: 'tab', 'aria-selected': String(k === cur), onclick: () => pick(k) }, l, n ? h('i', {}, n) : null)));
 
 // ---------- Compte ----------
+const G_LOGO = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.600c0-1.600-.2-3.100-.4-4.600H24v9h12.900c-.6 3-2.200 5.500-4.800 7.200l7.700 6C44.400 38 47 31.800 47 24.600z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>';
+/** Bouton Google, affiché seulement si le serveur le propose. */
+function googleBtn(label, link, extra) {
+  const box = h('.stack', { hidden: true }, h('button.google', { type: 'button', onclick: e => guard(e.currentTarget, () => startGoogle(link)) }, ico(G_LOGO), label), extra);
+  googleReady().then(ok => (box.hidden = !ok));
+  return box;
+}
+const avatars = (get, set) => {
+  const row = h('.pickrow', { role: 'group', 'aria-label': 'Avatar' }, [0, 1, 2, 3, 4, 5].map(n => h('button.pick', { type: 'button', 'aria-label': 'Avatar ' + (n + 1), 'aria-pressed': String(n === get()), onclick: () => { set(n); [...row.children].forEach((x, i) => x.setAttribute('aria-pressed', i === n)); } }, face(n))));
+  return row;
+};
+let nick = '', nickAv = 0;
+export async function askName(err) {
+  const f = field('Pseudo', { id: 'f-nick', maxlength: 16, autocapitalize: 'none', value: nick });
+  const ok = await modal('Choisis ton pseudo', h('.stack', {}, avatars(() => nickAv, n => (nickAv = n)), f, err ? h('p.small', { role: 'alert' }, err) : null), [{ label: 'C\'est parti', value: true }]);
+  nick = f.querySelector('input').value.trim();
+  return ok ? { name: nick, avatar: nickAv } : null;
+}
 function authForm(rerender) {
   if (solo) return empty('Version démo', 'Cet aperçu contient l\'aventure solo. Les comptes et les guildes sont dans la version complète.');
   let create = true, avatar = 0;
@@ -18,10 +36,11 @@ function authForm(rerender) {
     const btn = h('button.btn', {}, create ? 'Créer mon compte' : 'Me connecter');
     box.replaceChildren(
       seg([[true, 'Inscription'], [false, 'Connexion']], create, k => { create = k; draw(); }),
-      create ? h('.pickrow', { role: 'group', 'aria-label': 'Avatar' }, [0, 1, 2, 3, 4, 5].map(n => h('button.pick', { type: 'button', 'aria-label': 'Avatar ' + (n + 1), 'aria-pressed': String(n === avatar), onclick: e => { avatar = n; box.querySelectorAll('.pick').forEach((x, i) => x.setAttribute('aria-pressed', i === n)); } }, face(n)))) : '',
+      googleBtn('Continuer avec Google', false, h('p.or', {}, 'ou')),
+      create ? avatars(() => avatar, n => (avatar = n)) : '',
       field('Pseudo', { id: 'f-name', name: 'username', autocomplete: 'username', required: true, maxlength: 16, minlength: 3, autocapitalize: 'none' }),
       field('Mot de passe', { id: 'f-pass', name: 'password', type: 'password', autocomplete: create ? 'new-password' : 'current-password', required: true, minlength: create ? 8 : 1, maxlength: 72 }),
-      btn, h('p.small', {}, create ? 'Ta progression d\'invité sera conservée. Aucun e-mail n\'est demandé : garde bien ton mot de passe, il ne peut pas être récupéré.' : 'Ta progression est enregistrée sur ton compte.'));
+      btn, h('p.small', {}, create ? 'Ta progression d\'invité sera conservée. Garde bien ton mot de passe : sans compte Google lié, il ne peut pas être récupéré.' : 'Ta progression est enregistrée sur ton compte.'));
     box.onsubmit = e => {
       e.preventDefault();
       guard(btn, async () => { await signIn(create, $('#f-name').value.trim(), $('#f-pass').value, avatar); toast('Bienvenue ' + S.me.name + ' !'); rerender(); });
@@ -45,12 +64,13 @@ export function profileView(root, rerender) {
       h('dl', {}, h('div', {}, h('dt', {}, 'Étoiles'), h('dd', {}, nf(stars))), h('div', {}, h('dt', {}, 'Niveaux'), h('dd', {}, Object.keys(progress()).length)), h('div', {}, h('dt', {}, 'Pièces'), h('dd', {}, nf(p.coins))))),
     S.pending.length ? h('p.small', {}, `${S.pending.length} résultat(s) en attente de synchronisation.`) : '',
     S.token ? h('.stack', {},
+      S.me.google ? h('p.small', {}, 'Compte Google lié.') : googleBtn('Lier mon compte Google', true, h('p.small', {}, 'Pour retrouver ton compte même sans mot de passe.')),
       h('button.btn.ghost', { onclick: async () => {
         if (S.pending.length && !(await confirmBox('Se déconnecter ?', 'Des résultats ne sont pas encore synchronisés et seront perdus.', 'Me déconnecter'))) return;
         await signOut(); rerender();
       } }, 'Me déconnecter'),
       h('button.link', { onclick: async () => {
-        const inp = field('Mot de passe', { id: 'f-del', type: 'password', autocomplete: 'current-password' });
+        const inp = S.me.password === false ? field(`Recopie ton pseudo (${S.me.name})`, { id: 'f-del', autocomplete: 'off' }) : field('Mot de passe', { id: 'f-del', type: 'password', autocomplete: 'current-password' });
         const ok = await modal('Supprimer le compte ?', h('div', {}, h('p', {}, 'Progression, pièces, messages et place dans la guilde seront effacés définitivement.'), inp), [{ label: 'Annuler', value: false, kind: 'ghost' }, { label: 'Supprimer', value: true, kind: 'danger' }]);
         if (ok) guard(null, async () => { await call('delete_account', { p_password: inp.querySelector('input').value }); forget(); toast('Compte supprimé.'); rerender(); });
       } }, 'Supprimer mon compte')) : authForm(rerender)));
