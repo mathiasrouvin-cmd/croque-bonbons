@@ -5,7 +5,7 @@ import { Board } from './engine.js';
 import { S, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, COST, gift, giftReady, online, finishGoogle } from './api.js';
 import { playGame } from './game.js';
 import { play } from './sound.js';
-import { guildView, rankView, profileView, stopGuild, askName } from './social.js';
+import { guildView, rankView, profileView, stopGuild, rename } from './social.js';
 
 const WORLDS = [
   ['Vallée Guimauve', '#ffb3cf', '#ff8fb8'], ['Lagon Menthe', '#8fe3cf', '#5fcdb4'], ['Dunes Caramel', '#ffc56b', '#f5a53c'],
@@ -91,5 +91,5 @@ go('map');
 sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); });
 addEventListener('online', sync);
 addEventListener('click', e => { if (e.target.closest?.('.btn,.node,#nav button,.seg button')) play('tap'); });
-finishGoogle(askName).then(m => { if (m) { toast(m); go('me'); } }, e => toast(e.message));
+finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
