@@ -1,0 +1,10 @@
+{
+  "name": "Croque-Bonbons", "short_name": "Croque-Bonbons", "lang": "fr", "id": "./", "start_url": "./", "scope": "./",
+  "description": "Aligne les bonbons, franchis 60 niveaux et bats des boss avec ta guilde.",
+  "display": "standalone", "orientation": "portrait", "background_color": "#d81e5b", "theme_color": "#d81e5b", "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

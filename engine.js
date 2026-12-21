@@ -1,0 +1,366 @@
+// Moteur match-3 pur (sans DOM) : partagé par le jeu, le générateur de niveaux et les tests.
+// Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE ou CHERRY ; s : null | 'h' | 'v' | 'w'
+export const W = 8, H = 8;
+export const BOMB = 10, CRATE = 11, CHERRY = 12;
+const isColor = c => c < 10;
+
+export function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* Niveau : { colors, moves, mask?: string[8] ('.' = trou), jelly?: string[8] ('1'/'2'),
+   crates?: string[8] ('1'/'2'), cherries?: n, goals: { score?, collect?: {c:n}, jelly?, crates?, cherries? } } */
+export class Board {
+  constructor(level, seed = 1) {
+    this.level = level;
+    this.rand = rng(seed);
+    this.nextId = 1;
+    this.score = 0;
+    this.moves = level.moves;
+    this.collected = Array(6).fill(0);
+    this.cherriesDone = 0;
+    this.hole = Array.from({ length: W * H }, (_, i) => level.mask?.[(i / W) | 0]?.[i % W] === '.');
+    this.jelly = Array.from({ length: W * H }, (_, i) =>
+      this.hole[i] ? 0 : +(level.jelly?.[(i / W) | 0]?.[i % W] ?? 0) || 0);
+    this.cells = Array(W * H).fill(null);
+    for (let i = 0; i < W * H; i++) {
+      const hp = +(level.crates?.[(i / W) | 0]?.[i % W] ?? 0) || 0;
+      if (hp && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: CRATE, s: null, hp };
+    }
+    this.placeCherries();
+    let tries = 0;
+    do {
+      for (let i = 0; i < W * H; i++) {
+        if (this.hole[i] || (this.cells[i] && !isColor(this.cells[i].c))) continue;
+        this.cells[i] = null;
+        let c, guard = 0;
+        do { c = this.randColor(); } while (this.makesRun(i, c) && ++guard < 40);
+        this.cells[i] = this.piece(c);
+      }
+    } while ((this.groups().length || !this.findMoves(true).length) && ++tries < 200);
+  }
+
+  piece(c, s = null) { return { id: this.nextId++, c, s }; }
+  randColor() { return (this.rand() * this.level.colors) | 0; }
+  placeCherries() {
+    const n = this.level.cherries || 0;
+    const cols = [...Array(W).keys()].filter(x => this.topOf(x) >= 0);
+    for (let k = 0; k < n && cols.length; k++) {
+      const x = cols.splice((this.rand() * cols.length) | 0, 1)[0];
+      this.cells[this.topOf(x)] = this.piece(CHERRY);
+    }
+  }
+  topOf(x) { for (let y = 0; y < H; y++) if (!this.hole[y * W + x]) return y * W + x; return -1; }
+  bottomOf(x) { for (let y = H - 1; y >= 0; y--) if (!this.hole[y * W + x]) return y * W + x; return -1; }
+  colorAt(x, y) {
+    if (x < 0 || y < 0 || x >= W || y >= H) return -1;
+    const p = this.cells[y * W + x];
+    return p && isColor(p.c) ? p.c : -1;
+  }
+  makesRun(i, c) {
+    const x = i % W, y = (i / W) | 0, eq = (dx, dy) => this.colorAt(x + dx, y + dy) === c;
+    const count = (dx, dy) => { let n = 0; while (eq(dx * (n + 1), dy * (n + 1))) n++; return n; };
+    return count(-1, 0) + count(1, 0) >= 2 || count(0, -1) + count(0, 1) >= 2;
+  }
+
+  /** Groupes alignés : [{ cells, c, make, at }] */
+  groups(prefer = []) {
+    const runs = [];
+    const scan = (n, m, idx, dir) => {
+      for (let a = 0; a < n; a++) for (let b = 0; b < m;) {
+        const p = this.cells[idx(a, b)];
+        const c = p && isColor(p.c) ? p.c : -1;
+        let e = b + 1;
+        if (c >= 0) while (e < m) { const q = this.cells[idx(a, e)]; if (!q || q.c !== c) break; e++; }
+        if (c >= 0 && e - b >= 3) runs.push({ c, dir, cells: Array.from({ length: e - b }, (_, k) => idx(a, b + k)) });
+        b = e;
+      }
+    };
+    scan(H, W, (y, x) => y * W + x, 'h');
+    scan(W, H, (x, y) => y * W + x, 'v');
+    const out = [];
+    const used = new Set();
+    runs.forEach((r, i) => {
+      if (used.has(i)) return;
+      used.add(i);
+      const members = [r], set = new Set(r.cells);
+      for (let grew = true; grew;) {
+        grew = false;
+        runs.forEach((q, j) => {
+          if (!used.has(j) && q.c === r.c && q.cells.some(k => set.has(k))) {
+            used.add(j); members.push(q); q.cells.forEach(k => set.add(k)); grew = true;
+          }
+        });
+      }
+      const longest = members.reduce((a, b) => (b.cells.length > a.cells.length ? b : a));
+      let make = null, at = longest.cells[longest.cells.length >> 1];
+      if (longest.cells.length >= 5) make = 'b';
+      else if (members.length > 1) {
+        make = 'w';
+        at = longest.cells.find(k => members.some(m => m !== longest && m.cells.includes(k))) ?? at;
+      } else if (longest.cells.length === 4) make = longest.dir === 'h' ? 'v' : 'h';
+      const pref = prefer.find(k => set.has(k));
+      if (pref !== undefined) at = pref;
+      out.push({ cells: [...set], c: r.c, make, at });
+    });
+    return out;
+  }
+
+  static adjacent(a, b) {
+    return Math.abs((a % W) - (b % W)) + Math.abs(((a / W) | 0) - ((b / W) | 0)) === 1;
+  }
+  canSwap(a, b) {
+    if (!Board.adjacent(a, b)) return false;
+    const p = this.cells[a], q = this.cells[b];
+    if (!p || !q || p.c === CRATE || q.c === CRATE) return false;
+    if (this.isCombo(p, q)) return true;
+    this.cells[a] = q; this.cells[b] = p;
+    const ok = (isColor(q.c) && this.makesRun(a, q.c)) || (isColor(p.c) && this.makesRun(b, p.c));
+    this.cells[a] = p; this.cells[b] = q;
+    return ok;
+  }
+  isCombo(p, q) {
+    if (p.c === CHERRY || q.c === CHERRY) return false;
+    return p.c === BOMB || q.c === BOMB || !!(p.s && q.s);
+  }
+  findMoves(first = false) {
+    const out = [];
+    for (let i = 0; i < W * H; i++) {
+      if (i % W < W - 1 && this.canSwap(i, i + 1)) out.push([i, i + 1]);
+      if (i < W * (H - 1) && this.canSwap(i, i + W)) out.push([i, i + W]);
+      if (first && out.length) break;
+    }
+    return out;
+  }
+
+  snapshot(extra = {}) {
+    return {
+      cells: this.cells.map(p => (p ? { ...p } : null)), jelly: [...this.jelly],
+      score: this.score, moves: this.moves, goals: this.goals(), ...extra,
+    };
+  }
+
+  /** Joue un coup. Renvoie null si invalide, sinon la liste des étapes à animer. */
+  swap(a, b) {
+    if (this.moves <= 0 || !this.canSwap(a, b)) return null;
+    const p = this.cells[a], q = this.cells[b];
+    this.moves--;
+    this.cells[a] = q; this.cells[b] = p;
+    const steps = [this.snapshot({ type: 'swap' })];
+    if (this.isCombo(p, q)) this.combo(a, b, steps);
+    this.cascade(steps, [b, a]);
+    return steps;
+  }
+
+  combo(a, b, steps) {
+    const q = this.cells[a], p = this.cells[b]; // p vient d'arriver en b
+    const x = b % W, y = (b / W) | 0, fx = [], hit = new Set([a, b]);
+    const spent = new Set([a, b]);
+    const row = r => { if (r >= 0 && r < H) { fx.push({ t: 'h', i: r * W + x }); for (let k = 0; k < W; k++) hit.add(r * W + k); } };
+    const col = c => { if (c >= 0 && c < W) { fx.push({ t: 'v', i: y * W + c }); for (let k = 0; k < H; k++) hit.add(k * W + c); } };
+    if (p.c === BOMB && q.c === BOMB) {
+      fx.push({ t: 'w', i: b, r: 6 });
+      for (let i = 0; i < W * H; i++) hit.add(i);
+    } else if (p.c === BOMB || q.c === BOMB) {
+      const other = p.c === BOMB ? q : p, from = p.c === BOMB ? b : a;
+      const to = [];
+      this.cells.forEach((o, i) => { if (o && o.c === other.c) to.push(i); });
+      if (other.s) for (const i of to) if (!this.cells[i].s) {
+        this.cells[i].s = other.s === 'w' ? 'w' : this.rand() < 0.5 ? 'h' : 'v';
+      }
+      to.forEach(i => hit.add(i));
+      fx.push({ t: 'z', i: from, to });
+      spent.clear(); spent.add(from);
+    } else if (p.s === 'w' && q.s === 'w') {
+      fx.push({ t: 'w', i: b, r: 2 });
+      this.around(b, 2).forEach(i => hit.add(i));
+    } else if (p.s === 'w' || q.s === 'w') {
+      for (let d = -1; d <= 1; d++) { row(y + d); col(x + d); }
+    } else { row(y); col(x); }
+    this.destroy(hit, [], 2, fx, steps, spent);
+    this.fall(steps);
+  }
+
+  around(i, r) {
+    const out = [], x = i % W, y = (i / W) | 0;
+    for (let yy = Math.max(0, y - r); yy <= Math.min(H - 1, y + r); yy++)
+      for (let xx = Math.max(0, x - r); xx <= Math.min(W - 1, x + r); xx++) out.push(yy * W + xx);
+    return out;
+  }
+
+  /** Détruit un ensemble de cases, déclenche les spéciaux en chaîne, abîme les caramels voisins. */
+  destroy(hit, creates, mult, fx, steps, spent = new Set(), splash = null) {
+    const queue = [...hit], seen = new Set(hit);
+    const add = i => { if (!seen.has(i)) { seen.add(i); queue.push(i); } };
+    for (let n = 0; n < queue.length; n++) {
+      const i = queue[n], p = this.cells[i];
+      if (!p || spent.has(i)) continue;
+      const x = i % W, y = (i / W) | 0;
+      if (p.s === 'h') { fx.push({ t: 'h', i }); for (let k = 0; k < W; k++) add(y * W + k); }
+      if (p.s === 'v') { fx.push({ t: 'v', i }); for (let k = 0; k < H; k++) add(k * W + x); }
+      if (p.s === 'w') { fx.push({ t: 'w', i, r: 1 }); this.around(i, 1).forEach(add); }
+      if (p.c === BOMB) {
+        const c = this.commonColor(), to = [];
+        this.cells.forEach((o, k) => { if (o && o.c === c) { to.push(k); add(k); } });
+        fx.push({ t: 'z', i, to });
+      }
+    }
+    const crates = new Set(), before = this.score;
+    let removed = 0;
+    for (const i of seen) {
+      const p = this.cells[i];
+      if (this.hole[i] || !p) continue;
+      if (p.c === CRATE) { crates.add(i); continue; }
+      if (p.c === CHERRY) continue;
+      if (p.c < 6) this.collected[p.c]++;
+      this.cells[i] = null;
+      removed++;
+      this.score += (p.c === BOMB ? 100 : 20) * mult;
+      if (this.jelly[i]) { this.jelly[i]--; this.score += 50 * mult; }
+    }
+    for (const i of splash ?? []) {
+      const x = i % W;
+      for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
+        if (j >= 0 && j < W * H && this.cells[j]?.c === CRATE) crates.add(j);
+    }
+    for (const i of crates) {
+      this.score += 40 * mult;
+      if (--this.cells[i].hp <= 0) this.cells[i] = null;
+    }
+    for (const g of creates) this.cells[g.at] = g.make === 'b' ? this.piece(BOMB) : this.piece(g.c, g.make);
+    steps.push(this.snapshot({ type: 'clear', fx, gain: this.score - before, removed, mult, at: [...hit][0] }));
+  }
+  commonColor() {
+    const n = Array(6).fill(0);
+    for (const p of this.cells) if (p && p.c < 6) n[p.c]++;
+    return n.indexOf(Math.max(...n));
+  }
+
+  cascade(steps, prefer = []) {
+    for (let mult = 1; mult < 60; mult++) {
+      this.collectCherries(steps);
+      const gs = this.groups(prefer);
+      prefer = [];
+      if (!gs.length) break;
+      const hit = new Set(gs.flatMap(g => g.cells));
+      this.destroy(hit, gs.filter(g => g.make), Math.min(mult, 10), [], steps, new Set(), hit);
+      this.fall(steps);
+    }
+    if (!this.findMoves(true).length) this.shuffle(steps);
+  }
+  collectCherries(steps) {
+    for (let again = true; again;) {
+      again = false;
+      for (let x = 0; x < W; x++) {
+        const i = this.bottomOf(x);
+        if (i >= 0 && this.cells[i]?.c === CHERRY) {
+          this.cells[i] = null; this.cherriesDone++; this.score += 500; again = true;
+        }
+      }
+      if (again) { steps.push(this.snapshot({ type: 'clear', fx: [], gain: 500, removed: 1, mult: 1, at: 0 })); this.fall(steps); }
+    }
+  }
+  fall(steps) {
+    const spawned = {};
+    for (let x = 0; x < W; x++) {
+      const slots = [];
+      for (let y = H - 1; y >= 0; y--) if (!this.hole[y * W + x]) slots.push(y * W + x);
+      const pieces = slots.map(i => this.cells[i]).filter(Boolean);
+      let n = 0;
+      slots.forEach((i, k) => {
+        if (pieces[k]) this.cells[i] = pieces[k];
+        else { this.cells[i] = this.piece(this.randColor()); spawned[this.cells[i].id] = ++n; }
+      });
+    }
+    steps.push(this.snapshot({ type: 'fall', spawned }));
+  }
+  shuffle(steps = []) {
+    const idx = [];
+    this.cells.forEach((p, i) => { if (p && (isColor(p.c) || p.c === BOMB)) idx.push(i); });
+    let ok = false;
+    for (let t = 0; t < 300 && !ok; t++) {
+      for (let k = idx.length - 1; k > 0; k--) {
+        const j = (this.rand() * (k + 1)) | 0;
+        [this.cells[idx[k]], this.cells[idx[j]]] = [this.cells[idx[j]], this.cells[idx[k]]];
+      }
+      ok = !this.groups().length && this.findMoves(true).length > 0;
+    }
+    // Plateau bloqué malgré tout : on offre une bombe, toujours jouable dès qu'elle a un voisin.
+    if (!ok && idx.length) this.cells[idx[idx.length >> 1]] = this.piece(BOMB);
+    steps.push(this.snapshot({ type: 'shuffle' }));
+    return steps;
+  }
+
+  /** Bonus marteau : détruit une case sans consommer de coup. */
+  hammer(i) {
+    const p = this.cells[i];
+    if (!p || p.c === CHERRY) return null;
+    const steps = [];
+    this.destroy(new Set([i]), [], 1, [{ t: 'w', i, r: 0 }], steps);
+    this.fall(steps);
+    this.cascade(steps);
+    return steps;
+  }
+
+  goals() {
+    const g = this.level.goals || {}, out = [];
+    if (g.score) out.push({ k: 'score', need: g.score, have: Math.min(this.score, g.score) });
+    for (const [c, n] of Object.entries(g.collect || {})) out.push({ k: 'c' + c, need: n, have: Math.min(n, this.collected[c]) });
+    const left = (k, now, total) => out.push({ k, need: total, have: total - now });
+    if (g.jelly) {
+      this.jellyTotal ??= this.jelly.reduce((a, b) => a + b, 0);
+      left('jelly', this.jelly.reduce((a, b) => a + b, 0), this.jellyTotal);
+    }
+    if (g.crates) {
+      const now = this.cells.filter(p => p?.c === CRATE).length;
+      this.crateTotal ??= now;
+      left('crates', now, this.crateTotal);
+    }
+    if (g.cherries) out.push({ k: 'cherries', need: g.cherries, have: this.cherriesDone });
+    return out;
+  }
+  won() { const g = this.goals(); return g.length > 0 && g.every(x => x.have >= x.need); }
+
+  /** Feu d'artifice final : chaque coup restant devient une rayure, puis tout explose. */
+  finale() {
+    const steps = [];
+    let n = Math.min(this.moves, 15);
+    this.score += (this.moves - n) * 200;
+    this.moves = 0;
+    const plain = [];
+    this.cells.forEach((p, i) => { if (p && p.c < 6 && !p.s) plain.push(i); });
+    while (n-- > 0 && plain.length) {
+      const i = plain.splice((this.rand() * plain.length) | 0, 1)[0];
+      this.cells[i].s = this.rand() < 0.5 ? 'h' : 'v';
+      this.score += 200;
+    }
+    steps.push(this.snapshot({ type: 'convert' }));
+    for (let guard = 0; guard < 12; guard++) {
+      const sp = [];
+      this.cells.forEach((p, i) => { if (p && (p.s || p.c === BOMB)) sp.push(i); });
+      if (!sp.length) break;
+      this.destroy(new Set(sp), [], 1, [], steps);
+      this.fall(steps);
+      this.cascade(steps);
+    }
+    return steps;
+  }
+
+  clone(seed) {
+    const b = Object.create(Board.prototype);
+    Object.assign(b, this, {
+      rand: rng(seed), collected: [...this.collected], jelly: [...this.jelly],
+      cells: this.cells.map(p => (p ? { ...p } : null)),
+    });
+    return b;
+  }
+}
+
+/** Plateau commun aux raids de guilde et aux duels : même graine = même plateau. */
+export const ARENA = { colors: 5, moves: 20, goals: {} };
