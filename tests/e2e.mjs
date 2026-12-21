@@ -21,8 +21,8 @@ const step = async p => {
     const b = new Board({ colors: 5, moves: 9, goals: {} }, 1); b.cells.fill(null);
     let id = 1;
     for (const el of document.querySelectorAll('.piece:not(.gone)')) {
-      const [, c, s] = /p-(\d+)-?(\w?)/.exec(el.className), x = +el.style.getPropertyValue('--x'), y = +el.style.getPropertyValue('--y');
-      b.cells[y * 8 + x] = { id: id++, c: +c, s: +c === 11 ? null : s || null, hp: 1 };
+      const [, c, s] = /p-(\d+)-?(\w?)/.exec(el.firstChild.className);
+      b.cells[el.dataset.i] = { id: id++, c: +c, s: +c === 11 ? null : s || null, hp: 1 };
     }
     const r = document.querySelector('.board')?.getBoundingClientRect(), m = b.findMoves().map(k => { const c = b.clone(7); c.swap(...k); return [c.score, k]; }).sort((u, v) => v[0] - u[0])[0]?.[1];
     return r && m ? m.map(i => [r.left + (i % 8 + .5) * r.width / 8, r.top + ((i / 8 | 0) + .5) * r.width / 8]) : null;

@@ -1,6 +1,8 @@
 package fr.croquebonbons.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.res.AssetManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -30,7 +32,19 @@ public class MainActivity extends Activity {
     s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
     web.setWebViewClient(new Client(getAssets()));
     setContentView(web);
-    web.loadUrl("https://" + HOST + "/");
+    open(getIntent());
+  }
+
+  /** Démarrage normal, ou retour de la connexion Google (croquebonbons://auth?code=…). */
+  private void open(Intent i) {
+    Uri u = i == null ? null : i.getData();
+    String q = u != null && "croquebonbons".equals(u.getScheme()) ? u.getEncodedQuery() : null;
+    web.loadUrl("https://" + HOST + "/" + (q == null ? "" : "?" + q));
+  }
+
+  @Override protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    if (i.getData() != null) open(i);
   }
 
   // Classe nommée : le d8 de build-tools 34 échoue sur les classes anonymes compilées par le JDK 21.
@@ -48,7 +62,13 @@ public class MainActivity extends Activity {
       }
     }
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-      return !HOST.equals(r.getUrl().getHost());
+      Uri u = r.getUrl();
+      if (HOST.equals(u.getHost())) return false;
+      // Google refuse la connexion dans une WebView : on passe par le navigateur.
+      if ("https".equals(u.getScheme())) {
+        try { v.getContext().startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { /* aucun navigateur */ }
+      }
+      return true;
     }
   }
 

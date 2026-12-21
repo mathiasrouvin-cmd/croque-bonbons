@@ -20,9 +20,10 @@ const listeners = new Set();
 export const onChange = f => listeners.add(f);
 const changed = () => { save(); listeners.forEach(f => f()); };
 
-export async function call(fn, args = {}, auth = true) {
+export async function call(fn, args = {}, auth = true, bearer = null) {
   const base = (S.server || API_URL).replace(/\/+$/, ''), headers = { 'content-type': 'application/json' };
   if (API_KEY && !S.server) headers.apikey = API_KEY;
+  if (bearer) headers.authorization = 'Bearer ' + bearer;
   let r, data;
   try {
     r = await fetch(`${base}/rest/v1/rpc/cb_${fn}`, { method: 'POST', headers, body: JSON.stringify(auth ? { p_token: S.token, ...args } : args), signal: AbortSignal.timeout(15000) });
@@ -40,13 +41,52 @@ export async function call(fn, args = {}, auth = true) {
 export async function callMe(fn, args) { const me = await call(fn, args); S.me = me; applyPending(); changed(); return me; }
 
 export async function signIn(create, name, password, avatar) {
-  const r = await call(create ? 'register' : 'login', create ? { p_name: name, p_password: password, p_avatar: avatar } : { p_name: name, p_password: password }, false);
+  await enter(await call(create ? 'register' : 'login', create ? { p_name: name, p_password: password, p_avatar: avatar } : { p_name: name, p_password: password }, false), create);
+}
+async function enter(r, create) {
   S.token = r.token; S.me = r.me;
   // À l'inscription, la progression d'invité est transférée sur le compte.
   S.pending = create ? Object.entries(S.guest.progress).map(([l, p]) => ({ level: +l, score: p.score })).sort((a, b) => a.level - b.level) : [];
   if (create) S.guest = blank();
   applyPending(); changed();
   await sync();
+}
+
+// ---------- Google (Supabase Auth, flux PKCE) ----------
+const inApp = typeof location !== 'undefined' && location.hostname === 'appassets.androidplatform.net';
+const authApi = path => fetch(API_URL + '/auth/v1/' + path, { headers: { apikey: API_KEY }, signal: AbortSignal.timeout(10000) });
+let ready;
+/** Vrai si le serveur propose Google : le bouton apparaît dès que le fournisseur est activé dans Supabase. */
+export const googleReady = () => (ready ??= API_KEY && !S.server ? authApi('settings').then(r => r.json()).then(d => !!d.external?.google).catch(() => (ready = null, false)) : Promise.resolve(false));
+const b64 = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+export async function startGoogle(link = false) {
+  const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  S.oauth = { verifier, link }; save();
+  const back = inApp ? 'croquebonbons://auth' : location.origin + location.pathname;
+  location.href = `${API_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(back)}&code_challenge=${challenge}&code_challenge_method=s256`;
+}
+/** Au retour de Google. askName(erreur) demande un pseudo aux nouveaux joueurs. Renvoie un message ou null. */
+export async function finishGoogle(askName) {
+  const q = new URLSearchParams(location.search), code = q.get('code'), o = S.oauth;
+  if (!code && !q.has('error')) return null;
+  history.replaceState(null, '', location.pathname);
+  delete S.oauth; save();
+  if (!code || !o) throw new Error('Connexion Google annulée.');
+  let t;
+  try {
+    const r = await fetch(API_URL + '/auth/v1/token?grant_type=pkce', { method: 'POST', headers: { apikey: API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ auth_code: code, code_verifier: o.verifier }), signal: AbortSignal.timeout(15000) });
+    t = (await r.json()).access_token;
+  } catch { throw new NetError('Serveur injoignable. Vérifie ta connexion.'); }
+  if (!t) throw new Error('Connexion Google refusée, recommence.');
+  if (o.link && S.token) { S.me = await call('google_link', {}, true, t); applyPending(); changed(); return 'Compte Google lié !'; }
+  let r = await call('google', {}, false, t), err = '';
+  while (r.needs_name) {
+    const a = await askName(err); if (!a) return null;
+    try { r = await call('google', { p_name: a.name, p_avatar: a.avatar }, false, t); } catch (e) { err = e.message; }
+  }
+  await enter(r, !!r.created);
+  return 'Bienvenue ' + S.me.name + ' !';
 }
 export async function signOut() { try { await call('logout'); } catch { /* hors ligne : on oublie le jeton */ } S.token = S.me = null; S.pending = []; changed(); }
 export function forget() { S.token = S.me = null; S.pending = []; changed(); }

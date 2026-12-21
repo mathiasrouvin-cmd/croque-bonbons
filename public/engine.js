@@ -175,7 +175,7 @@ export class Board {
         this.cells[i].s = other.s === 'w' ? 'w' : this.rand() < 0.5 ? 'h' : 'v';
       }
       to.forEach(i => hit.add(i));
-      fx.push({ t: 'z', i: from, to });
+      fx.push({ t: 'z', i: from, to, as: other.s ? to.map(i => this.cells[i].s) : null });
       spent.clear(); spent.add(from);
     } else if (p.s === 'w' && q.s === 'w') {
       fx.push({ t: 'w', i: b, r: 2 });
@@ -234,7 +234,9 @@ export class Board {
       if (--this.cells[i].hp <= 0) this.cells[i] = null;
     }
     for (const g of creates) this.cells[g.at] = g.make === 'b' ? this.piece(BOMB) : this.piece(g.c, g.make);
-    steps.push(this.snapshot({ type: 'clear', fx, gain: this.score - before, removed, mult, at: [...hit][0] }));
+    // direct : cases touchées d'emblée (les autres le sont par un effet) ; made : fusions en bonbon spécial
+    steps.push(this.snapshot({ type: 'clear', fx, gain: this.score - before, removed, mult, at: [...hit][0],
+      direct: spent.size ? [...spent] : [...hit], made: creates.map(g => ({ at: g.at, cells: g.cells })) }));
   }
   commonColor() {
     const n = Array(6).fill(0);
@@ -263,7 +265,7 @@ export class Board {
           this.cells[i] = null; this.cherriesDone++; this.score += 500; again = true;
         }
       }
-      if (again) { steps.push(this.snapshot({ type: 'clear', fx: [], gain: 500, removed: 1, mult: 1, at: 0 })); this.fall(steps); }
+      if (again) { steps.push(this.snapshot({ type: 'clear', fx: [], gain: 500, removed: 1, mult: 1, at: 0, direct: [], made: [], cherry: true })); this.fall(steps); }
     }
   }
   fall(steps) {
@@ -346,6 +348,7 @@ export class Board {
       this.cells.forEach((p, i) => { if (p && (p.s || p.c === BOMB)) sp.push(i); });
       if (!sp.length) break;
       this.destroy(new Set(sp), [], 1, [], steps);
+      steps.at(-1).salvo = true;
       this.fall(steps);
       this.cascade(steps);
     }

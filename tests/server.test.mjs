@@ -89,6 +89,25 @@ test('duel : même graine, score caché, gagnant payé', async () => {
   assert.equal((await call('me', 'Bob')).coins, 230);
   await fails(call('duel_start', 'Chloe', { p_duel: id }), /introuvable/);
 });
+test('Google : création, reconnexion, liaison, jamais de connexion sans mot de passe', async () => {
+  const as = (sub, fn, args = {}, provider = 'google') => db.transaction(async t => {
+    await t.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub, app_metadata: { provider } })]);
+    const k = Object.keys(args); return (await t.query(`select public.cb_${fn}(${k.map((n, i) => `${n} => $${i + 1}`)}) r`, Object.values(args))).rows[0].r;
+  });
+  const g1 = '11111111-1111-4111-8111-111111111111', g2 = '22222222-2222-4222-8222-222222222222';
+  await fails(rpc(db, 'cb_google', {}), /invalide/);
+  await fails(as(g1, 'google', {}, 'email'), /invalide/);
+  assert.equal((await as(g1, 'google')).needs_name, true);
+  await fails(as(g1, 'google', { p_name: 'bob' }), /déjà pris/);
+  const r = await as(g1, 'google', { p_name: 'Gigi' }); assert.equal(r.created, true); assert.equal(r.me.password, false);
+  assert.equal((await as(g1, 'google')).me.id, r.me.id);
+  for (const p of ['', null, 'x']) assert.match((await rpc(db, 'cb_login', { p_name: 'Gigi', p_password: p })).error, /incorrect/);
+  await fails(as(g1, 'google_link', { p_token: T.Bob }), /déjà lié/);
+  assert.equal((await as(g2, 'google_link', { p_token: T.Bob })).google, true);
+  assert.equal((await as(g2, 'google')).me.name, 'Bob');
+  await fails(rpc(db, 'cb_delete_account', { p_token: r.token, p_password: null }), /pseudo/);
+  await rpc(db, 'cb_delete_account', { p_token: r.token, p_password: 'Gigi' });
+});
 test('départ du chef : l\'officier hérite ; suppression de compte', async () => {
   await fails(call('delete_account', 'Alice', { p_password: 'non' }), /incorrect/);
   await call('delete_account', 'Alice', { p_password: 'motdepasseAlice' });

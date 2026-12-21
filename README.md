@@ -13,16 +13,21 @@ npm start          # http://localhost:3000, base stockée dans data/
 
 ## Mettre en ligne
 
-**Option A : Supabase + hébergement statique**
-1. Exécuter `supabase/migrations/001_init.sql` puis `002_levels.sql` sur un projet Supabase.
-2. Renseigner `API_URL` et `API_KEY` (clé publique) dans `public/config.js`.
-3. Déposer le dossier `public/` sur un hébergeur statique HTTPS (Netlify, Cloudflare Pages, GitHub Pages…).
+**Option A : Supabase + hébergement statique** (configuration actuelle)
+1. La base est installée sur le projet Supabase `croque-bonbons` avec les fichiers de `supabase/migrations/`, dans l'ordre. Pour un autre projet : les exécuter, puis changer `public/config.js`.
+2. Déposer le dossier `public/` sur un hébergeur statique HTTPS (Netlify, Cloudflare Pages, GitHub Pages…).
+
+### Activer la connexion Google
+Le bouton apparaît tout seul dans le jeu une fois ces réglages faits.
+1. [Google Cloud Console](https://console.cloud.google.com/auth/clients) : créer un client OAuth « Application Web » avec l'URI de redirection `https://jupdsajqorgqyjhhhlxt.supabase.co/auth/v1/callback`. Publier l'écran de consentement, sinon seuls les comptes de test peuvent se connecter.
+2. Supabase, Authentication > Sign In / Providers > Google : activer, coller l'ID client et le secret.
+3. Supabase, Authentication > URL Configuration : dans Redirect URLs, ajouter `croquebonbons://auth` (APK) et l'adresse de la PWA ; mettre cette dernière aussi en Site URL.
 
 **Option B : un seul serveur Node** (VPS, conteneur…) : `npm start` derrière un proxy HTTPS, avec un disque persistant pour `DATA_DIR`. Une seule instance à la fois.
 
 ## APK
 
-`ANDROID_HOME=… android/build.sh` produit `android/build/croque-bonbons.apk`. Conserver `android/release.keystore`
+`ANDROID_HOME=… android/build-apk.sh` produit `android/build/<version>-<heure>/croque-bonbons.apk`. Conserver `android/release.keystore`
 (non versionné) : sans elle, impossible de publier une mise à jour installable par-dessus. Pour une vraie publication, définir `KEYSTORE_PASS`.
 
 ## Structure
@@ -30,7 +35,7 @@ npm start          # http://localhost:3000, base stockée dans data/
 | Fichier | Rôle |
 |---|---|
 | `public/engine.js` | Règles du jeu, sans affichage, déterministes par graine |
-| `public/game.js` | Plateau : animations, gestes, sons, bonus |
+| `public/game.js`, `fx.js`, `sound.js` | Plateau et gestes ; effets sur canvas ; sons synthétisés |
 | `public/social.js`, `api.js` | Guildes, profil, classement ; synchronisation et mode hors ligne |
 | `public/levels.js` | Niveaux générés par `npm run levels` (difficulté mesurée par un robot) |
 | `supabase/migrations/` | Tout le backend (fonctions `cb_*`) |
@@ -42,4 +47,4 @@ npm start          # http://localhost:3000, base stockée dans data/
 ## Limites connues
 
 - Les scores sont calculés sur l'appareil ; le serveur applique des plafonds, des quotas et des délais, mais ne rejoue pas la partie. Un tricheur motivé peut envoyer un score plausible.
-- Pas d'e-mail, donc pas de récupération de mot de passe.
+- Pas de récupération de mot de passe, sauf si le compte est lié à Google.

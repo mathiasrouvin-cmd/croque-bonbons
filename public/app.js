@@ -2,9 +2,10 @@ import { $, h, ico, nf, toast, modal, guard } from './ui.js';
 import { ICON, NAMES, installPieces, goalIcon, candy } from './art.js';
 import { LEVELS } from './levels.js';
 import { Board } from './engine.js';
-import { S, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, COST, gift, giftReady, online } from './api.js';
+import { S, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, COST, gift, giftReady, online, finishGoogle } from './api.js';
 import { playGame } from './game.js';
-import { guildView, rankView, profileView, stopGuild } from './social.js';
+import { play } from './sound.js';
+import { guildView, rankView, profileView, stopGuild, askName } from './social.js';
 
 const WORLDS = [
   ['Vallée Guimauve', '#ffb3cf', '#ff8fb8'], ['Lagon Menthe', '#8fe3cf', '#5fcdb4'], ['Dunes Caramel', '#ffc56b', '#f5a53c'],
@@ -17,7 +18,7 @@ let tab = 'map';
 function header() {
   const p = player();
   $('#top').replaceChildren(h('strong.logo', {}, 'Croque-Bonbons'),
-    giftReady() ? h('button.giftbtn', { onclick: e => guard(e.currentTarget, async () => { await gift(); toast('Cadeau du jour : +50 pièces !'); }) }, ico(ICON.gift), 'Cadeau') : '',
+    giftReady() ? h('button.giftbtn', { onclick: e => guard(e.currentTarget, async () => { await gift(); play('coin'); toast('Cadeau du jour : +50 pièces !'); }) }, ico(ICON.gift), 'Cadeau') : '',
     h('span.coins', { 'aria-label': p.coins + ' pièces' }, ico(ICON.coin), nf(p.coins)));
 }
 function go(t) {
@@ -76,6 +77,7 @@ async function start(n) {
   if (!r.won) { go('map'); if (await modal('Raté…', h('p.center', {}, 'Ce niveau t\'a résisté. Une autre disposition t\'attend.'), [{ label: 'Carte', value: false, kind: 'ghost' }, { label: 'Réessayer', value: true }])) start(n); return; }
   const st = starsFor(n, r.score), before = progress()[n]?.stars ?? 0;
   await finishLevel(n, r.score); go('map');
+  for (let k = 0; k < st; k++) play('star', k);
   const next = n < LEVELS.length;
   const v = await modal(st === 3 ? 'Parfait !' : 'Bravo !', h('.result', {}, h('.stars3', {}, [1, 2, 3].map(s => ico(s <= st ? ICON.star : ICON.starOff))), h('p.bigscore', {}, nf(r.score)),
     st > before ? h('p.coins', {}, ico(ICON.coin), '+' + 20 * (st - before)) : null, st < 3 ? h('p.small', {}, `${st + 1} étoiles à ${nf(LEVELS[n - 1].stars[st - 1])} points`) : null, next ? null : h('p', {}, 'Tu as terminé toute l\'aventure !')),
@@ -88,4 +90,6 @@ onChange(header);
 go('map');
 sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); });
 addEventListener('online', sync);
+addEventListener('click', e => { if (e.target.closest?.('.btn,.node,#nav button,.seg button')) play('tap'); });
+finishGoogle(askName).then(m => { if (m) { toast(m); go('me'); } }, e => toast(e.message));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
