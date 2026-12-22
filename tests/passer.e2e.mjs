@@ -45,4 +45,14 @@ async function play(how) {
 }
 const r = await Promise.all(['attendre', 'toucher', 'retour'].map(play)); console.log(r);
 assert.ok(r[1].ms < 900 && r[2].ms < 900 && r[0].ms > 1500 && r[0].ms < 13000, 'passer est bien plus rapide');
+// Sur le plateau, seul un indice bouge tout seul
+{
+  const p = await br.newPage(); await p.goto(`http://localhost:${srv.address().port}/`); await p.locator('.node.now').dispatchEvent('click'); await p.getByRole('button', { name: 'Jouer' }).click(); await p.locator('.piece').first().waitFor(); await p.waitForTimeout(1500);
+  const moving = await p.evaluate(() => {
+    const all = [...document.querySelectorAll('.piece')], run = () => document.querySelector('.board').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length;
+    ['0h', '1v', '2w', '3f', '10', '0 tm', '1 tm hot', '2 cm m3', '3 k1', '13', '14-1'].forEach((c, k) => (all[k].firstChild.className = 'p-' + c)); const still = run();
+    all[0].classList.add('hinted'); all[1].classList.add('hinted'); return [still, run()];
+  });
+  assert.deepEqual(moving, [0, 2], 'seuls les indices bougent');
+}
 assert.deepEqual(errs, []); console.log('passer : ok'); await br.close(); srv.close(); process.exit(0);

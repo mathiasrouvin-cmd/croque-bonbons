@@ -1,6 +1,6 @@
 {
-  "code": 16,
+  "code": 17,
   "shell": 5,
-  "name": "2.5.1",
-  "news": ["Fond clair pendant la partie : les bonbons se voient beaucoup mieux."]
+  "name": "2.5.2",
+  "news": ["Les bonbons spéciaux ne bougent plus tout seuls : si un bonbon bouge, c'est un indice."]
 }
