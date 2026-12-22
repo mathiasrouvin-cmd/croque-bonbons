@@ -42,12 +42,12 @@ myrtille|blueberry
 raisin|grape
 Crée {} bonbons rayés|Make {} striped candies
 Crée {} bonbon rayé|Make {} striped candy
-Crée {} bonbons emballés|Make {} wrapped candies
-Crée {} bonbon emballé|Make {} wrapped candy
+Crée {} bonbons explosifs|Make {} explosive candies
+Crée {} bonbon explosif|Make {} explosive candy
 Crée {} bonbons-hélices|Make {} propeller candies
 Crée {} bonbon-hélice|Make {} propeller candy
-Crée {} bombes|Make {} bombs
-Crée {} bombe|Make {} bomb
+Crée {} boules magiques|Make {} magic balls
+Crée {} boule magique|Make {} magic ball
 Élimine tout le chocolat|Clear all the chocolate
 Casse les {} œufs surprise|Break the {} surprise eggs
 Libère les {} bonbons du sucre filé|Free the {} candies from the spun sugar
@@ -84,10 +84,10 @@ Tu gagnes {} !|You win {}!
 {} étoiles à {} points|{} stars at {} points
 Tu as terminé toute l'aventure !|You have finished the whole adventure!
 Glisse un bonbon vers son voisin pour en aligner 3.|Slide a candy onto its neighbour to line up 3.
-Un L ou un T donne un bonbon emballé, qui explose autour de lui.|An L or a T makes a wrapped candy, which explodes around itself.
-5 alignés donnent une bombe : échange-la avec une couleur pour tout retirer.|5 in a row make a bomb: swap it with a colour to clear them all.
+Un L ou un T donne un bonbon explosif : une petite bombe qui souffle tout autour d'elle.|An L or a T makes an explosive candy: a little bomb that blasts everything around it.
+5 alignés donnent une boule magique : échange-la avec une couleur pour tout retirer.|5 in a row make a magic ball: swap it with a colour to clear them all.
 Échange deux bonbons spéciaux entre eux pour un effet géant.|Swap two special candies together for a giant effect.
-Forme un carré de 4 : le bonbon-hélice s'envole vers la case la plus utile. Échange-le avec un rayé ou un emballé pour qu'il l'emporte !|Make a square of 4: the propeller candy flies to the most useful square. Swap it with a striped or wrapped one and it carries it along!
+Forme un carré de 4 : le bonbon-hélice s'envole vers la case la plus utile. Échange-le avec un rayé ou un explosif pour qu'il l'emporte !|Make a square of 4: the propeller candy flies to the most useful square. Swap it with a striped or explosive one and it carries it along!
 Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.|Line up 4 candies to make a striped one that clears a whole line.
 La gelée rose disparaît quand tu détruis le bonbon posé dessus.|Pink jelly disappears when you destroy the candy on top.
 Les caramels se cassent quand tu fais un alignement juste à côté.|Toffees break when you make a match right next to them.

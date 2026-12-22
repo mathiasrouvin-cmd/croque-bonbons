@@ -9,7 +9,8 @@ import { Fx } from './fx.js';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const pos = (x, y) => `translate(${x * 100}%,${y * 100}%)`;
-const FLY = 460; // durée de vol d'une hélice
+const FLY = 600; // durée de vol d'une hélice
+const CHARGE = 190; // le bonbon explosif se gonfle avant d'exploser
 const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : p.c === CHOCO ? '#7d4327' : p.c === EGG ? '#fff1c9' : '#ffd98a');
 
 /** Lance une partie. opts : { level, seed, title, boosters, lose(view) }. Résout { won, score } ou null si abandon. */
@@ -183,7 +184,7 @@ class Game {
   async run(steps) {
     for (const s of steps) {
       if (this.dead || this.skipped) return;
-      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 200, shuffle: 620, convert: 480, spread: 380, flip: 430, attack: 520, tick: s.boom ? 700 : 120 }[s.type]);
+      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 230, shuffle: 660, convert: 480, spread: 380, flip: 430, attack: 520, tick: s.boom ? 700 : 120 }[s.type]);
       if (s.type === 'shuffle') { this.banner('On mélange !'); play('shuffle'); }
       if (s.type === 'convert') play('make');
       if (s.type === 'spread') play('spread');
@@ -220,7 +221,7 @@ class Game {
       const y = (i / W) | 0, el = this.els.get(p.id) ?? this.spawn(p, i, first ? (this.level.up ? y + H : y - H) : y);
       el.classList.remove('hinted');
       if (this.skin(el, p) && (s.type === 'convert' || s.type === 'spread' || s.type === 'flip' || s.type === 'attack')) this.grow(el);
-      if (first) this.drop(el, i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14); else this.place(el, i, s.type === 'shuffle' ? 520 : 190);
+      if (first) this.drop(el, i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14); else this.place(el, i, s.type === 'shuffle' ? 560 : 220);
     });
     if (first) s.jelly.forEach((v, i) => this.jelly(i, v));
     this.status(s);
@@ -232,10 +233,10 @@ class Game {
   }
   /** Chute avec accélération, puis léger rebond à l'arrivée. */
   drop(el, i, dist, delay) {
-    const dur = 150 * Math.sqrt(dist);
+    const dur = 180 * Math.sqrt(dist);
     this.place(el, i, dur, delay, 'cubic-bezier(.5,.05,.85,.65)');
     if (!calm.matches) el.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(5%) scale(1.09,.9)', offset: 0.3 }, { transform: 'translateY(-3%) scale(.97,1.04)', offset: 0.65 }, { transform: 'none' }],
-      { duration: 230, delay: delay + dur, easing: 'ease-out' });
+      { duration: 280, delay: delay + dur, easing: 'ease-out' });
     return dur + delay;
   }
   fall(s) {
@@ -256,24 +257,24 @@ class Game {
   /** Instant où chaque case est touchée : les effets se propagent au lieu de tout casser d'un coup. */
   timing(s) {
     const at = new Map(), hit = (i, t) => { if (t < (at.get(i) ?? Infinity)) at.set(i, t); };
-    s.direct.forEach((i, n) => hit(i, s.salvo ? n * 55 : 0));
+    s.direct.forEach((i, n) => hit(i, s.salvo ? n * 70 : 0));
     const starts = s.fx.map(f => {
       const t0 = at.get(f.i) ?? 0, x = f.i % W, y = (f.i / W) | 0;
-      if (f.t === 'h') for (let k = 0; k < W; k++) hit(y * W + k, t0 + Math.abs(k - x) * 30);
-      if (f.t === 'v') for (let k = 0; k < H; k++) hit(k * W + x, t0 + Math.abs(k - y) * 30);
-      if (f.t === 'w') for (let i = 0; i < W * H; i++) { const d = Math.max(Math.abs(i % W - x), Math.abs(((i / W) | 0) - y)); if (d <= f.r) hit(i, t0 + d * 55); }
+      if (f.t === 'h') for (let k = 0; k < W; k++) hit(y * W + k, t0 + Math.abs(k - x) * 42);
+      if (f.t === 'v') for (let k = 0; k < H; k++) hit(k * W + x, t0 + Math.abs(k - y) * 42);
+      if (f.t === 'w') for (let i = 0; i < W * H; i++) { const d = Math.max(Math.abs(i % W - x), Math.abs(((i / W) | 0) - y)); if (d <= f.r) hit(i, t0 + (d ? CHARGE : 0) + d * 70); }
       if (f.t === 'f') {
         for (const j of [f.i - W, f.i + W, x ? f.i - 1 : -1, x < W - 1 ? f.i + 1 : -1]) if (j >= 0 && j < W * H) hit(j, t0 + 40);
         if (f.to >= 0) hit(f.to, t0 + FLY);
       }
-      if (f.t === 'z') f.to.forEach((i, n) => hit(i, t0 + 190 + n * 24));
-      return t0;
+      if (f.t === 'z') f.to.forEach((i, n) => hit(i, t0 + 250 + n * 30));
+      return f.t === 'w' && f.r ? t0 + CHARGE : t0;
     });
-    const max = Math.max(0, ...at.values()), k = max > 850 ? 850 / max : 1; // les grosses chaînes restent rythmées
+    const max = Math.max(0, ...at.values()), k = max > 1300 ? 1300 / max : 1; // les grosses chaînes restent rythmées
     return { when: i => (at.get(i) ?? 0) * k, starts: starts.map(t => t * k), k };
   }
   clear(s) {
-    const { when, starts, k } = this.timing(s), alive = new Map(), merge = new Map();
+    const { when, starts, k } = this.timing(s), alive = new Map(), merge = new Map(), charged = new Set(calm.matches ? [] : s.fx.filter(f => f.t === 'w' && f.r).map(f => f.i));
     s.cells.forEach((p, i) => p && alive.set(p.id, i));
     for (const m of s.made) for (const i of m.cells) merge.set(i, m.at);
     const bits = calm.matches ? 0 : s.removed > 30 ? 4 : s.removed > 14 ? 6 : 9;
@@ -283,11 +284,16 @@ class Game {
       const i = +el.dataset.i, t = when(i), goal = merge.get(i), p = this.shown?.[i], color = colorOf(p ?? { c: 0 });
       this.els.delete(id); el.classList.add('gone'); el.classList.remove('hinted', 'sel');
       if (p && isBlock(p) && crates++ < 4) play('crate', t / 1000);
-      let life = 210;
+      let life = 290;
       if (goal != null && !s.fx.length) { // les bonbons alignés fusionnent dans le nouveau bonbon spécial
-        life = 170;
+        life = 230;
         el.animate([{ transform: el.style.transform }, { transform: pos(goal % W, (goal / W) | 0) }], { duration: life, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
         el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: life, fill: 'forwards' });
+      } else if (charged.has(i)) { // il se tasse, enfle en blanchissant, tremble, puis éclate
+        const c = CHARGE * k; life = c + 90; el.style.zIndex = 2;
+        el.firstChild.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.84)', filter: 'brightness(1)', offset: 0.2 }, { transform: 'scale(1.25) rotate(-5deg)', filter: 'brightness(1.5)', offset: 0.5 }, { transform: 'scale(1.32) rotate(5deg)', filter: 'brightness(1.9)', offset: 0.62 }, { transform: 'scale(1.5)', opacity: 1, filter: 'brightness(2.6)', offset: 0.75 }, { transform: 'scale(2.1)', opacity: 0, filter: 'brightness(3)' }],
+          { duration: life, delay: t, easing: 'ease-in', fill: 'both' });
+        if (bits) this.fx.burst(i, color, t + c, bits + 5);
       } else {
         el.firstChild.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.2)', opacity: 1, filter: 'brightness(1.5)', offset: 0.35 }, { transform: 'scale(.15)', opacity: 0, filter: 'brightness(1.9)' }],
           { duration: life, delay: t, easing: 'ease-out', fill: 'both' });
@@ -306,7 +312,7 @@ class Game {
       }
     }
     s.jelly.forEach((v, i) => { const t = when(i); if (this.jellies[i].className !== 'jelly j' + v) { setTimeout(() => this.jelly(i, v), t); if (jellies++ < 4) play('jelly', t / 1000 + 0.05); } });
-    this.effects(s, starts, k);
+    const shake = this.effects(s, starts, k);
     if (s.cherry) play('cherry'); else if (s.removed) play('pop', s.mult, s.removed);
     if (s.mult === 4) this.banner('Délicieux !');
     if (s.mult === 6) this.banner('Divin !');
@@ -315,28 +321,29 @@ class Game {
       this.board.append(el); setTimeout(() => el.remove(), 900);
     }
     this.status(s);
-    return end + 20;
+    return end + (shake ? 110 : 30); // un temps d'arrêt après une explosion : on la sent mieux
   }
   effects(s, starts, k) {
     const heard = { stripe: 0, wrap: 0, bomb: 0, fly: 0 }, sound = (n, t, x) => { if (heard[n]++ < 3) play(n, t / 1000, x); };
-    let shake = 0;
+    let shake = 0, quake = 0;
     const power = Math.min(1, 1.6 / Math.sqrt(s.fx.length || 1)); // beaucoup de rayons à la fois : chacun est adouci
     s.fx.forEach((f, n) => {
       const t = starts[n], p = this.shown?.[f.i], color = colorOf(p ?? { c: 9 });
       if (f.t === 'h' || f.t === 'v') { sound('stripe', t); if (!calm.matches && n < 30) this.fx.beam(f.i, f.t, color, t, power); }
-      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t); if (f.r) shake = Math.max(shake, Math.min(f.r, 3)); if (!calm.matches && n < 30) this.fx.blast(f.i, f.r, color, t); }
+      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t, Math.min(f.r, 3)); if (f.r) { if (heard.wrap < 4) play('charge', Math.max(0, t - CHARGE * k) / 1000); if (!shake) quake = t; shake = Math.max(shake, 1 + Math.min(f.r, 3) * 0.6); } if (!calm.matches && n < 30) this.fx.blast(f.i, f.r, color, t); }
       else if (f.t === 'f') { if (f.to >= 0) { sound('fly', t); this.fly(f, p?.c < 6 ? p.c : 0, t, FLY * k); } }
       else {
-        sound('bomb', t, f.to.length); shake = Math.max(shake, 1);
+        sound('bomb', t, f.to.length); if (!shake) quake = t + 250 * k; shake = Math.max(shake, 1);
         f.to.forEach((j, m) => {
-          const lag = m * 24 * k;
-          if (!calm.matches) this.fx.bolt(f.i, j, COLORS[m % 6], t + lag, 190 * k);
+          const lag = m * 30 * k;
+          if (!calm.matches) this.fx.bolt(f.i, j, COLORS[m % 6], t + lag, 250 * k);
           const el = f.as && this.board.querySelector(`.piece[data-i="${j}"]`); // bombe + spécial : les bonbons se transforment
-          if (el) setTimeout(() => { el.firstChild.className = pieceClass({ ...this.shownBefore[j], s: f.as[m] }); }, t + lag + 150 * k);
+          if (el) setTimeout(() => { el.firstChild.className = pieceClass({ ...this.shownBefore[j], s: f.as[m] }); }, t + lag + 200 * k);
         });
       }
     });
-    if (shake && !calm.matches) this.board.animate([0, 1, -0.8, 0.5, -0.25, 0].map(v => ({ transform: `translate(${v * shake * 2.5}px,${-v * shake * 1.8}px)` })), { duration: 320, delay: Math.min(...starts) + 40, easing: 'ease-out' });
+    if (shake && !calm.matches) this.board.animate([[0, 0], [-0.3, 1], [0.8, -0.8], [-0.7, 0.5], [0.45, -0.35], [-0.25, 0.2], [0.1, -0.1], [0, 0]].map(([x, y]) => ({ transform: `translate(${x * shake * 4}px,${y * shake * 4}px)` })), { duration: 480, delay: quake, easing: 'ease-out' });
+    return shake;
   }
   /** Hélice : décolle, prend de la hauteur, puis plonge sur sa cible avec son éventuel chargement. */
   fly(f, c, delay, dur) {

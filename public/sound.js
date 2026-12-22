@@ -1,6 +1,6 @@
-// Sons synthétisés, volontairement feutrés : registre grave et moyen, départs progressifs, aigus coupés, volume modéré.
+// Sons synthétisés en couches (choc, matière, note). Doux à l'oreille : pas d'aigus stridents ; l'impact vient du grave et du contraste.
 import { S } from './api.js';
-let ac, dry, wet;
+let ac, dry, wet, boom, drive, to; // dry : sons courants ; boom : explosions ; to : sortie des sons en cours de création
 function init() {
   if (ac) return;
   ac = new AudioContext(); connect(ac);
@@ -8,11 +8,15 @@ function init() {
 /** Prépare la sortie d'un contexte audio (exporté pour les mesures hors ligne). */
 export function connect(ctx) {
   ac = ctx;
-  // Deux filtres en série coupent ce qui pique (au-delà de 2 kHz) ; le limiteur évite les à-coups quand les sons s'empilent.
-  const comp = ctx.createDynamicsCompressor(), out = ctx.createGain(), cut = [0, 1].map(() => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2200; f.Q.value = 0.5; return f; });
-  comp.threshold.value = -22; comp.knee.value = 18; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.25;
-  out.gain.value = 0.5;
+  // Deux filtres en série coupent ce qui pique ; le limiteur évite les à-coups quand les sons s'empilent.
+  const comp = ctx.createDynamicsCompressor(), out = ctx.createGain(), cut = [0, 1].map(() => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; f.Q.value = 0.5; return f; });
+  comp.threshold.value = -14; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = 0.006; comp.release.value = 0.2;
+  out.gain.value = 0.62;
   dry = ctx.createGain(); dry.gain.value = 0.9; dry.connect(cut[0]).connect(cut[1]).connect(comp).connect(out).connect(ctx.destination);
+  // Explosions : une légère saturation leur donne du corps même sur le petit haut-parleur d'un téléphone, qui ne rend pas le grave.
+  boom = ctx.createGain(); drive = ctx.createWaveShaper(); drive.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 2.6) * 0.8);
+  const body = ctx.createBiquadFilter(); body.type = 'lowpass'; body.frequency.value = 1700; body.Q.value = 0.5;
+  boom.connect(drive).connect(body).connect(comp); to = dry;
   const n = ctx.sampleRate * 1.3, buf = ctx.createBuffer(2, n, ctx.sampleRate), conv = ctx.createConvolver();
   for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * 0.35; d[i] = y * (1 - i / n) ** 3.2; } }
   conv.buffer = buf; wet = ctx.createGain(); wet.gain.value = 0.22; wet.connect(conv).connect(dry);
@@ -21,7 +25,7 @@ const at = d => ac.currentTime + 0.005 + d;
 function env(t, v, a, d, send = 1) {
   const g = ac.createGain();
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
-  g.connect(dry); if (send) g.connect(wet);
+  g.connect(to); if (send) g.connect(wet);
   return g;
 }
 function osc(f0, f1, t, d, v, a = 0.014, type = 'sine', glide = d) {
@@ -34,46 +38,98 @@ const mallet = (f, d = 0, v = 0.2, len = 0.38) => { const t = at(d); osc(f, f, t
 const bell = (f, d = 0, v = 0.1, len = 0.7) => { const t = at(d); osc(f, f, t, len, v, 0.025); osc(f * 2, f * 2, t, len * 0.5, v * 0.08, 0.025); };
 const bubble = (f, d = 0, v = 0.13) => osc(f * 0.75, f * 1.15, at(d), 0.1, v, 0.018, 'sine', 0.09);
 let nb;
+/** Bruit blanc partagé par tous les souffles. */
+function noise() {
+  if (nb?.sampleRate !== ac.sampleRate) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const x = nb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; }
+}
 function breath(d, len, f0, f1, v, q = 1.2) {
   const t = at(d), s = ac.createBufferSource(), f = ac.createBiquadFilter();
-  if (nb?.sampleRate !== ac.sampleRate) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const x = nb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; }
+  noise();
   s.buffer = nb; s.loop = true; f.type = 'bandpass'; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
   s.connect(f).connect(env(t, v, len * 0.25, len * 0.75)); s.start(t, Math.random() * 0.5); s.stop(t + len + 0.05);
 }
+/** Choc sourd : souffle filtré qui s'assombrit très vite. */
+function thud(d, len, f0, f1, v, a = 0.004) {
+  const t = at(d), s = ac.createBufferSource(), f = ac.createBiquadFilter();
+  noise(); s.buffer = nb; s.loop = true; f.type = 'lowpass'; f.Q.value = 0.4;
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len);
+  s.connect(f).connect(env(t, v, a, len)); s.start(t, Math.random() * 0.5); s.stop(t + len + 0.05);
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+/** Grain court : éclat de sucre, débris. */
+const grain = (d, f, v, len = 0.04) => breath(d, len, f, f * 0.6, v, 1.1);
+/** Une vraie explosion : tout le reste s'efface un instant, puis choc, souffle, grondement et débris qui retombent. */
+let lastBoom = -1;
+function explode(d, size = 1, power = 1) {
+  const t = at(d), g = dry.gain, near = Math.abs(t - lastBoom) < 0.25, v = power * (near ? 0.4 : 0.8); // plusieurs à la fois : elles se fondent en une seule
+  lastBoom = t;
+  g.setTargetAtTime(0.3, t, 0.012); g.setTargetAtTime(0.9, t + 0.2 + size * 0.06, 0.16);
+  to = boom;
+  osc(210, 46, t, 0.34 + size * 0.08, 0.62 * v, 0.004, 'triangle', 0.2);
+  thud(d, 0.3 + size * 0.08, 2000, 160, 0.75 * v);
+  thud(d + 0.03, 0.75 + size * 0.2, 420, 80, 0.5 * v, 0.05);
+  to = dry;
+  for (let i = 0; i < 7 + size * 3; i++) { const u = Math.random(); grain(d + 0.16 + u * (0.45 + size * 0.12), rnd(450, 1300), 0.16 * (1.1 - u), rnd(0.03, 0.07)); }
+}
 const PENTA = [0, 2, 4, 7, 9];
 /** Do majeur pentatonique à partir du do central ; au-delà de la dixième note on redescend d'une octave : jamais plus haut que 880 Hz. */
 const note = n => { while (n > 9) n -= 5; return 261.6 * 2 ** (((n / 5) | 0) + PENTA[n % 5] / 12); };
+/** Croquant : le bonbon se brise en deux ou trois petits éclats, jamais deux fois pareil. */
+const crunch = (d, v = 0.16) => { for (let i = 0; i < 3; i++) grain(d + i * rnd(0.014, 0.026), rnd(750, 1500), v * (1 - i * 0.25), 0.035); };
+let riff = 0;
+const RIFFS = [[0, 2, 4], [0, 1, 3], [2, 0, 4], [0, 3, 2]];
 export const SOUNDS = {
-  tap: () => mallet(note(2), 0, 0.07, 0.12),
-  pick: () => bubble(420, 0, 0.05),
-  swap: () => { breath(0, 0.18, 400, 800, 0.05); bubble(340, 0.02, 0.05); },
-  bad: () => { mallet(220, 0, 0.1, 0.2); mallet(185, 0.1, 0.09, 0.25); },
-  /** Plus la cascade est longue, plus la mélodie monte. */
+  tap: () => { mallet(note(2), 0, 0.07, 0.12); grain(0, 700, 0.04, 0.02); },
+  pick: () => bubble(rnd(380, 450), 0, 0.06),
+  swap: () => { breath(0, 0.2, 380, 950, 0.08); bubble(rnd(300, 360), 0.02, 0.07); bubble(rnd(400, 460), 0.1, 0.05); },
+  bad: () => { osc(170, 120, at(0), 0.14, 0.16, 0.008); osc(150, 100, at(0.12), 0.18, 0.15, 0.008); },
+  /** Croquant, bulle et petite mélodie. Chaque cascade monte d'un cran, avec une basse et un choc de plus en plus présents. */
   pop: (mult = 1, count = 3) => {
-    const n = Math.min(mult - 1, 7);
-    for (let i = 0; i < Math.min(count, 4); i++) bubble(note(n + i % 3), i * 0.04, 0.06);
-    mallet(note(n), 0, 0.15, 0.42); mallet(note(n + 2), 0.07, 0.08, 0.4);
+    const n = Math.min(mult - 1, 5), r = RIFFS[riff++ % RIFFS.length];
+    for (let i = 0; i < Math.min(count, 5); i++) { crunch(i * 0.045, 0.2); bubble(note(n + i % 3) * rnd(0.97, 1.03), i * 0.045, 0.09); }
+    r.forEach((k, i) => mallet(note(n + k), i * 0.075, 0.17 - i * 0.03, 0.4));
+    mallet(note(n % 5) / 2, 0, 0.16, 0.35);
+    if (mult > 1) { thud(0, 0.16, 900, 140, Math.min(0.16 + mult * 0.05, 0.4)); bell(note(n + 4), 0.24, 0.06, 0.6); }
+    if (mult > 3) [0, 2, 4].forEach(k => bell(note(n + k), 0.32, 0.045, 0.9));
   },
-  stripe: d => { breath(d, 0.38, 350, 1300, 0.09, 0.8); for (let i = 0; i < 4; i++) mallet(note(2 + i), d + i * 0.05, 0.06, 0.28); },
-  wrap: d => { osc(130, 55, at(d), 0.36, 0.24, 0.02); breath(d, 0.3, 600, 200, 0.09, 0.6); [3, 5, 7].forEach((n, i) => bell(note(n), d + 0.08 + i * 0.07, 0.045, 0.5)); },
-  /** Petit vrombissement qui monte, puis un tintement à l'arrivée. */
-  fly: d => { breath(d, 0.42, 350, 900, 0.05, 1.2); for (let i = 0; i < 5; i++) bubble(260 + i * 35, d + i * 0.08, 0.045); bell(note(6), d + 0.45, 0.055, 0.45); },
-  bomb: (d, count = 8) => { osc(110, 220, at(d), 0.5, 0.11, 0.1); for (let i = 0; i < Math.min(count, 8); i++) bell(note(i), d + 0.05 + i * 0.055, 0.05, 0.5); },
-  make: () => { bell(note(5), 0.1, 0.07, 0.6); bell(note(7), 0.21, 0.07, 0.8); },
-  crate: d => { breath(d, 0.1, 700, 320, 0.13, 0.7); mallet(165, d, 0.13, 0.15); },
-  spread: () => { osc(140, 95, at(0), 0.3, 0.12, 0.04); bubble(220, 0.08, 0.07); bubble(185, 0.18, 0.06); },
-  jelly: d => osc(260, 165, at(d), 0.16, 0.08, 0.02),
-  cherry: () => [3, 5, 7, 8].forEach((n, i) => bell(note(n), i * 0.09, 0.075, 0.7)),
-  land: () => osc(130, 90, at(0), 0.08, 0.045),
-  shuffle: () => { breath(0, 0.45, 300, 900, 0.07); for (let i = 0; i < 5; i++) bubble(note((i * 3) % 6), i * 0.08, 0.05); },
-  win: () => { [0, 2, 3, 5, 7].forEach((n, i) => mallet(note(n), i * 0.12, 0.13, 0.6)); [3, 5, 7].forEach(n => bell(note(n), 0.68, 0.06, 1.2)); },
-  lose: () => [4, 3, 2, 0].forEach((n, i) => mallet(note(n) * 0.75, i * 0.19, 0.12, 0.55)),
-  star: d => bell(note(5 + d), d * 0.22, 0.09, 0.9),
-  coin: () => { bell(note(6), 0, 0.065, 0.35); bell(note(8), 0.09, 0.07, 0.6); },
+  /** Départ claqué, puis le rayon file en descendant. */
+  stripe: d => {
+    thud(d, 0.14, 1500, 200, 0.4); osc(760, 170, at(d), 0.36, 0.11, 0.008, 'triangle', 0.32); osc(764, 255, at(d + 0.02), 0.34, 0.07, 0.01, 'triangle', 0.3);
+    breath(d, 0.5, 500, 1900, 0.2, 0.7); for (let i = 0; i < 6; i++) crunch(d + 0.05 + i * 0.05, 0.1);
+  },
+  wrap: (d, size = 1) => explode(d, size),
+  /** Le bonbon explosif se gonfle avant de partir. */
+  charge: d => { breath(d, 0.2, 220, 900, 0.1, 0.9); osc(120, 330, at(d), 0.19, 0.12, 0.09, 'triangle', 0.18); },
+  /** Vrombissement d'hélice qui monte, puis un impact. */
+  fly: d => {
+    for (let i = 0; i < 11; i++) bubble(210 + i * 24 + (i % 2) * 40, d + i * 0.052, 0.07);
+    breath(d, 0.58, 300, 1100, 0.09, 1.1); thud(d + 0.6, 0.18, 1200, 150, 0.35); crunch(d + 0.61, 0.16); bell(note(6), d + 0.62, 0.05, 0.45);
+  },
+  /** Montée électrique, pluie d'étincelles accordées, puis souffle final. */
+  bomb: (d, count = 8) => {
+    osc(90, 360, at(d), 0.42, 0.18, 0.12, 'triangle', 0.4); osc(136, 540, at(d), 0.4, 0.07, 0.15, 'triangle', 0.38);
+    const n = Math.min(count, 12);
+    for (let i = 0; i < n; i++) { mallet(note((i * 2) % 9), d + 0.22 + i * 0.045, 0.085, 0.3); grain(d + 0.22 + i * 0.045, rnd(700, 1400), 0.12); }
+    explode(d + 0.3 + n * 0.045, 0.6, 0.65);
+  },
+  make: () => { breath(0.02, 0.24, 350, 1200, 0.07); [2, 4, 5, 7].forEach((n, i) => bell(note(n), 0.08 + i * 0.065, 0.065, 0.5 + i * 0.1)); },
+  crate: d => { thud(d, 0.13, 1100, 180, 0.42); mallet(rnd(145, 170), d, 0.17, 0.14); for (let i = 0; i < 4; i++) grain(d + 0.03 + i * rnd(0.02, 0.04), rnd(500, 1100), 0.15); },
+  spread: () => { osc(140, 95, at(0), 0.3, 0.14, 0.04); [230, 190, 215].forEach((f, i) => bubble(f, 0.06 + i * 0.09, 0.09)); },
+  jelly: d => { osc(280, 150, at(d), 0.18, 0.11, 0.015); bubble(240, d + 0.07, 0.07); },
+  cherry: () => { [3, 5, 7, 8].forEach((n, i) => { bell(note(n), i * 0.09, 0.08, 0.7); mallet(note(n) / 2, i * 0.09, 0.08, 0.3); }); },
+  land: () => { thud(0, 0.07, 500, 120, 0.12); thud(0.05, 0.06, 420, 110, 0.07); },
+  shuffle: () => { breath(0, 0.55, 280, 1100, 0.12); for (let i = 0; i < 9; i++) { bubble(note((i * 3) % 7), i * 0.055, 0.06); if (i % 2) grain(i * 0.055, rnd(600, 1100), 0.08); } },
+  win: () => {
+    explode(0, 0.4, 0.5); [0, 2, 3, 5, 7].forEach((n, i) => { mallet(note(n), 0.1 + i * 0.11, 0.17, 0.6); mallet(note(n % 5) / 2, 0.1 + i * 0.11, 0.1, 0.4); });
+    [0, 3, 5, 7].forEach(n => bell(note(n), 0.72, 0.07, 1.4)); osc(130.8, 130.8, at(0.72), 1.2, 0.14, 0.03);
+  },
+  lose: () => [4, 3, 2, 0].forEach((n, i) => { mallet(note(n) * 0.75, i * 0.2, 0.14, 0.55); osc(note(n) * 0.375, note(n) * 0.36, at(i * 0.2), 0.4, 0.09, 0.03); }),
+  star: d => { bell(note(5 + d), d * 0.26, 0.1, 0.9); mallet(note(d) , d * 0.26, 0.12, 0.4); thud(d * 0.26, 0.14, 900, 150, 0.25); },
+  coin: () => { bell(note(6), 0, 0.07, 0.35); bell(note(8), 0.08, 0.075, 0.6); grain(0, 1300, 0.06); grain(0.08, 1500, 0.05); },
 };
 // ---------- Vibreur ----------
-const BUZZ = { stripe: 18, wrap: 35, bomb: 45, crate: 10, bad: 12, cherry: 20, win: [30, 60, 40], lose: 60 };
+const BUZZ = { stripe: 18, wrap: [70, 30, 25], bomb: 45, crate: 10, bad: 12, cherry: 20, win: [30, 60, 40], lose: 60 };
 export const buzz = v => { try { navigator.vibrate?.(v); } catch { /* sans vibreur */ } };
 let lastBuzz = 0;
 function shake(name, d) {
