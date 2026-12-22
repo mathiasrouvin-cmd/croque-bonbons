@@ -1,0 +1,315 @@
+// Chapitre 63 « Bambouseraie Yuzu » (1241 à 1260) : la vallée où l'on a rangé les bruits.
+// Le Maître du Silence cherche depuis trente ans le silence parfait. Alors, un par un, il a enfermé tous les bruits de la bambouseraie
+// derrière des portes de papier, et caché les clés. Mais Mochi, un bébé panda, ne s'endort pas sans le « crounch » de sa maman : elle part les délivrer.
+// Un niveau, un bruit : la maison de thé s'ouvre et les pousses de bambou au chocolat (elles grandissent à chaque coup !) craquent (1-3),
+// un panda ronfle sur les clés (4), les paravents, les lanternes et la flûte (5-7), un courant d'air (8), les grillons (9), et maman panda, la bouche fermée à clé (10).
+// Les carpes (11), l'ombre du paravent (12), le gong (13), les baguettes (14), les théières et la fontaine (15-16) mènent à la chambre du silence (17).
+// Tout le monde se remet à table (18-19). Il ne manque qu'un bruit, le plus ancien, que le Maître retient depuis trente ans : son propre rire (20).
+// Portes = les cloisons de papier ; chocolat = les pousses de bambou ; géants = pandas et gong.
+const N = '.........', _ = '_________', V = '         '; // calque vide ; rangée pleine ; rangée de trous
+export default [
+  // --- La maison de thé ---
+  { nom: 'Frrrt, la porte de papier', idee: 'Le premier bruit est enfermé dans la maison de thé : deux clés sous les marches du perron, deux sous le paillasson, et la cloison glisse.', couleurs: 5, coups: 17, buts: { keys: true },
+    plan: [
+      '    _    ',
+      '  _____  ',
+      _,
+      _,
+      ' _GG_GG_ ',
+      ' _GG_GG_ ',
+      ' _GG_GG_ ',
+      _,
+      _,
+      '333_3_333',
+      'K33K3K33K'] },
+
+  { nom: 'Crounch, ça pousse !', idee: 'Trois pousses de bambou au chocolat, et chacune grandit si tu l\'oublies : coupe une bouchée à chaque coup, puis ratisse la terre dessous.', couleurs: 5, coups: 18, buts: { choco: true, jelly: true },
+    plan: [
+      V,
+      _,
+      _,
+      _,
+      _,
+      '____X____',
+      '____X____',
+      '_X__X____',
+      '_X__X__X_',
+      'XXXXXXXXX',
+      'XXXXXXXXX'],
+    fond: [N, N, N, N, N, N, N, N, N, 'JJJJJJJJJ', 'JJJJJJJJJ'] },
+
+  { nom: 'Ploc, un yuzu dans le bain', idee: 'Les soirs d\'hiver, on fait flotter des yuzus dans l\'eau chaude ; mais les pousses ont bouché le fond : choisis la colonne à dégager avant que le fruit n\'arrive.', couleurs: 5, coups: 19, cerises: 6, buts: { cherries: 6, choco: true },
+    plan: [
+      '___   ___',
+      '___   ___',
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      'XXX___XXX',
+      ' XXXXXXX ',
+      '  XXXXX  '] },
+
+  { nom: 'Zzz, assis sur les clés', idee: 'Le gros panda ronfle, et les clés sont sous son derrière : pousse-le, ou glisse-toi par les côtés au ras du sol ?', couleurs: 5, coups: 24, buts: { keys: true, giants: true, crates: true },
+    plan: [
+      'GG_____GG',
+      'GG_____GG',
+      'GG_____GG',
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      '22_____22',
+      '222K2K222'],
+    geants: [[2, 5, 5, 5, 15]] },
+
+  // --- Paravents, lanternes et flûte ---
+  { nom: 'Chuuut entre deux chambres', idee: 'La cloison sépare la chambre calme de la chambre envahie, avec deux clés dans chacune : tant qu\'elle est fermée, les pousses ne passent pas. Nettoie avant d\'ouvrir !', couleurs: 5, coups: 23, buts: { choco: true, crates: true },
+    plan: [
+      '____G____',
+      '____G____',
+      '____G____',
+      '____G____',
+      '____G____',
+      '____G____',
+      '____G____',
+      'XXXXG____',
+      'XXXXG2222',
+      'XXXXG2222',
+      'KXXKG2KK2'] },
+
+  { nom: 'Pfff, les lanternes de papier', idee: 'Deux guirlandes de lanternes descendent du toit : souffle-les toutes avant la fin de leur mèche, mais garde assez de coups pour les gros socles de bois.', couleurs: 5, coups: 22, meche: 11, buts: { timers: true, crates: true },
+    plan: [
+      ' __ _ __ ',
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      '333___333',
+      '333___333'],
+    sur: [N, '.t.....t.', N, '..t...t..', N, '...t.t...', N, '....t....', N, N, N] },
+
+  // 7. DIFFICILE
+  { nom: 'Touuu, la flûte de bambou', idee: 'Trois tiges creuses, bouchées à chaque nœud : les pousses dorment entre deux bouchons, alors finis une tige avant d\'en déboucher une autre.', couleurs: 5, coups: 26, buts: { choco: true, crates: true },
+    plan: [
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      '__ ___ __',
+      '22 222 22',
+      'XX XXX XX',
+      '11 222 11',
+      'XX XXX XX'] },
+
+  // 8. REPOS
+  { nom: 'Flap flap, le grand éventail', idee: 'Un petit courant d\'air pour souffler un peu : du rose, du jaune, et on replie l\'éventail.', couleurs: 5, coups: 17, buts: { collect: { 1: 74, 2: 74 } },
+    plan: [
+      '  _____  ',
+      ' _______ ',
+      _,
+      _,
+      _,
+      _,
+      ' _______ ',
+      ' _______ ',
+      '  _____  ',
+      '   ___   ',
+      '    _    '] },
+
+  { nom: 'Cri-cri, la cage aux grillons', idee: 'Entre les barreaux, les grillons n\'ont nulle part où sauter, mais toi non plus : attrape-les à l\'étroit, ou ouvre et cours après ?', couleurs: 5, coups: 22, buts: { flies: true, keys: true },
+    plan: [
+      '   ___   ',
+      ' _______ ',
+      _,
+      '__G___G__',
+      '__G___G__',
+      '__G___G__',
+      '__G___G__',
+      '__G___G__',
+      '__G___G__',
+      '22G___G22',
+      'K2G2K2G2K'],
+    sur: [N, N, N, 'b..b.b..b', '.b..b..b.', 'b..b.b..b', '.b..b..b.', 'b..b.b..b', N, N, N] },
+
+  // 10. LE GRAND TABLEAU
+  { nom: 'Miam, maman panda', idee: 'Ses oreilles et ses yeux sont noirs de gelée, sa bouche est fermée à clé, et les clés sont dans ses pattes pleines de bambou : rends-lui son « crounch » !', couleurs: 5, coups: 24, buts: { jelly: true, choco: true },
+    plan: [
+      '__     __',
+      '___   ___',
+      _,
+      _,
+      _,
+      _,
+      _,
+      '___GGG___',
+      'X__GGG__X',
+      'XXX___XXX',
+      'XKXX_XXKX'],
+    fond: ['JJ.....JJ', 'JJ.....JJ', N, '..J...J..', '.JJ...JJ.', '.JJ...JJ.', N, N, N, N, N] },
+
+  // --- Le jardin d'eau ---
+  { nom: 'Plouf, les carpes koï', idee: 'Le pont rouge vu d\'en haut, et quatre carpes cachées dans l\'eau de chaque côté : démonte le pont planche par planche, ou pêche d\'abord sur une rive ?', couleurs: 5, coups: 21, buts: { treasures: true, crates: true },
+    plan: [
+      V,
+      _,
+      _,
+      _,
+      _,
+      '___222___',
+      '___222___',
+      '___222___',
+      '___333___',
+      '___333___',
+      '___333___'],
+    fond: [N, N, N, N, N, 'jjj...jjj', 'jjj...jjj', 'JJJ...JJJ', 'JJJ...JJJ', 'JJJ...JJJ', 'JJJ...JJJ'],
+    tresors: [[0, 5, 1, 3], [1, 8, 2, 2], [7, 5, 2, 2], [6, 8, 1, 3]] },
+
+  { nom: 'Psst, derrière le paravent', idee: 'Le paravent déplié traverse la pièce en escalier et cache une grande ombre de gelée, toute pleine de pousses : passe derrière du côté où il y a le plus de place.', couleurs: 5, coups: 23, buts: { choco: true, jelly: true },
+    plan: [
+      _,
+      _,
+      _,
+      'GG_______',
+      '_GG______',
+      '__GG_____',
+      '___GG____',
+      '____GG___',
+      'XXXX_GG__',
+      'XXXXXXGG_',
+      'KXXKXXKGG'],
+    fond: [N, N, N, N, N, 'JJ.......', 'JJJ......', 'JJJJ.....', 'JJJJJ....', 'JJJJJJ...', 'JJJJJJJ..'] },
+
+  // 13. DIFFICILE
+  { nom: 'Bong ! le gong emballé', idee: 'Le gong est emballé dans du papier, personne ne peut le frapper : délivre les clés des pousses, déballe-le, et fais trembler la vallée.', couleurs: 5, coups: 25, buts: { giants: true, choco: true },
+    plan: [
+      '  _____  ',
+      _,
+      _,
+      '__GGGGG__',
+      '__G___G__',
+      '__G___G__',
+      '__G___G__',
+      '__GGGGG__',
+      '333___333',
+      'XXXX_XXXX',
+      'XKXX_XXKX'],
+    geants: [[3, 4, 3, 3, 15]] },
+
+  // 14. REPOS
+  { nom: 'Clic clic, les baguettes', idee: 'Une pause nouilles : des rayés bien droits comme des baguettes, et quelques hélices pour attraper le dernier morceau.', couleurs: 5, coups: 18, buts: { special: { r: 9, f: 4 } },
+    plan: [
+      '_   _    ',
+      '__  __   ',
+      ' __  __  ',
+      '  __  __ ',
+      _,
+      _,
+      _,
+      _,
+      ' _______ ',
+      '  _____  ',
+      '  _____  '] },
+
+  // --- Vers la chambre du silence ---
+  { nom: 'Glouglou, les théières bouchées', idee: 'Le bambou a poussé jusque dans le bec des cinq théières : débouche celle dont tu as la couleur, avant que ça ne repousse.', couleurs: 5, coups: 18, buts: { vases: true, choco: true },
+    plan: [
+      '         ',
+      _,
+      _,
+      _,
+      _,
+      _,
+      'XX_____XX',
+      'XXXX_XXXX',
+      'bbbXXXddd',
+      'aaaXXXeee',
+      'aaaccceee'] },
+
+  { nom: 'Toc ! fait la fontaine', idee: 'Le bambou se remplit, bascule, et toc ! Le thé part du haut à gauche : ouvre la vanne, puis fais-le couler jusqu\'au bassin d\'en bas.', couleurs: 5, coups: 19, buts: { jam: 72, keys: true },
+    plan: [
+      '____     ',
+      '_____    ',
+      '______   ',
+      _,
+      _,
+      'GGGGGG___',
+      'GGGGGG___',
+      _,
+      _,
+      '222___222',
+      'K22_K_22K'],
+    fond: ['cc.......', N, N, N, N, N, N, N, N, N, N] },
+
+  // 17. SUPER DIFFICILE
+  { nom: '… la chambre du silence', idee: 'Ici, plus un bruit : les clés sont dans des boîtes d\'or, les pousses gardent le seuil et tous les sons dorment sous la gelée. Que réveiller en premier ?', couleurs: 5, coups: 24, buts: { keys: true, choco: true, jelly: true },
+    plan: [
+      '   ___   ',
+      ' _______ ',
+      _,
+      '__GGGGG__',
+      '__GGGGG__',
+      '__GGGGG__',
+      '__GGGGG__',
+      '__GGGGG__',
+      '33XXXXX33',
+      '33XXXXX33',
+      'K3XXKXX3K'],
+    fond: [N, N, N, '..JJJJJ..', '..JJJJJ..', '..JJJJJ..', '..JJJJJ..', '..JJJJJ..', N, N, N] },
+
+  // --- Tout le monde à table ---
+  // 18. REPOS
+  { nom: 'Frou-frou dans les feuilles', idee: 'Le vent est revenu dans les bambous ! Des feuilles bien vertes, des lanternes bien rouges, et on écoute.', couleurs: 5, coups: 17, buts: { collect: { 0: 66, 3: 66 } },
+    plan: [
+      '__  _  __',
+      '___ _ ___',
+      _,
+      _,
+      _,
+      _,
+      _,
+      ' _______ ',
+      '  _____  ',
+      '   ___   ',
+      '   ___   '] },
+
+  { nom: 'Crounch, crounch, crounch', idee: 'Papa, maman et Mochi dînent dans les pousses, du plus grand au plus petit : gratte le ventre d\'un panda pour gagner de la place, mais surveille le dîner qui repousse.', couleurs: 5, coups: 25, buts: { choco: true, giants: true },
+    plan: [
+      '___      ',
+      '______   ',
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      'XXXX_XXXX',
+      'XXXX_XXXX'],
+    geants: [[0, 4, 3, 4, 14], [4, 5, 2, 3, 10], [7, 6, 2, 2, 9]] },
+
+  // 20. GARDIEN
+  { nom: 'Hi hi ! Le Maître du Silence', idee: 'Il serre les lèvres, il devient tout rouge… Trouve les clés pour lui ouvrir la bouche, ou chatouille-le tout de suite avec tes bonbons spéciaux : ce rire attend depuis trente ans !', couleurs: 5, coups: 20, buts: { boss: 24, choco: true },
+    plan: [
+      '   ___   ',
+      ' _______ ',
+      _,
+      _,
+      _,
+      _,
+      '_GGGGGGG_',
+      '__GGGGG__',
+      'XX_____XX',
+      'XXXX_XXXX',
+      'KXXX_XXXK'] },
+];

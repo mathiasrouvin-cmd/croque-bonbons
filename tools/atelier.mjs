@@ -9,6 +9,7 @@ console.log(`Chapitre ${c} : ${CHAPTERS[c - 1]}, vedettes ${duoOf(c - 1).map(k =
 /** Fautes de dessin d'un niveau. */
 function faults(L, n, d) {
   const out = [], b = new Board(L, n), open = b.wall.filter(x => !x).length, free = b.cells.filter(p => p && p.c < 10 && !p.k).length;
+  const lost = (d.sur ?? []).flatMap((r, y) => [...r].map((c, x) => (c !== '.' && d.plan[y][x] !== '_' ? `ligne ${y + 1} colonne ${x + 1}` : null)).filter(Boolean)); if (lost.length) out.push(`« sur » posé ailleurs que sur un bonbon (${lost.slice(0, 3).join(', ')}${lost.length > 3 ? '…' : ''})`);
   if (!d.nom || !d.idee) out.push('il manque nom ou idee');
   if (open < 50) out.push(`seulement ${open} cases (50 au moins)`); if (free < 26) out.push(`seulement ${free} bonbons libres au départ (26 au moins)`);
   if (!(L.moves >= 14 && L.moves <= 36)) out.push('coups : de 14 à 36'); if (![4, 5].includes(L.colors)) out.push('couleurs : 4 ou 5');
@@ -20,6 +21,7 @@ function faults(L, n, d) {
   if (!!L.keys !== !!L.gates) out.push('clés (K) et portes (G) vont ensemble'); if (L.goals.jam > open * 0.92) out.push(`confiture : ${Math.floor(open * 0.92)} cases au plus`);
   for (const t of b.treasures) if (t.cells.some(i => b.wall[i] || !(L.jelly?.[(i / W) | 0]?.[i % W] > 0))) out.push('un trésor doit être entièrement sous la gelée');
   const seen = new Set(); for (const t of [...b.giants, ...b.treasures]) for (const i of t.cells) { if (i >= W * H || seen.has(i) || (i % W) < (t.i % W)) out.push('géant ou trésor mal placé'); seen.add(i); }
+  for (const t of b.giants) for (const i of t.cells) for (const k of ['crates', 'choco', 'eggs', 'keys', 'gates', 'vases', 'cages', 'flies', 'cham', 'timers']) if (+(L[k]?.[i / W | 0]?.[i % W] ?? 0)) out.push(`${k} sous un géant ligne ${(i / W | 0) + 1}, colonne ${i % W + 1}`);
   for (const x of b.giants) { if (!(x.hp >= 1 && x.hp <= 15)) out.push('géant : de 1 à 15 coups'); if (x.cells.some(i => b.wall[i])) out.push('un géant déborde du plateau'); }
   for (const [y, k] of L.belts ?? []) if (Math.abs(k) !== 1 || b.hole.slice(y * W, y * W + W).some(Boolean)) out.push(`tapis ligne ${y} : rangée entière de 9 cases, sens 1 ou -1`);
   if (JSON.stringify(decode(JSON.parse(JSON.stringify(encode({ ...L, stars: [1, 2, 3] }))))) !== JSON.stringify(decode(encode({ ...L, stars: [1, 2, 3] })))) out.push('encodage');

@@ -40,3 +40,10 @@ Un chapitre = un lieu, deux blocs vedettes et 20 niveaux qui racontent quelque c
 
 ## Mesurer
 `nice node tools/atelier.mjs <chapitre> [positions]` vérifie le dessin et fait jouer 72 parties à un robot. Il affiche la réussite obtenue, la réussite visée et le nombre de coups qu'il faudrait. Règle d'abord `coups`, puis le dessin. Le but est « ok » partout (2 petits écarts tolérés). **La difficulté doit suivre la courbe du jeu : lance à la fin l'atelier sur le chapitre entier, la ligne TENDANCE doit dire « ok ».** Si elle dit trop facile ou trop dur, corrige le dessin des niveaux les plus éloignés. Mesure par petits lots (2 à 5 niveaux), l'ordinateur est partagé.
+
+## Consignes de travail (un agent = un chapitre)
+- N'écris QUE `tools/chapitres/cNN.mjs` de ton chapitre. Brouillons et scripts : uniquement dans `data/brouillons/cNN/` (à créer), jamais ailleurs. Pas de git, pas d'installation, pas de sous-agent.
+- Dix autres agents mesurent en même temps sur 4 cœurs : 2 à 5 niveaux à la fois, avec un délai de commande de 10 minutes ; le chapitre entier (ligne TENDANCE) seulement à la fin, une ou deux fois.
+- Le générateur ajustera ensuite `coups` de 3 au plus, avec 200 parties : inutile de chasser le dernier point. Ce qui compte : des dessins forts, variés, lisibles, et une tendance « ok ».
+- Tous les blocs sont permis à partir du niveau 241. À partir de 301 la joueuse connaît tout : le niveau 1 du chapitre est une entrée en matière facile, pas une leçon. Ose des mélanges et des situations jamais vues dans les chapitres précédents (parcours-en deux ou trois avant de commencer).
+- Rapport final en 8 lignes au plus : le fil du chapitre, 2 niveaux préférés, la ligne TENDANCE, les écarts restants, les bizarreries du moteur s'il y en a.
