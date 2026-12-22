@@ -13,9 +13,31 @@ Glacier Anis|Ferme Chantilly|Lac Grenade|Rempart Croquant|Parc Pop-Corn|Mangrove
 Station Lunaire|Nébuleuse Sucrée|Comète Caramel|Anneaux Gomme|Voie Lactée|Aurore Boréale|Planète Bonbon|Soleil de Miel|Porte des Étoiles|Royaume Sucré`.split(/[|\n]/);
 export const TOTAL = CHAPTERS.length * PER;
 export const chapterOf = n => ((n - 1) / PER) | 0;
-/** Couleurs du décor : les cinq premières choisies à la main, les autres en tournant sur le cercle des teintes. */
+/** Couleurs de la carte : les cinq premiers chapitres à part, les autres selon leur lieu. */
 const FIRST = [['#ffb3cf', '#ff8fb8'], ['#8fe3cf', '#5fcdb4'], ['#ffc56b', '#f5a53c'], ['#b7dc77', '#93c44c'], ['#c98f6b', '#a96c49']];
-export const colorsOf = c => FIRST[c] ?? (c >= 90 ? [`hsl(${230 + c * 11 % 80} 42% 46%)`, `hsl(${230 + c * 11 % 80} 44% 36%)`] : [`hsl(${(c * 137.5) % 360 | 0} 62% 76%)`, `hsl(${(c * 137.5) % 360 | 0} 52% 64%)`]);
+const GROUND = { m: ['#8fdcee', '#5bbdd8'], n: ['#cfe6fb', '#a3c9ec'], r: ['#9fd8b0', '#6fb98a'], f: ['#b9e08a', '#8fc659'], c: ['#bba6ea', '#947bd0'], p: ['#ffe08a', '#f0bf4a'], v: ['#f3a684', '#d67450'], t: ['#ffb3dc', '#f283c0'], d: ['#f7cd8d', '#e0a55a'], l: ['#cdc3e0', '#a698c4'], s: ['#7f7cd6', '#5a56b3'] };
+export const colorsOf = c => FIRST[c] ?? GROUND[placeOf(c)];
+/** Décor de chaque chapitre à partir du 6e : mer, neige, marais, forêt, cave, prairie, volcan, fête, désert, château, espace. */
+const PLACES = '.....mnrfmcpvrtmdnpmdpmlrfldrtmpcmnlfpntdmsplfmpctntmntpvflptvfntrvdmllrlmvpltflnprltrtpmlssssssssss';
+export const placeOf = c => PLACES[c] === '.' ? '' : PLACES[c];
+export const NEW_FROM = 5; // premier chapitre (à partir de 0) construit autour de ses blocs vedettes
+/** Blocs vedettes : les huit premiers chapitres en présentent un nouveau chacun, ensuite ils se croisent par deux, sans se répéter de près. */
+const FRESH = ['treasures', 'giants', 'flies', 'jam', 'belts', 'keys', 'vases', 'timers'];
+const STARS = [...FRESH, 'cage', 'eggs', 'cham', 'choco', 'up'];
+const LIKES = { m: ['treasures', 'belts'], n: ['giants', 'cage'], r: ['flies', 'jam'], f: ['jam', 'flies'], c: ['keys', 'treasures'], p: ['vases', 'eggs'], v: ['timers', 'giants'], t: ['belts', 'vases'], d: ['treasures', 'timers'], l: ['keys', 'cage'], s: ['up', 'flies'] };
+const DUO = [];
+{
+  const seen = Object.fromEntries(STARS.map((k, i) => [k, i - 40]));
+  for (let c = 0; c < CHAPTERS.length; c++) {
+    if (c < NEW_FROM) { DUO.push([]); continue; }
+    const known = STARS.filter(k => !FRESH.includes(k) || FRESH.indexOf(k) < c - NEW_FROM), like = LIKES[placeOf(c)], old = k => c - seen[k] + (like.includes(k) ? 3 : 0) - (DUO[c - 1].includes(k) ? 99 : 0);
+    const draw = not => known.filter(k => !not.includes(k)).sort((a, b) => old(b) - old(a) || STARS.indexOf(a) - STARS.indexOf(b))[0];
+    const a = FRESH[c - NEW_FROM] ?? draw([]), b = draw([a, ...(FRESH[c - NEW_FROM] ? FRESH : [])]) ?? draw([a]); seen[a] = seen[b] = c; DUO.push([a, b]);
+  }
+}
+/** [vedette, second bloc] du chapitre. */
+export const duoOf = c => DUO[c];
+export const BLOCKS = { treasures: 'Trésors cachés', giants: 'Géants', flies: 'Abeilles', jam: 'Confiture', belts: 'Tapis roulants', keys: 'Clés et portes', vases: 'Flacons', timers: 'Pétards', cage: 'Prisons de sucre', eggs: 'Œufs surprise', cham: 'Caméléons', choco: 'Chocolat', up: 'Monde à l\'envers' };
 /** 0 normal, 1 difficile, 2 super difficile, 3 gardien (dernier niveau du chapitre). Même règle côté serveur (cb_submit_level). */
 export const hardOf = n => { const p = n % PER; return p === 0 ? 3 : n < PER ? 0 : p === 17 ? 2 : p === 7 || p === 13 ? 1 : 0; };
 export const HARD = ['', 'Difficile', 'Super difficile', 'Gardien'];
@@ -35,7 +57,14 @@ export const NEWS = {
   eggs: [43, 'Casse l\'œuf surprise par des alignements voisins : un bonbon spécial en sort !'],
   cham: [63, 'Le caméléon change de couleur à chaque coup. La pastille montre sa prochaine couleur.'],
   up: [83, 'Monde à l\'envers : ici, les bonbons tombent vers le haut !'],
-  timers: [103, 'Le pétard perd un point à chaque coup. Fais-le disparaître avant zéro, sinon c\'est perdu !'],
+  treasures: [101, 'Un trésor est caché sous la gelée. Efface toute la gelée qui le recouvre pour le trouver !'],
+  giants: [121, 'Ce géant prend plusieurs cases. Fais des alignements à côté pour l\'user : le chiffre montre les coups qui restent.'],
+  flies: [141, 'L\'abeille change de bonbon à chaque coup. Aligne le bonbon où elle s\'est posée pour l\'attraper !'],
+  jam: [161, 'Fais un alignement qui touche la confiture : elle s\'étale sur toutes les cases du coup.'],
+  belts: [181, 'Le tapis roulant avance d\'une case après chaque coup. Prévois où iront les bonbons !'],
+  keys: [201, 'Casse les clés avec des alignements à côté. La dernière ouvre toutes les portes !'],
+  vases: [221, 'Un flacon ne se casse qu\'avec un alignement de sa couleur, juste à côté. Les bonbons spéciaux le cassent aussi.'],
+  timers: [241, 'Le pétard perd un point à chaque coup. Fais-le disparaître avant zéro, sinon c\'est perdu !'],
 };
 export const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 7: 'Un L ou un T donne un bonbon explosif : une petite bombe qui souffle tout autour d\'elle.', 5: '5 alignés donnent une boule magique : échange-la avec une couleur pour tout retirer.',
   6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un explosif pour qu\'il l\'emporte !' };
@@ -44,18 +73,21 @@ for (const [n, tip] of Object.values(NEWS)) TIPS[n] = tip;
 // Grilles compactes : 2 bits par case, soit un chiffre hexadécimal pour deux cases, ligne après ligne.
 export const pack = g => (g.join('') + '0').match(/../g).map(q => (+q[0] * 4 + +q[1]).toString(16)).join('');
 const unpack = s => { const d = [...s].map(x => parseInt(x, 16).toString(4).padStart(2, '0')).join(''); return Array.from({ length: H }, (_, y) => d.substr(y * W, W)); };
-const GRIDS = { j: 'jelly', c: 'crates', h: 'choco', e: 'eggs', k: 'cages', m: 'cham', t: 'timers' };
+const GRIDS = { j: 'jelly', c: 'crates', h: 'choco', e: 'eggs', k: 'cages', m: 'cham', t: 'timers', y: 'keys', a: 'gates', p: 'jam', b: 'flies' };
+const LISTS = ['cherries', 'up', 'boss', 'fuse', 'giants', 'treasures', 'belts'];
 export function encode(L) {
   const o = { C: L.colors, M: L.moves, S: L.stars, G: L.goals };
   if (L.mask) o.x = pack(L.mask.map(r => [...r].map(c => (c === '.' ? 1 : 0)).join('')));
   for (const [k, name] of Object.entries(GRIDS)) if (L[name]) o[k] = pack(L[name]);
-  for (const k of ['cherries', 'up', 'boss', 'fuse']) if (L[k]) o[k] = L[k];
+  for (const k of LISTS) if (L[k]) o[k] = L[k];
+  if (L.vases) o.v = L.vases.join('').replace(/0+/g, z => 'z' + z.length + '.').replace(/z1\./g, '0');
   return o;
 }
 export function decode(o) {
   const L = { colors: o.C, moves: o.M, stars: o.S, goals: o.G };
   if (o.x) L.mask = unpack(o.x).map(r => [...r].map(c => (c === '1' ? '.' : '#')).join(''));
   for (const [k, name] of Object.entries(GRIDS)) if (o[k]) L[name] = unpack(o[k]);
-  for (const k of ['cherries', 'up', 'boss', 'fuse']) if (o[k]) L[k] = o[k];
+  for (const k of LISTS) if (o[k]) L[k] = o[k];
+  if (o.v) { const d = o.v.replace(/z(\d+)\./g, (_, n) => '0'.repeat(n)); L.vases = Array.from({ length: H }, (_, y) => d.substr(y * W, W)); }
   return L;
 }

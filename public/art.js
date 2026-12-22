@@ -39,6 +39,51 @@ const bomb = () => svg(`<circle cx="50" cy="50" r="45" fill="none" stroke="#c03f
 }).join('')}<ellipse cx="36" cy="26" rx="13" ry="6" fill="#fff" opacity=".4" transform="rotate(-25 36 26)"/>`, '2 2 96 96');
 /** Caisse en bois : un cadre clair et un panneau, qui forment un bloc uni quand elles se touchent. Cadre de métal quand il faut deux coups. */
 const crate = hp => svg(`<rect x="2" y="2" width="96" height="96" rx="17" fill="${hp > 1 ? '#5d7290' : '#b8661a'}"/><rect x="4" y="3" width="92" height="90" rx="15" fill="${hp > 1 ? '#b4c6dc' : '#f0a63c'}"/><rect x="19" y="18" width="62" height="62" rx="9" fill="#8f431b"/><rect x="21" y="22" width="58" height="56" rx="8" fill="#c0622a"/><path d="M50 65C38 56 34 49 35 43 37 36 46 35 50 42 54 35 63 36 65 43 66 49 62 56 50 65Z" fill="#96471d"/>${hp > 1 ? '<g fill="#5d7290"><circle cx="12" cy="11" r="4"/><circle cx="88" cy="11" r="4"/><circle cx="12" cy="86" r="4"/><circle cx="88" cy="86" r="4"/></g>' : ''}`);
+/** Décors des chapitres : cadre, ombre, panneau, nom de l'emblème, ciel haut et bas, relief, contour du plateau. */
+export const PLACES = {
+  m: ['#ffd98a', '#c98a2e', '#f2b95a', 'shell', '#d9f5ff', '#a5e3f2', '#ffe9b8', '#1f9fc4'], n: ['#d5f1ff', '#6fb2d8', '#a9def7', 'flake', '#eef8ff', '#cfe6fb', '#ffffff', '#5d9fd6'], r: ['#b98a55', '#6d4a22', '#8d6536', 'lily', '#e2f6e4', '#b5e0c4', '#8ecf9c', '#3f9a72'],
+  f: ['#8fd36a', '#3c7f26', '#67b544', 'leaf', '#eefbd9', '#cdeeb0', '#a3d97c', '#4d9a33'], c: ['#a996d6', '#574488', '#7d68b4', 'gem', '#efe8ff', '#d3c5f5', '#b7a3e6', '#6a51ad'], p: ['#ffd65c', '#c08512', '#eeb02f', 'wheat', '#fff6d6', '#ffe49a', '#c5e283', '#d38f1b'],
+  v: ['#8b8ea3', '#42455c', '#64677f', 'flame', '#ffeadd', '#ffc9ab', '#e59a78', '#c4492a'], t: ['#ff9ccf', '#b3347c', '#f06bb0', 'balloon', '#fff0fa', '#ffd0ea', '#ffe27a', '#c43a92'], d: ['#f0bd7e', '#a5662a', '#d99550', 'cactus', '#fff1d8', '#ffdca6', '#f3bf72', '#bd7430'],
+  l: ['#d9d4e2', '#807892', '#b0a8c2', 'tower', '#f3f0fa', '#dcd4ec', '#c4bad9', '#75689a'], s: ['#8f9cf5', '#3b3f9c', '#5e67cf', 'planet', '#e6e3ff', '#c3bcf5', '#a79df0', '#4b46ad'],
+};
+const INK = 'stroke="#3a1024" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+const EMBLEM = {
+  shell: `<path d="M50 84 38 78 14 48C12 26 32 12 50 12S88 26 86 48L62 78Z" fill="#ff9fb8" ${INK}/><path d="M50 78V18M44 76 29 24M56 76 71 24M40 74 17 42M60 74 83 42" fill="none" stroke="#c9486f" stroke-width="4" stroke-linecap="round"/>`,
+  flake: '<g stroke="#2f7fc0" stroke-width="13" stroke-linecap="round"><path d="M50 12V88M17 31 83 69M83 31 17 69"/></g><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 12V88M17 31 83 69M83 31 17 69M40 18 50 28 60 18M40 82 50 72 60 82M17 44 30 40 26 27M83 56 70 60 74 73M83 44 70 40 74 27M17 56 30 60 26 73"/></g>',
+  lily: `<path d="M50 60 92 46C92 76 72 90 50 90S8 76 8 50C8 34 24 22 40 24Z" fill="#54b56a" ${INK}/><path d="M56 56C38 46 40 28 46 20 52 28 54 32 56 38 60 24 68 18 74 16 78 30 74 40 72 44 80 40 88 40 92 42 86 56 72 62 56 56Z" fill="#ffc2dd" ${INK}/><circle cx="64" cy="48" r="6" fill="#ffd02e"/>`,
+  leaf: `<path d="M16 84C8 40 34 10 88 12 90 66 60 92 16 84Z" fill="#3fbf4d" ${INK}/><path d="M18 82 70 30M36 64V42M52 48V32M42 60H62M56 46H74" fill="none" stroke="#1d7a2c" stroke-width="5" stroke-linecap="round"/>`,
+  gem: `<path d="M28 16H72L92 42 50 90 8 42Z" fill="#8ee9ff" ${INK}/><path d="M8 42H92M28 16 36 42 50 88 64 42 72 16M36 42 50 16 64 42" fill="none" stroke="#1d7fb0" stroke-width="4" stroke-linejoin="round"/>`,
+  wheat: `<path d="M50 92V30" stroke="#a5660a" stroke-width="6" stroke-linecap="round"/><g fill="#ffcf3a" ${INK}><ellipse cx="50" cy="18" rx="9" ry="13"/><ellipse cx="33" cy="34" rx="8" ry="13" transform="rotate(-35 33 34)"/><ellipse cx="67" cy="34" rx="8" ry="13" transform="rotate(35 67 34)"/><ellipse cx="33" cy="56" rx="8" ry="13" transform="rotate(-35 33 56)"/><ellipse cx="67" cy="56" rx="8" ry="13" transform="rotate(35 67 56)"/></g>`,
+  flame: `<path d="M52 8C58 28 84 38 84 62A34 30 0 0 1 16 62C16 46 28 40 30 26 40 30 44 38 44 44 52 34 54 22 52 8Z" fill="#ff7a1f" ${INK}/><path d="M50 46C56 58 66 60 66 72A16 14 0 0 1 34 72C34 62 46 58 50 46Z" fill="#ffe04a"/>`,
+  balloon: `<path d="M50 70Q42 82 52 94" fill="none" ${INK}/><path d="M50 8C72 8 82 24 82 38 82 56 62 70 50 72 38 70 18 56 18 38 18 24 28 8 50 8Z" fill="#ff4f7b" ${INK}/><path d="M50 8C40 22 40 56 50 72 60 56 60 22 50 8Z" fill="#ffe27a" ${INK}/>`,
+  cactus: `<path d="M40 92V26A10 10 0 0 1 60 26V52H68V38A8 8 0 0 1 84 38V58Q84 68 74 68H60V92ZM40 74H26Q16 74 16 64V48A8 8 0 0 1 32 48V58H40Z" fill="#3fae5a" ${INK}/><circle cx="50" cy="14" r="8" fill="#ff7ab0" ${INK}/>`,
+  tower: `<path d="M20 90V44H14V14H28V24H42V14H58V24H72V14H86V44H80V90Z" fill="#c9bfe0" ${INK}/><path d="M38 90V68A12 12 0 0 1 62 68V90Z" fill="#6c4a2c" ${INK}/><path d="M40 40H60" ${INK}/>`,
+  planet: `<circle cx="50" cy="50" r="29" fill="#ffb13d" ${INK}/><path d="M26 40Q50 50 76 38M24 56Q50 66 76 56" fill="none" stroke="#e5761a" stroke-width="6"/><path d="M22 58C-4 74 10 84 50 62 92 38 100 20 76 32" fill="none" stroke="#3a1024" stroke-width="11" stroke-linecap="round"/><path d="M22 58C-4 74 10 84 50 62 92 38 100 20 76 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+};
+export const emblemOf = k => svg(EMBLEM[PLACES[k][3]]);
+/** Caisse au thème du chapitre. Deux coups : cerclée de métal ; trois coups : cerclée d'or. */
+const themedCrate = (k, hp) => { const [a, d, i, e] = PLACES[k], rim = hp > 2 ? ['#a86a00', '#ffcf3a'] : hp > 1 ? ['#55687f', '#c3d2e4'] : [d, a]; return svg(`<rect x="2" y="2" width="96" height="96" rx="17" fill="${rim[0]}"/><rect x="4" y="3" width="92" height="90" rx="15" fill="${rim[1]}"/><rect x="17" y="16" width="66" height="66" rx="11" fill="${d}"/><rect x="18" y="19" width="64" height="62" rx="10" fill="${i}"/><g transform="translate(26 25) scale(.48)">${EMBLEM[e]}</g>${hp > 1 ? `<g fill="${rim[0]}"><circle cx="11" cy="10" r="4.5"/><circle cx="89" cy="10" r="4.5"/><circle cx="11" cy="86" r="4.5"/><circle cx="89" cy="86" r="4.5"/></g>` : ''}`); };
+/** Géant de w x h cases, qui se fissure en s'usant (0 intact, 1 abîmé, 2 presque cassé). */
+export const giantArt = (k, w, h, worn) => {
+  const [a, d, i, e] = PLACES[k], X = w * 100, Y = h * 100, z = Math.min(X, Y) / 100 * 0.72, crack = [`M${X * .2} 8 ${X * .3} ${Y * .2} ${X * .2} ${Y * .34}`, `M${X * .8} ${Y - 10} ${X * .7} ${Y * .8} ${X * .82} ${Y * .64}`, `M${X - 10} ${Y * .25} ${X * .82} ${Y * .32} ${X * .76} ${Y * .16}`, `M10 ${Y * .72} ${X * .16} ${Y * .66} ${X * .24} ${Y * .84}`].slice(0, worn * 2).map(c => `<path d="${c}" fill="none" stroke="#3a1024" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  return svg(`<rect x="4" y="4" width="${X - 8}" height="${Y - 8}" rx="30" fill="${d}"/><rect x="8" y="6" width="${X - 16}" height="${Y - 24}" rx="27" fill="${a}"/><rect x="24" y="22" width="${X - 48}" height="${Y - 58}" rx="20" fill="${i}"/><path d="M38 20H${X * .55}" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/><g transform="translate(${X / 2 - 50 * z} ${Y / 2 - 54 * z}) scale(${z})">${EMBLEM[e]}</g>${crack}`, `0 0 ${X} ${Y}`);
+};
+/** Trésors, dessinés en grand sous la gelée. */
+const LOOT = [
+  `<path d="M12 78 6 28 32 48 50 14 68 48 94 28 88 78Z" fill="#ffcf2e" ${INK}/><path d="M12 78H88V90H12Z" fill="#f0a51c" ${INK}/><circle cx="50" cy="62" r="7" fill="#ff4d6d"/><circle cx="28" cy="66" r="5" fill="#3fb8ff"/><circle cx="72" cy="66" r="5" fill="#3fb8ff"/>`,
+  `<circle cx="50" cy="62" r="28" fill="none" stroke="#3a1024" stroke-width="17"/><circle cx="50" cy="62" r="28" fill="none" stroke="#ffcf2e" stroke-width="10"/><path d="M34 14H66L76 28 50 48 24 28Z" fill="#8ee9ff" ${INK}/>`,
+  `<path d="M50 6 61 36 93 37 68 57 77 89 50 71 23 89 32 57 7 37 39 36Z" fill="#ffcf2e" ${INK}/>`,
+  `<path d="M34 24H66L60 38C84 48 92 66 86 82 80 92 20 92 14 82 8 66 16 48 40 38Z" fill="#c98a4a" ${INK}/><path d="M36 38H64" ${INK}/><circle cx="50" cy="66" r="13" fill="#ffcf2e" ${INK}/>`,
+];
+export const lootArt = (n, w = 1, h = 1) => { const z = Math.min(w, h), long = Math.max(w, h) / z > 1.6 ? 2 : 1, one = (x, y) => `<g transform="translate(${x} ${y}) scale(${z})">${LOOT[n % LOOT.length]}</g>`, X = w * 100, Y = h * 100, mid = [(X - z * 100) / 2, (Y - z * 100) / 2]; return svg(`<rect x="6" y="6" width="${X - 12}" height="${Y - 12}" rx="22" fill="#fff3c0" stroke="#e0a21a" stroke-width="7"/>` + (long > 1 ? w > h ? one(X * .25 - 50 * z, mid[1]) + one(X * .75 - 50 * z, mid[1]) : one(mid[0], Y * .25 - 50 * z) + one(mid[0], Y * .75 - 50 * z) : one(...mid)), `0 0 ${X} ${Y}`); };
+/** Flacon : un bocal de la couleur à aligner, avec la forme du bonbon dessus. */
+const vase = c => svg(`<rect x="28" y="4" width="44" height="17" rx="6" fill="#a9713c" ${INK}/><path d="M30 20H70V28C86 34 92 46 92 60 92 84 78 95 50 95S8 84 8 60C8 46 14 34 30 28Z" fill="#f4fbff" ${INK}/><path d="M16 48C30 41 40 54 52 48S78 42 85 49C88 78 76 89 50 89S12 78 16 48Z" fill="${COLORS[c]}"/><g transform="translate(27 44) scale(.46)"><path d="${SHAPE[c]}" fill="#fff" stroke="${DARK[c]}" stroke-width="8" stroke-linejoin="round"/></g><path d="M22 42Q26 34 34 32" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`);
+const key = () => svg(`<g transform="rotate(-38 50 50)"><path d="M46 44H54V80H70V90H54V96H46Z" fill="#ffcf2e" ${INK}/><path d="M50 4A24 24 0 1 1 49.9 4ZM50 18A10 10 0 1 0 50.1 18Z" fill="#ffcf2e" ${INK} fill-rule="evenodd"/></g>`, '4 4 92 92');
+const gate = () => svg('<rect width="100" height="100" fill="#7d5a3a"/><path d="M0 50H100M50 0V50M25 50V100M75 50V100" stroke="#5a3d24" stroke-width="5"/><rect x="0" y="0" width="100" height="9" fill="#9a734d"/><circle cx="50" cy="50" r="24" fill="#ffcf2e" stroke="#3a1024" stroke-width="5"/><path d="M50 38A8 8 0 0 1 55 52L58 64H42L45 52A8 8 0 0 1 50 38Z" fill="#3a1024"/>');
+const fly = () => svg(`<ellipse cx="33" cy="38" rx="26" ry="17" fill="#fff" ${INK} transform="rotate(28 33 38)"/><ellipse cx="67" cy="38" rx="26" ry="17" fill="#fff" ${INK} transform="rotate(-28 67 38)"/><ellipse cx="50" cy="60" rx="17" ry="28" fill="#3a1024"/><path d="M34 62H66M35 74H65" stroke="#fff04a" stroke-width="9"/><circle cx="50" cy="32" r="14" fill="#3a1024"/><circle cx="44" cy="30" r="4.5" fill="#fff"/><circle cx="56" cy="30" r="4.5" fill="#fff"/>`);
+const jam = () => svg('<path d="M14 10Q26 2 38 9 50 2 62 9 74 2 86 10 98 14 92 28 98 40 92 50 98 62 92 74 98 88 86 91 74 98 62 92 50 98 38 92 26 98 14 91 2 88 8 74 2 62 8 50 2 40 8 28 2 14 14 10Z" fill="#8a4fd3" stroke="#5f2ba3" stroke-width="4"/><path d="M20 20Q30 14 40 18" fill="none" stroke="#d9bbff" stroke-width="7" stroke-linecap="round"/>');
+const rail = () => svg('<rect width="100" height="20" fill="#4a5670"/><path d="M12 4 22 10 12 16M37 4 47 10 37 16M62 4 72 10 62 16M87 4 97 10 87 16" fill="none" stroke="#ffd45a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>', '0 0 100 20');
+const belt = () => svg('<rect width="100" height="100" rx="16" fill="#59657d"/><path d="M26 22 54 50 26 78M54 22 82 50 54 78" fill="none" stroke="#ffd45a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>');
 const choco = () => svg('<rect x="6" y="6" width="88" height="88" rx="16" fill="#5a2b17" stroke="#2a0f08" stroke-width="5"/><g fill="#7d4327" stroke="#3a1a0c" stroke-width="3"><rect x="16" y="16" width="31" height="31" rx="7"/><rect x="53" y="16" width="31" height="31" rx="7"/><rect x="16" y="53" width="31" height="31" rx="7"/><rect x="53" y="53" width="31" height="31" rx="7"/></g><g fill="#fff" opacity=".4"><rect x="21" y="20" width="17" height="5" rx="2.5"/><rect x="58" y="20" width="17" height="5" rx="2.5"/><rect x="21" y="57" width="17" height="5" rx="2.5"/><rect x="58" y="57" width="17" height="5" rx="2.5"/></g>');
 const egg = hp => svg(`<path d="M50 7C74 7 87 38 87 59A37 34 0 0 1 13 59C13 38 26 7 50 7Z" fill="${hp > 1 ? '#8fd6ff' : '#fff1c9'}" stroke="#5b2140" stroke-width="5"/><path d="M16 50 29 41 41 51 54 41 67 51 80 41 86 50" fill="none" stroke="#d81e5b" stroke-width="7" stroke-linejoin="round"/><circle cx="34" cy="70" r="6" fill="#2fbf5b"/><circle cx="52" cy="75" r="6" fill="#ff8a1e"/><circle cx="69" cy="69" r="6" fill="#a245e0"/><ellipse cx="38" cy="24" rx="9" ry="5" fill="#fff" opacity=".8" transform="rotate(-35 38 24)"/>${hp > 1 ? '' : '<path d="M62 14 55 25 64 31 58 39" fill="none" stroke="#5b2140" stroke-width="4" stroke-linecap="round"/>'}`);
 /** Sucre filé : une petite cage, deux barreaux blancs (dorés s'il faut deux coups), le bonbon reste visible. */
@@ -50,7 +95,7 @@ const star = on => svg(`<path d="${SHAPE[2]}" fill="${on ? '#ffd02e' : '#0000002
 const coin = () => svg('<circle cx="50" cy="50" r="42" fill="#ffc31f" stroke="#b87900" stroke-width="6"/><circle cx="50" cy="50" r="28" fill="none" stroke="#b87900" stroke-width="4" opacity=".6"/><path d="M50 32 56 45 70 46 59 55 63 69 50 61 37 69 41 55 30 46 44 45Z" fill="#fff3b8"/>');
 const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ICON = {
-  bomb: bomb(), choco: choco(), egg: egg(1), net: net(1), fuse: fuse(), cherry: cherry(), jelly: jelly(), crate: crate(1), star: star(true), starOff: star(false), coin: coin(),
+  bomb: bomb(), choco: choco(), egg: egg(1), net: net(1), fuse: fuse(), cherry: cherry(), key: key(), fly: fly(), jam: jam(), loot: lootArt(0), vase: vase(4), gate: gate(), belt: belt(), giant: giantArt('m', 2, 2, 0), jelly: jelly(), crate: crate(1), star: star(true), starOff: star(false), coin: coin(),
   map: line('<path d="M5 21c0-4 14-3 14-8S5 10 5 5"/><circle cx="5" cy="4" r="2"/><circle cx="5" cy="21" r="1"/>'),
   shield: line('<path d="M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z"/>'),
   cup: line('<path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8"/>'),
@@ -62,9 +107,12 @@ export const ICON = {
   gift: line('<path d="M4 11h16v9H4ZM3 7h18v4H3ZM12 7v13M12 7C8 7 7 3 9 3s3 4 3 4 1-4 3-4 1 4-3 4"/>'), x: line('<path d="M6 6l12 12M18 6 6 18"/>'),
   send: line('<path d="M4 12 20 4l-4 16-5-6ZM11 14l9-10"/>'),
 };
-const GOALS = { choco: ICON.choco, eggs: ICON.egg, cages: svg(`<g>${candy(4)}</g>${ICON.net}`), timers: ICON.fuse };
+/** Flacon de l'objectif : toutes les couleurs comptent. */
+const anyVase = () => svg(`<rect x="28" y="4" width="44" height="17" rx="6" fill="#a9713c" ${INK}/><path d="M30 20H70V28C86 34 92 46 92 60 92 84 78 95 50 95S8 84 8 60C8 46 14 34 30 28Z" fill="#f4fbff" ${INK}/><path d="M13 50H29V84Q14 76 13 50Z" fill="${COLORS[0]}"/><path d="M29 50H43V89L29 84Z" fill="${COLORS[2]}"/><path d="M43 50H57V89H43Z" fill="${COLORS[3]}"/><path d="M57 50H71V84L57 89Z" fill="${COLORS[4]}"/><path d="M71 50H87Q86 76 71 84Z" fill="${COLORS[1]}"/><path d="M22 42Q26 34 34 32" fill="none" stroke="#9fb4d6" stroke-width="6" stroke-linecap="round"/>`);
+const GOALS = { choco: ICON.choco, eggs: ICON.egg, cages: svg(`<g>${candy(4)}</g>${ICON.net}`), timers: ICON.fuse, keys: ICON.key, flies: ICON.fly, jam: ICON.jam, treasures: ICON.loot, vases: anyVase(), giants: ICON.giant };
 const ORDER = { sr: candy(4, 'v'), sw: candy(1, 'w'), sf: candy(0, 'f'), sb: ICON.bomb };
-export const goalIcon = k => ORDER[k] ? ORDER[k] : GOALS[k] ? GOALS[k] : k[0] === 'c' && /^c\d$/.test(k) ? candy(+k[1]) : k === 'crates' ? ICON.crate : k === 'cherries' ? ICON.cherry : ICON.jelly;
+/** place : lieu du chapitre, pour montrer la caisse et le géant tels qu'ils sont sur le plateau. */
+export const goalIcon = (k, place) => place && k === 'crates' ? themedCrate(place, 1) : place && k === 'giants' ? giantArt(place, 2, 2, 0) : ORDER[k] ? ORDER[k] : GOALS[k] ? GOALS[k] : k[0] === 'c' && /^c\d$/.test(k) ? candy(+k[1]) : k === 'crates' ? ICON.crate : k === 'cherries' ? ICON.cherry : ICON.jelly;
 
 const EMB = [['#d81e5b', '#ffd02e'], ['#127a57', '#fff3b8'], ['#1262b3', '#ff8a1e'], ['#5b2140', '#ff7ab0'], ['#c4540a', '#fff'], ['#2a7f9e', '#ef2b4f']];
 export const emblem = n => svg(`<path d="M50 5 90 18V48C90 74 70 89 50 96 30 89 10 74 10 48V18Z" fill="${EMB[n][0]}" stroke="#3a1024" stroke-width="5"/><g transform="translate(24 22) scale(.52)"><path d="${SHAPE[n]}" fill="${EMB[n][1]}"/></g>`);
@@ -80,10 +128,11 @@ export const boss = tier => {
 export function installPieces() {
   const css = [], add = (k, s) => PIECES.set(String(k), s) && css.push(`.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`);
   for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f', 'g']) add(c + s, candy(c, s || null));
-  add('rotor', svg(ROTOR)); add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add(12, cherry()); add(13, choco()); add('14-1', egg(1)); add('14-2', egg(2));
+  add('rotor', svg(ROTOR)); add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add('11-3', themedCrate('p', 3)); for (let c = 0; c < 6; c++) add('15-' + c, vase(c)); add(16, key()); for (const k in PLACES) for (const n of [1, 2, 3]) add('11-' + n + k, themedCrate(k, n)); add(12, cherry()); add(13, choco()); add('14-1', egg(1)); add('14-2', egg(2));
   // Calques posés sur un bonbon : sucre filé, pétard, caméléon
   const url = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   css.push(`.k1::after,.k2::after{content:"";position:absolute;inset:0;background:${url(net(1))} center/contain no-repeat}.k2::after{background-image:${url(net(2))}}`);
+  css.push(`.bf::after{content:"";position:absolute;right:-6%;top:-8%;width:62%;height:62%;background:${url(fly())} center/contain no-repeat}.jam.on{background-image:${url(jam())}}.gate{background-image:${url(gate())}}.belt{background-image:${url(belt())}}.rail{background-image:${url(rail())}}`);
   COLORS.forEach((c, i) => css.push(`.m${i}::after{background:${c}}`));
   document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
 }
@@ -102,4 +151,7 @@ export function shards(cls) {
   pieces.set(k, cut); return cut;
 }
 const PIECES = new Map();
-export const pieceClass = p => 'p-' + p.c + (p.c === 11 || p.c === 14 ? '-' + Math.min(p.hp, 2) : p.s ?? '') + (p.k ? ' k' + Math.min(p.k, 2) : p.t != null ? (p.t > 3 ? ' tm' : ' tm hot') : p.m != null ? ' cm m' + p.m : '');
+/** Lieu du chapitre en cours : change le dessin des caisses. */
+let place = '';
+export const setPlace = k => (place = k ?? '');
+export const pieceClass = p => 'p-' + p.c + (p.c === 11 ? '-' + Math.min(p.hp, 3) + place : p.c === 14 ? '-' + Math.min(p.hp, 2) : p.c === 15 ? '-' + p.v : p.s ?? '') + (p.b ? ' bf' : '') + (p.k ? ' k' + Math.min(p.k, 2) : p.t != null ? (p.t > 3 ? ' tm' : ' tm hot') : p.m != null ? ' cm m' + p.m : '');

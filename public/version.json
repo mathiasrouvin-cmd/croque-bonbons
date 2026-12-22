@@ -1,8 +1,10 @@
 {
-  "code": 22,
+  "code": 23,
   "shell": 5,
-  "name": "2.7.1",
+  "name": "2.8.0",
   "news": [
-    "Glisser depuis le bord de l'écran ne fait plus quitter le niveau : pour sortir, touche la flèche en haut."
+    "Niveaux 101 à 300 entièrement redessinés à la main : 10 chapitres avec leur décor et leur histoire.",
+    "Nouveaux blocs : trésors cachés, géants, abeilles, confiture, tapis roulants, clés et portes, flacons.",
+    "Un mini-tuto animé pour chaque nouveauté."
   ]
 }

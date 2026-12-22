@@ -1,13 +1,14 @@
 // Moteur match-3 pur (sans DOM) : partagé par le jeu, le générateur de niveaux et les tests.
 // En plus sur un bonbon : k = couches de sucre filé (immobile), t = compte à rebours, m = prochaine couleur (caméléon).
-// Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE, CHERRY, CHOCO ou EGG ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
+// b = une abeille posée dessus. VASE : flacon, v = seule couleur qui le casse. KEY : clé ; toutes ramassées, les portes s'ouvrent.
+// Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE ou KEY ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
 export const W = 9, H = 11;
-export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13, EGG = 14;
+export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13, EGG = 14, VASE = 15, KEY = 16;
 /** Portée du bonbon explosif, en cases : 2 donne un carré de 5 x 5 ; deux explosifs ensemble vont deux fois plus loin (9 x 9). */
 const BLAST = 2;
 const isColor = c => c < 10;
-export const isBlock = p => p.c === CRATE || p.c === CHOCO || p.c === EGG; // ne s'échange pas, se casse par à-coups
-const plain = p => isColor(p.c) && !p.s && !p.k && !p.t && p.m == null;
+export const isBlock = p => p.c === CRATE || p.c === CHOCO || p.c === EGG || p.c === VASE || p.c === KEY; // ne s'échange pas, se casse par à-coups
+const plain = p => isColor(p.c) && !p.s && !p.k && !p.t && p.m == null && !p.b;
 /** Points en plus dans l'aventure : bonbon spécial créé, et combinaison de deux bonbons. */
 const CREATE = { r: 200, f: 200, w: 400, b: 1000 };
 const comboPoints = (p, q) => (p.c === BOMB && q.c === BOMB ? 6000 : p.c === BOMB || q.c === BOMB ? (p.s || q.s ? 3000 : 1000) : p.s === 'w' && q.s === 'w' ? 2000 : 1200);
@@ -25,7 +26,9 @@ export function rng(seed) {
 
 /* Niveau : { colors, moves, mask?: string[11] ('.' = trou), jelly?: string[11] ('1'/'2'),
    crates?: string[11] ('1'/'2'), choco?: string[11] ('1'), eggs?, cages?, cham?, timers?: string[11], fuse?: n, cherries?: n,
-   up?: 1 (chute vers le haut), boss?: n (cœurs), goals: { collect?: {c:n}, special?: {r|w|f|b: n}, jelly?, crates?, choco?, eggs?, cages?, timers?, boss?, cherries? } }. Le score ne sert qu'aux étoiles. */
+   vases?: string[11] (couleur + 1), keys?, gates?, jam?, flies?: string[11], giants?: [[case, l, h, coups]], treasures?: [[case, l, h]], belts?: [[ligne, ±1]],
+   up?: 1 (chute vers le haut), boss?: n (cœurs), goals: { collect?: {c:n}, special?: {r|w|f|b: n}, jelly?, crates?, choco?, eggs?, cages?, timers?, boss?, cherries?, vases?, keys?, flies?, giants?, treasures?, jam?: n cases } }. Le score ne sert qu'aux étoiles. */
+const rect = (i, w, h) => Array.from({ length: w * h }, (_, k) => i + k % w + ((k / w) | 0) * W);
 export class Board {
   constructor(level, seed = 1) {
     this.level = level;
@@ -38,13 +41,21 @@ export class Board {
     this.cherriesDone = 0;
     this.made = { r: 0, w: 0, f: 0, b: 0 };
     this.hole = Array.from({ length: W * H }, (_, i) => level.mask?.[(i / W) | 0]?.[i % W] === '.');
+    this.wall = [...this.hole]; // trous définitifs ; les portes et les géants, eux, finissent par libérer leurs cases
     this.jelly = Array.from({ length: W * H }, (_, i) =>
       this.hole[i] ? 0 : +(level.jelly?.[(i / W) | 0]?.[i % W] ?? 0) || 0);
+    const bit = (g, i) => +(g?.[(i / W) | 0]?.[i % W] ?? 0) || 0;
+    this.gates = []; if (level.gates) for (let i = 0; i < W * H; i++) if (bit(level.gates, i) && !this.hole[i]) { this.gates.push(i); this.hole[i] = true; }
+    this.giants = (level.giants ?? []).map(([i, w, h, hp], id) => { const cells = rect(i, w, h); cells.forEach(j => (this.hole[j] = true)); return { id, i, w, h, hp, cells }; });
+    this.treasures = (level.treasures ?? []).map(([i, w, h], id) => ({ id, i, w, h, cells: rect(i, w, h), found: false }));
+    this.jam = level.jam ? Array.from({ length: W * H }, (_, i) => (this.wall[i] ? 0 : bit(level.jam, i))) : null; this.flies = 0;
     this.cells = Array(W * H).fill(null);
     for (let i = 0; i < W * H; i++) {
       const hp = +(level.crates?.[(i / W) | 0]?.[i % W] ?? 0) || 0;
       if (hp && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: CRATE, s: null, hp };
       else if (+level.choco?.[(i / W) | 0]?.[i % W] && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: CHOCO, s: null, hp: 1 };
+      else if (bit(level.vases, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: VASE, s: null, hp: 1, v: bit(level.vases, i) - 1 };
+      else if (bit(level.keys, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: KEY, s: null, hp: 1 };
     }
     const grid = (g, i) => +(g?.[(i / W) | 0]?.[i % W] ?? 0) || 0;
     for (let i = 0; i < W * H; i++) { const hp = grid(level.eggs, i); if (hp && !this.hole[i] && !this.cells[i]) this.cells[i] = { id: this.nextId++, c: EGG, s: null, hp }; }
@@ -63,6 +74,7 @@ export class Board {
       if (!p || !isColor(p.c)) return;
       if (grid(level.cages, i)) p.k = grid(level.cages, i);
       else if (grid(level.timers, i)) p.t = level.fuse;
+      else if (grid(level.flies, i)) p.b = 1;
       else if (grid(level.cham, i)) p.m = (p.c + 1 + ((this.rand() * (level.colors - 1)) | 0)) % level.colors;
     });
     if (level.cages && !this.findMoves(true).length) this.shuffle();
@@ -84,9 +96,9 @@ export class Board {
   }
   /** Case d'arrivée des nouveaux bonbons, et case de sortie des cerises. */
   topOf(x) { return this.level.up ? this.low(x) : this.high(x); }
-  bottomOf(x) { return this.level.up ? this.high(x) : this.low(x); }
-  high(x) { for (let y = 0; y < H; y++) if (!this.hole[y * W + x]) return y * W + x; return -1; }
-  low(x) { for (let y = H - 1; y >= 0; y--) if (!this.hole[y * W + x]) return y * W + x; return -1; }
+  bottomOf(x) { return this.level.up ? this.high(x, this.wall) : this.low(x, this.wall); } // sous une porte fermée, la cerise attend
+  high(x, hole = this.hole) { for (let y = 0; y < H; y++) if (!hole[y * W + x]) return y * W + x; return -1; }
+  low(x, hole = this.hole) { for (let y = H - 1; y >= 0; y--) if (!hole[y * W + x]) return y * W + x; return -1; }
   colorAt(x, y) {
     if (x < 0 || y < 0 || x >= W || y >= H) return -1;
     const p = this.cells[y * W + x];
@@ -181,6 +193,7 @@ export class Board {
     return {
       cells: this.cells.map(p => (p ? { ...p } : null)), jelly: [...this.jelly],
       score: this.score, moves: this.moves, goals: this.goals(), ...extra,
+      ...(this.jam && { jam: [...this.jam] }), ...(this.level.giants && { giants: this.giants.map(g => ({ id: g.id, i: g.i, hp: g.hp })) }), ...(this.level.treasures && { found: this.treasures.filter(t => t.found).map(t => t.id) }),
     };
   }
 
@@ -208,6 +221,11 @@ export class Board {
       this.cascade(steps);
       if (this.won()) return;
     }
+    for (const [y, d] of this.level.belts ?? []) { // tapis roulant : toute la rangée avance d'une case, le dernier revient de l'autre côté
+      const at = Array.from({ length: W }, (_, x) => y * W + x).filter(i => !this.hole[i]), row = at.map(i => this.cells[i]); row.forEach((p, k) => (this.cells[at[(k + d + at.length) % at.length]] = p));
+    }
+    if (this.level.belts) { steps.push(this.snapshot({ type: 'belt' })); this.cascade(steps); if (this.won()) return; }
+    this.hop(steps);
     if (!this.chocoHit) this.spread(steps);
     if (this.bossHp > 0 && this.turn % 3 === 0) this.attack(steps);
     const lit = this.cells.filter(p => p?.t);
@@ -215,6 +233,16 @@ export class Board {
       for (const p of lit) if (--p.t <= 0) this.boom = true;
       steps.push(this.snapshot({ type: 'tick', boom: this.boom }));
     }
+  }
+  /** Chaque abeille s'envole vers un bonbon ordinaire voisin. */
+  hop(steps) {
+    const from = []; this.cells.forEach((p, i) => { if (p?.b && !p.k) from.push(i); });
+    const jumps = [];
+    for (const i of from) {
+      const to = this.sides(i).filter(j => this.cells[j] && plain(this.cells[j])); if (!to.length) continue;
+      const j = to[(this.rand() * to.length) | 0]; delete this.cells[i].b; this.cells[j].b = 1; jumps.push([i, j]);
+    }
+    if (jumps.length) steps.push(this.snapshot({ type: 'hop', jumps }));
   }
   /** Le gardien change un bonbon ordinaire en caramel. */
   attack(steps) {
@@ -276,7 +304,7 @@ export class Board {
     } else if (p.s === 'w' || q.s === 'w') {
       for (let d = -1; d <= 1; d++) { row(y + d); col(x + d); }
     } else { row(y); col(x); }
-    this.destroy(hit, [], 2, fx, steps, spent, null, launch);
+    this.destroy(hit, [], 2, fx, steps, spent, null, launch, this.jam && (this.jam[a] || this.jam[b]) ? hit : []);
     this.fall(steps);
   }
 
@@ -288,25 +316,26 @@ export class Board {
   }
 
   /** Détruit un ensemble de cases, déclenche les spéciaux en chaîne, abîme les caramels voisins. */
-  destroy(hit, creates, mult, fx, steps, spent = new Set(), splash = null, launch = []) {
-    const queue = [...hit], seen = new Set(hit);
-    const add = i => { if (!seen.has(i)) { seen.add(i); queue.push(i); } };
+  destroy(hit, creates, mult, fx, steps, spent = new Set(), splash = null, launch = [], jammed = []) {
+    const queue = [...hit], seen = new Set(hit), wet = new Set(jammed), tint = new Map([...splash ?? []].map(i => [i, this.cells[i]?.c]));
+    let src = -1; // case d'où part l'effet : si elle a de la confiture, tout ce qu'il touche en reçoit
+    const add = i => { if (wet.has(src)) wet.add(i); if (!seen.has(i)) { seen.add(i); queue.push(i); } };
     const flights = [...launch];
     const row = i => { fx.push({ t: 'h', i }); for (let k = 0; k < W; k++) add(((i / W) | 0) * W + k); };
     const col = i => { fx.push({ t: 'v', i }); for (let k = 0; k < H; k++) add(k * W + i % W); };
     const wrap = i => { fx.push({ t: 'w', i, r: BLAST }); this.around(i, BLAST).forEach(add); };
     for (let n = 0; n < queue.length || flights.length;) {
       if (n === queue.length) { // les hélices choisissent leur cible en dernier, parmi ce qui reste
-        const f = flights.shift();
+        const f = flights.shift(); src = f.i;
         this.sides(f.i).forEach(add);
         const to = this.target(seen);
         fx.push({ t: 'f', i: f.i, to, as: f.as ?? null });
         if (to < 0) continue;
-        add(to);
+        add(to); if (wet.has(src)) wet.add(to); src = to;
         if (f.as === 'h') row(to); else if (f.as === 'v') col(to); else if (f.as === 'w') wrap(to);
         continue;
       }
-      const i = queue[n++], p = this.cells[i];
+      const i = queue[n++], p = this.cells[i]; src = i;
       if (!p || p.k || spent.has(i)) continue; // le sucre filé retient l'effet
       if (p.s === 'h') row(i);
       if (p.s === 'v') col(i);
@@ -329,13 +358,21 @@ export class Board {
       if (p.c === CHERRY) continue;
       if (p.k) { p.k--; this.score += 40 * mult; continue; }
       if (p.c < 6) this.collected[p.c]++;
+      if (p.b) this.flies++;
+      if (this.jam && wet.has(i) && !this.jam[i]) { this.jam[i] = 1; this.score += 30 * mult; }
       this.cells[i] = null;
       removed++;
       this.score += (p.c === BOMB ? 100 : 20) * mult;
       if (this.jelly[i]) { this.jelly[i]--; this.score += 50 * mult; }
     }
     for (const i of splash ?? []) {
-      for (const j of this.sides(i)) if (this.cells[j] && isBlock(this.cells[j])) crates.add(j);
+      for (const j of this.sides(i)) if (this.cells[j] && isBlock(this.cells[j]) && (this.cells[j].c !== VASE || this.cells[j].v === tint.get(i))) crates.add(j);
+    }
+    const open = []; // cases rendues au plateau
+    for (const g of this.giants) if (g.hp > 0) { // un coup par alignement voisin, deux par bonbon spécial
+      const n = g.cells.some(i => seen.has(i)) ? 2 : splash && g.cells.some(i => this.sides(i).some(j => splash.has(j))) ? 1 : 0; if (!n) continue;
+      this.score += 40 * n * mult; g.hp = Math.max(0, g.hp - n);
+      if (!g.hp) { this.score += 300 * mult; open.push(...g.cells); }
     }
     for (const i of crates) {
       this.score += 40 * mult;
@@ -347,9 +384,12 @@ export class Board {
     }
     for (const g of creates) { this.made[MADE[g.make]]++; if (this.level.stars) this.score += CREATE[MADE[g.make]] * mult; }
     for (const g of creates) this.cells[g.at] = g.make === 'b' ? this.piece(BOMB) : this.piece(g.c, g.make);
+    if (this.gates.length && !this.shut && !this.cells.some(p => p?.c === KEY)) { this.shut = true; open.push(...this.gates); }
+    for (const i of open) this.hole[i] = this.wall[i];
+    for (const t of this.treasures) if (!t.found && t.cells.every(i => !this.jelly[i] && !this.hole[i])) { t.found = true; this.score += 500; }
     // direct : cases touchées d'emblée (les autres le sont par un effet) ; made : fusions en bonbon spécial
     steps.push(this.snapshot({ type: 'clear', fx, gain: this.score - before, removed, mult, at: [...hit][0],
-      direct: spent.size ? [...spent] : [...hit], made: creates.map(g => ({ at: g.at, cells: g.cells })) }));
+      direct: spent.size ? [...spent] : [...hit], made: creates.map(g => ({ at: g.at, cells: g.cells })), ...(open.length && { open }) }));
   }
   /** Case la plus utile pour une hélice : objectif d'abord, sinon un bonbon au hasard. -1 si tout est déjà touché. */
   target(seen) {
@@ -357,12 +397,14 @@ export class Board {
     let best = [], top = 0;
     const over = this.level.up ? W : -W;
     this.cells.forEach((p, i) => {
-      if (!p || seen.has(i) || p.c === CHERRY) return;
+      if (seen.has(i) || p?.c === CHERRY) return;
+      if (!p) { if (g.giants && this.giants.some(x => x.hp > 0 && x.cells.includes(i))) { if (top < 8) { top = 8; best = []; } if (top === 8) best.push(i); } return; }
       let v = 1, up = i + over;
       while (up >= 0 && up < W * H && this.hole[up]) up += over;
       if (p.c === CRATE) v = g.crates ? 8 : 3;
       else if (p.c === CHOCO) v = 8;
-      else if (p.t) v = 9;
+      else if (p.t || p.b || p.c === KEY) v = 9;
+      else if (p.c === VASE) v = g.vases ? 8 : 4;
       else if (p.c === EGG) v = g.eggs ? 8 : 4;
       else if (p.k) v = g.cages ? 7 : 3;
       else if (this.jelly[i]) v = g.jelly ? 7 : 2;
@@ -386,7 +428,7 @@ export class Board {
       prefer = [];
       if (!gs.length) break;
       const hit = new Set(gs.flatMap(g => g.cells));
-      this.destroy(hit, gs.filter(g => g.make), Math.min(mult, 10), [], steps, new Set(), hit);
+      this.destroy(hit, gs.filter(g => g.make), Math.min(mult, 10), [], steps, new Set(), hit, [], this.jam ? gs.filter(g => g.cells.some(i => this.jam[i])).flatMap(g => g.cells) : []);
       this.fall(steps);
     }
     if (!this.findMoves(true).length) this.shuffle(steps);
@@ -438,7 +480,7 @@ export class Board {
   /** Bonus marteau : détruit une case sans consommer de coup. */
   hammer(i) {
     const p = this.cells[i];
-    if (!p || p.c === CHERRY) return null;
+    if (p ? p.c === CHERRY : !this.giants.some(g => g.hp > 0 && g.cells.includes(i))) return null;
     const steps = [];
     this.destroy(new Set([i]), [], 1, [{ t: 'w', i, r: 0 }], steps);
     this.fall(steps);
@@ -465,11 +507,15 @@ export class Board {
       this.chocoTotal = Math.max(this.chocoTotal ?? 0, now);
       left('choco', now, this.chocoTotal);
     }
-    for (const [k, test] of [['eggs', p => p.c === EGG], ['cages', p => p.k], ['timers', p => p.t != null]]) if (g[k]) {
+    for (const [k, test] of [['eggs', p => p.c === EGG], ['cages', p => p.k], ['timers', p => p.t != null], ['vases', p => p.c === VASE], ['keys', p => p.c === KEY]]) if (g[k]) {
       const now = this.cells.filter(p => p && test(p)).length;
       this[k + 'Total'] ??= now;
       left(k, now, this[k + 'Total']);
     }
+    if (g.flies) { this.flyTotal ??= this.flies + this.cells.filter(p => p?.b).length; out.push({ k: 'flies', need: this.flyTotal, have: this.flies }); }
+    if (g.giants) left('giants', this.giants.filter(x => x.hp > 0).length, this.giants.length);
+    if (g.treasures) left('treasures', this.treasures.filter(t => !t.found).length, this.treasures.length);
+    if (g.jam) out.push({ k: 'jam', need: g.jam, have: Math.min(g.jam, this.jam.reduce((a, b) => a + b, 0)) });
     if (g.boss) left('boss', this.bossHp, this.level.boss);
     if (g.cherries) out.push({ k: 'cherries', need: g.cherries, have: this.cherriesDone });
     return out;
@@ -508,7 +554,8 @@ export class Board {
     const b = Object.create(Board.prototype);
     Object.assign(b, this, {
       rand: rng(seed), collected: [...this.collected], made: { ...this.made }, jelly: [...this.jelly],
-      cells: this.cells.map(p => (p ? { ...p } : null)),
+      cells: this.cells.map(p => (p ? { ...p } : null)), hole: [...this.hole], jam: this.jam && [...this.jam],
+      giants: this.giants.map(g => ({ ...g })), treasures: this.treasures.map(t => ({ ...t })),
     });
     return b;
   }

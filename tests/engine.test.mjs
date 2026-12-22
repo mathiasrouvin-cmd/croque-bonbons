@@ -140,7 +140,7 @@ test('série de victoires : bonbons spéciaux offerts au départ', () => {
 });
 test('aventure : chapitres, nouveautés et gardiens au bon endroit', () => {
   assert.equal(LEVELS.length, TOTAL); assert.ok(TOTAL >= 2000); assert.equal(new Set(CHAPTERS).size, CHAPTERS.length);
-  const field = { special: 'special', jelly: 'jelly', crates: 'crates', cherries: 'cherries', choco: 'choco', boss: 'boss', cage: 'cages', eggs: 'eggs', cham: 'cham', up: 'up', timers: 'timers' };
+  const field = { special: 'special', jelly: 'jelly', crates: 'crates', cherries: 'cherries', choco: 'choco', boss: 'boss', cage: 'cages', eggs: 'eggs', cham: 'cham', up: 'up', timers: 'timers', treasures: 'treasures', giants: 'giants', flies: 'flies', jam: 'jam', belts: 'belts', keys: 'keys', vases: 'vases' };
   LEVELS.forEach((lv, i) => {
     const n = i + 1; assert.deepEqual(decode(encode(lv)), lv);
     assert.equal(!!lv.boss, hardOf(n) === 3, 'gardien ' + n); assert.ok(Object.keys(lv.goals).length <= 4 && !('score' in lv.goals), 'objectifs ' + n);
@@ -178,4 +178,5 @@ test('mini-tutos : chaque démo fait exactement ce que dit son texte', async () 
   assert.equal(end('cherries')[0].cherriesDone, 1); assert.ok(end('jelly')[0].jelly.every(v => !v)); assert.ok(!end('crates')[0].cells.some(p => p?.c === CRATE)); assert.ok(!end('heli', 1)[0].cells.some(p => p?.c === CRATE));
   assert.ok(!end('choco')[0].cells.some(p => p?.c === CHOCO)); assert.ok(end('choco', 1)[1].some(s => s.type === 'spread')); assert.ok(end('boss')[0].bossHp < 3); assert.ok(!end('cage')[0].cells.some(p => p?.k));
   assert.ok(!end('eggs')[0].cells.some(p => p?.c === EGG)); assert.ok(!end('timers')[0].cells.some(p => p?.t)); assert.ok(end('cham')[1].some(s => s.type === 'flip'));
+  assert.ok(end('treasures')[0].treasures[0].found ?? end('treasures')[1].some(s => s.found?.length)); for (const n of [0, 1]) assert.ok(end('giants', n)[0].giants[0].hp < [3, 2][n]); assert.ok(end('flies')[1].some(s => s.type === 'hop')); assert.ok(end('jam')[0].jam.filter(Boolean).length >= 3); assert.ok(end('belts')[1].some(s => s.type === 'belt')); assert.ok(end('keys')[1].some(s => s.open)); assert.ok(end('vases')[0].cells.filter(p => p?.c === 15).length === 1);
 });

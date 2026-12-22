@@ -1,0 +1,25 @@
+// Lit les chapitres dessinés à la main (tools/chapitres/cNN.mjs) et les traduit au format du jeu. Voir tools/chapitres/GUIDE.md.
+import { existsSync } from 'node:fs';
+import { W, H } from '../public/engine.js';
+import { PER, TOTAL } from '../public/world.js';
+const books = {};
+for (let c = 1; c <= TOTAL / PER; c++) { const f = new URL(`./chapitres/c${String(c).padStart(2, '0')}.mjs`, import.meta.url); if (!process.env.ATELIER && existsSync(f)) books[c] = (await import(f)).default; }
+export const designed = n => { const c = Math.ceil(n / PER), l = books[c]?.[(n - 1) % PER]; return l ? compile(l) : null; };
+const num = (v, on = v => v) => { const g = v.map(r => r.map(on)); return g.flat().some(Boolean) ? g.map(r => r.join('')) : null; };
+/** Traduit un dessin ; lève une erreur claire s'il est mal formé. */
+export function compile(d) {
+  const read = (g, name, ok) => { if (!g) return Array.from({ length: H }, () => Array(W).fill('.')); if (g.length !== H || g.some(r => r.length !== W)) throw new Error(`${name} : il faut ${H} lignes de ${W} caractères`); g.forEach((r, y) => [...r].forEach((c, x) => { if (!ok.includes(c)) throw new Error(`${name} : caractère « ${c} » inconnu ligne ${y + 1}, colonne ${x + 1}`); })); return g.map(r => [...r]); };
+  if (!d.plan) throw new Error('plan manquant');
+  const p = read(d.plan, 'plan', ' _123XEFKabcdeG'), s = read(d.sur, 'sur', '.kKbmt'), f = read(d.fond, 'fond', '.jJc'), L = { colors: d.couleurs, moves: d.coups, goals: d.buts };
+  if (p.flat().includes(' ')) L.mask = p.map(r => r.map(c => (c === ' ' ? '.' : '#')).join(''));
+  const put = (k, v) => { if (v) L[k] = v; };
+  put('crates', num(p, c => +c || 0)); put('choco', num(p, c => +(c === 'X'))); put('eggs', num(p, c => 'EF'.indexOf(c) + 1)); put('keys', num(p, c => +(c === 'K'))); put('gates', num(p, c => +(c === 'G'))); put('vases', num(p, c => 'abcde'.indexOf(c) + 1));
+  put('cages', num(s, c => 'kK'.indexOf(c) + 1)); put('flies', num(s, c => +(c === 'b'))); put('cham', num(s, c => +(c === 'm'))); put('timers', num(s, c => +(c === 't')));
+  put('jelly', num(f, c => 'jJ'.indexOf(c) + 1)); put('jam', num(f, c => +(c === 'c')));
+  const at = ([x, y, ...r]) => [y * W + x, ...r];
+  if (d.geants) L.giants = d.geants.map(at); if (d.tresors) L.treasures = d.tresors.map(at); if (d.tapis) L.belts = d.tapis;
+  if (d.cerises) L.cherries = d.cerises; if (d.envers) L.up = 1; if (d.meche) L.fuse = d.meche; if (d.buts?.boss) L.boss = d.buts.boss;
+  return L;
+}
+/** { niveau: nom } de tous les niveaux dessinés. */
+export const names = () => Object.fromEntries(Object.entries(books).flatMap(([c, l]) => l.map((d, k) => [(c - 1) * PER + k + 1, d.nom])));
