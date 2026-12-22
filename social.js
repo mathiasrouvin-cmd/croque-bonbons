@@ -3,6 +3,7 @@ import { ICON, candy, emblem, boss, BOSSES } from './art.js';
 import { S, save, solo, call, callMe, signIn, signOut, forget, hasGoogle, googleReady, startGoogle, player, progress, NetError } from './api.js';
 import { ARENA } from './engine.js';
 import { playGame } from './game.js';
+import { version, askUpdate } from './update.js';
 
 const face = n => ico(candy(n, null, true), 'face');
 const field = (label, props) => h('label.field', {}, h('span', {}, label), h('input', props));
@@ -67,6 +68,13 @@ function authForm(rerender) {
     h('p.small', {}, 'Ton compte est créé en un appui et ta progression est conservée. Ton nom Google n\'est jamais montré aux autres joueurs.')), other, srv);
 }
 
+/** Version installée et recherche de mise à jour à la demande. */
+function versionBox() {
+  const name = h('b', {}, 'Version…'), msg = h('p.small', { role: 'status' });
+  version().then(v => { name.textContent = 'Version ' + v.name; }).catch(() => { name.textContent = 'Version inconnue'; });
+  return h('.card.stack.version', {}, name, h('button.btn.ghost', { onclick: e => guard(e.currentTarget, async () => { msg.textContent = 'Recherche en cours…'; msg.textContent = (await askUpdate()) ?? ''; }) }, 'Chercher une mise à jour'), msg);
+}
+
 export function profileView(root, rerender) {
   const p = player(), stars = Object.values(progress()).reduce((a, x) => a + x.stars, 0);
   root.replaceChildren(h('.page', {},
@@ -85,6 +93,7 @@ export function profileView(root, rerender) {
         const ok = await modal('Supprimer le compte ?', h('div', {}, h('p', {}, 'Progression, pièces, messages et place dans la guilde seront effacés définitivement.'), inp), [{ label: 'Annuler', value: false, kind: 'ghost' }, { label: 'Supprimer', value: true, kind: 'danger' }]);
         if (ok) guard(null, async () => { await call('delete_account', { p_password: inp.querySelector('input').value }); forget(); toast('Compte supprimé.'); rerender(); });
       } }, 'Supprimer mon compte')) : authForm(rerender),
+    solo ? '' : versionBox(),
     solo ? '' : h('p.center', {}, h('a.link', { href: 'confidentialite.html' }, 'Règles de confidentialité'))));
 }
 
