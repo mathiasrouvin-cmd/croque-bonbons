@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Board, BOMB, CHERRY, CRATE, ARENA, W, rng } from '../public/engine.js';
+import { Board, BOMB, CHERRY, CRATE, CHOCO, ARENA, W, rng } from '../public/engine.js';
 import { LEVELS } from '../public/levels.js';
 
 const L = { colors: 5, moves: 20, goals: {} };
@@ -71,6 +71,21 @@ test('une cerise en bas est récoltée', () => {
 test('un caramel à 1 PV casse à côté d\'un alignement', () => {
   const b = setup([[0, 5], [1, 5], [10, 5]]); b.cells[8] = { id: 999, c: CRATE, s: null, hp: 1 };
   b.swap(10, 2); assert.ok(!b.cells.some(p => p?.id === 999));
+});
+const withGoals = (goals, over) => { const b = setup(over); b.level = { ...L, goals }; b.goals(); return b; };
+const choco = b => b.cells.filter(p => p?.c === CHOCO).length;
+test('le chocolat s\'étend si on ne le casse pas, et recule sinon', () => {
+  let b = withGoals({ choco: true }, [[0, 5], [1, 5], [10, 5], [63, CHOCO]]); b.cells[63].hp = 1;
+  assert.equal(b.swap(62, 63), null); // ne s'échange pas
+  const n = b.swap(10, 2); assert.ok(n.at(-1).type === 'spread' ? choco(b) === 2 : choco(b) <= 1);
+  b = withGoals({ choco: true }, [[0, 5], [1, 5], [10, 5], [8, CHOCO]]); b.cells[8].hp = 1;
+  const s = b.swap(10, 2); assert.equal(choco(b), 0); assert.ok(b.won()); assert.ok(!s.some(x => x.type === 'spread'));
+});
+test('les commandes comptent les bonbons spéciaux créés, jamais le score', () => {
+  const b = withGoals({ special: { f: 1 } }, [[0, 5], [1, 5], [8, 5], [17, 5]]);
+  b.score = 1e6; assert.ok(!b.won()); const c = b.clone(3); b.swap(17, 9); assert.ok(b.won());
+  assert.equal(c.made.f, 0);
+  LEVELS.forEach((lv, n) => { assert.ok(Object.keys(lv.goals).length, 'niveau ' + (n + 1)); assert.ok(!('score' in lv.goals)); });
 });
 test('même graine = même partie', () => {
   const run = () => { const b = new Board(ARENA, 42); while (b.moves) b.swap(...b.findMoves()[0]); return b.score; };

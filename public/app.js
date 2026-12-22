@@ -54,8 +54,9 @@ function mapView(root) {
 const lolly = c => { const col = ['#ef2b4f', '#2b9cf0', '#a245e0', '#2fbf5b', '#ff8a1e'][c % 5];
   return `<svg viewBox="0 0 100 170"><rect x="46" y="70" width="8" height="98" rx="4" fill="#fff"/><circle cx="50" cy="46" r="42" fill="${col}"/><path d="M50 46c0-10 16-8 14 4S42 66 34 52 44 22 62 26 86 52 74 68" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>`; };
 
-const goalText = g => g.k === 'score' ? `Atteins ${nf(g.need)} points` : /^c\d$/.test(g.k) ? `Récolte ${g.need} bonbons ${NAMES[+g.k[1]]}` : g.k === 'jelly' ? 'Efface toute la gelée' : g.k === 'crates' ? `Casse les ${g.need} caramels` : g.need > 1 ? `Fais descendre ${g.need} cerises` : 'Fais descendre la cerise';
-const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 2: 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.', 3: 'Un L ou un T donne un bonbon emballé, qui explose autour de lui.', 4: 'La gelée rose disparaît quand tu détruis le bonbon posé dessus.', 5: '5 alignés donnent une bombe : échange-la avec une couleur pour tout retirer.', 6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 7: 'Les caramels se cassent quand tu fais un alignement juste à côté.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un emballé pour qu\'il l\'emporte !', 10: 'Vide les cases sous la cerise pour la faire tomber tout en bas.' };
+const ORDERS = { sr: ['bonbon rayé', 'bonbons rayés'], sw: ['bonbon emballé', 'bonbons emballés'], sf: ['bonbon-hélice', 'bonbons-hélices'], sb: ['bombe', 'bombes'] };
+const goalText = g => ORDERS[g.k] ? `Crée ${g.need} ${ORDERS[g.k][+(g.need > 1)]}` : g.k === 'choco' ? 'Élimine tout le chocolat' : /^c\d$/.test(g.k) ? `Récolte ${g.need} bonbons ${NAMES[+g.k[1]]}` : g.k === 'jelly' ? 'Efface toute la gelée' : g.k === 'crates' ? `Casse les ${g.need} caramels` : g.need > 1 ? `Fais descendre ${g.need} cerises` : 'Fais descendre la cerise';
+const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 2: 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.', 3: 'Un L ou un T donne un bonbon emballé, qui explose autour de lui.', 4: 'La gelée rose disparaît quand tu détruis le bonbon posé dessus.', 5: '5 alignés donnent une bombe : échange-la avec une couleur pour tout retirer.', 6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 7: 'Les caramels se cassent quand tu fais un alignement juste à côté.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un emballé pour qu\'il l\'emporte !', 13: 'Casse le chocolat en faisant un alignement à côté. Si tu n\'en casses pas pendant un coup, il s\'étend !', 10: 'Vide les cases sous la cerise pour la faire tomber tout en bas.' };
 
 async function start(n) {
   const L = LEVELS[n - 1];
@@ -63,7 +64,7 @@ async function start(n) {
   const ok = await modal('Niveau ' + n, h('.stack', {}, h('ul.goallist', {}, goals.map(g => h('li', {}, ico(goalIcon(g.k)), goalText(g)))), h('p.center', {}, h('b', {}, L.moves + ' coups')), TIPS[n] ? h('p.tip', {}, TIPS[n]) : null, progress()[n] ? h('p.small', {}, 'Record : ' + nf(progress()[n].score)) : null), [{ label: 'Jouer', value: true }]);
   if (!ok) return;
   const r = await playGame({
-    level: L, title: 'Niveau ' + n, boosters: true,
+    level: L, stars: L.stars, title: 'Niveau ' + n, boosters: true,
     lose: async () => {
       for (;;) {
         const v = await modal('Plus de coups !', h('.stack', {}, h('ul.goallist', {}, h('li', {}, 'Tu y étais presque.')), h('p.small', {}, `Tu as ${nf(player().coins)} pièces.`)),

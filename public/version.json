@@ -1,6 +1,6 @@
 {
-  "code": 5,
+  "code": 6,
   "shell": 5,
-  "name": "1.4.0",
-  "news": ["Nouveau bonbon-hélice : forme un carré de 4 et il s'envole vers la case la plus utile.", "Le jeu se met à jour tout seul : plus besoin de réinstaller l'APK."]
+  "name": "1.5.0",
+  "news": ["On gagne un niveau en remplissant ses objectifs. Le score ne sert plus qu'aux étoiles.", "Nouveaux objectifs : créer des bonbons spéciaux et éliminer le chocolat qui s'étend.", "Les 60 niveaux sont refaits, et tu vois tes étoiles s'allumer pendant la partie."]
 }

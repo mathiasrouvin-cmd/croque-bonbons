@@ -59,6 +59,7 @@ export const SOUNDS = {
   bomb: (d, count = 8) => { osc(130, 390, at(d), 0.45, 0.13, 0.08); for (let i = 0; i < Math.min(count, 14); i++) bell(note(i % 12), d + 0.05 + i * 0.03, 0.07, 0.45); },
   make: () => { bell(note(8), 0.1, 0.09, 0.6); bell(note(10), 0.19, 0.1, 0.8); },
   crate: d => { breath(d, 0.09, 1500, 500, 0.22, 0.8); mallet(196, d, 0.16, 0.12); breath(d + 0.05, 0.07, 2100, 900, 0.1, 0.8); },
+  spread: () => { osc(150, 95, at(0), 0.3, 0.16, 0.03); bubble(240, 0.08, 0.1); bubble(200, 0.17, 0.09); },
   jelly: d => osc(300, 170, at(d), 0.14, 0.11, 0.01),
   cherry: () => [5, 7, 9, 12].forEach((n, i) => bell(note(n), i * 0.07, 0.11, 0.7)),
   land: () => osc(135, 85, at(0), 0.07, 0.07),
