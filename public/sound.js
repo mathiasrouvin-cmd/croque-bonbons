@@ -100,7 +100,7 @@ export const SOUNDS = {
   },
   wrap: (d, size = 1) => explode(d, size),
   /** Le bonbon explosif se gonfle avant de partir. */
-  charge: d => { breath(d, 0.2, 220, 900, 0.1, 0.9); osc(120, 330, at(d), 0.19, 0.12, 0.09, 'triangle', 0.18); },
+  charge: (d, len = 0.2) => { breath(d, len, 220, 900, 0.1, 0.9); osc(120, 330, at(d), len, 0.12, len * 0.45, 'triangle', len * 0.9); },
   /** Vrombissement d'hélice qui monte, puis un impact. */
   fly: d => {
     for (let i = 0; i < 11; i++) bubble(210 + i * 24 + (i % 2) * 40, d + i * 0.052, 0.07);
@@ -110,10 +110,18 @@ export const SOUNDS = {
   bomb: (d, count = 8) => {
     osc(90, 360, at(d), 0.42, 0.18, 0.12, 'triangle', 0.4); osc(136, 540, at(d), 0.4, 0.07, 0.15, 'triangle', 0.38);
     const n = Math.min(count, 12);
-    for (let i = 0; i < n; i++) { mallet(note((i * 2) % 9), d + 0.22 + i * 0.045, 0.085, 0.3); grain(d + 0.22 + i * 0.045, rnd(700, 1400), 0.12); }
-    explode(d + 0.3 + n * 0.045, 0.6, 0.65);
+    for (let i = 0; i < n; i++) { mallet(note((i * 2) % 9), d + 0.36 + i * 0.045, 0.085, 0.3); grain(d + 0.36 + i * 0.045, rnd(700, 1400), 0.12); }
+    explode(d + 0.42 + n * 0.045, 0.6, 0.65);
   },
-  make: () => { breath(0.02, 0.24, 350, 1200, 0.07); [2, 4, 5, 7].forEach((n, i) => bell(note(n), 0.08 + i * 0.065, 0.065, 0.5 + i * 0.1)); },
+  /** Naissance d'un bonbon spécial : aspiration, éclosion ronde, puis arpège qui monte. big = 2 pour la boule magique. */
+  make: (d = 0, big = 1) => {
+    breath(0, Math.max(0.24, d), 260, 1300, 0.11); osc(150, 420, at(0), Math.max(0.2, d), 0.08, 0.08, 'triangle');
+    thud(d, 0.22, 900, 130, 0.3); osc(130.8 * big, 130.8, at(d), 0.5, 0.15, 0.01);
+    (big > 1 ? [0, 2, 4, 5, 7, 9] : [2, 4, 5, 7]).forEach((n, i) => { bell(note(n), d + i * 0.06, 0.075, 0.55 + i * 0.1); mallet(note(n) / 2, d + i * 0.06, 0.05, 0.3); });
+    for (let i = 0; i < 5 * big; i++) grain(d + 0.1 + i * 0.05, rnd(900, 1700), 0.06);
+  },
+  /** Deux bonbons spéciaux tournent et fusionnent : la tension monte. */
+  fuse: () => { osc(98, 392, at(0), 0.46, 0.2, 0.2, 'triangle', 0.45); osc(147, 588, at(0), 0.44, 0.08, 0.22, 'triangle', 0.43); breath(0, 0.48, 220, 1300, 0.16); for (let i = 0; i < 8; i++) bubble(note(i % 7) * 0.8, 0.44 * Math.sqrt(i / 8), 0.06); },
   crate: d => { thud(d, 0.13, 1100, 180, 0.42); mallet(rnd(145, 170), d, 0.17, 0.14); for (let i = 0; i < 4; i++) grain(d + 0.03 + i * rnd(0.02, 0.04), rnd(500, 1100), 0.15); },
   spread: () => { osc(140, 95, at(0), 0.3, 0.14, 0.04); [230, 190, 215].forEach((f, i) => bubble(f, 0.06 + i * 0.09, 0.09)); },
   jelly: d => { osc(280, 150, at(d), 0.18, 0.11, 0.015); bubble(240, d + 0.07, 0.07); },
@@ -129,7 +137,7 @@ export const SOUNDS = {
   coin: () => { bell(note(6), 0, 0.07, 0.35); bell(note(8), 0.08, 0.075, 0.6); grain(0, 1300, 0.06); grain(0.08, 1500, 0.05); },
 };
 // ---------- Vibreur ----------
-const BUZZ = { stripe: 18, wrap: [70, 30, 25], bomb: 45, crate: 10, bad: 12, cherry: 20, win: [30, 60, 40], lose: 60 };
+const BUZZ = { stripe: 18, wrap: [70, 30, 25], bomb: 45, crate: 10, bad: 12, make: 22, fuse: [20, 60, 20, 60, 40], cherry: 20, win: [30, 60, 40], lose: 60 };
 export const buzz = v => { try { navigator.vibrate?.(v); } catch { /* sans vibreur */ } };
 let lastBuzz = 0;
 function shake(name, d) {
