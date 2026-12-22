@@ -1,6 +1,11 @@
 {
-  "code": 17,
+  "code": 18,
   "shell": 5,
-  "name": "2.5.2",
-  "news": ["Les bonbons spéciaux ne bougent plus tout seuls : si un bonbon bouge, c'est un indice."]
+  "name": "2.6.0",
+  "news": [
+    "Grand plateau : 9 colonnes sur 11 lignes, avec des bonbons plus gros. Les 2000 niveaux sont redessinés, ta progression est gardée.",
+    "Bombes bien plus puissantes : 5 x 5 cases, et 9 x 9 pour une double bombe.",
+    "Mini-tutos animés à chaque nouveauté, à revoir dans Paramètres, Comment jouer.",
+    "Objectif bonbons spéciaux : ceux créés par la boule magique comptent enfin."
+  ]
 }

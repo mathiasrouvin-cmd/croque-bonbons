@@ -1,8 +1,10 @@
 // Moteur match-3 pur (sans DOM) : partagé par le jeu, le générateur de niveaux et les tests.
 // En plus sur un bonbon : k = couches de sucre filé (immobile), t = compte à rebours, m = prochaine couleur (caméléon).
 // Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE, CHERRY, CHOCO ou EGG ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
-export const W = 8, H = 8;
+export const W = 9, H = 11;
 export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13, EGG = 14;
+/** Portée du bonbon explosif, en cases : 2 donne un carré de 5 x 5 ; deux explosifs ensemble vont deux fois plus loin (9 x 9). */
+const BLAST = 2;
 const isColor = c => c < 10;
 export const isBlock = p => p.c === CRATE || p.c === CHOCO || p.c === EGG; // ne s'échange pas, se casse par à-coups
 const plain = p => isColor(p.c) && !p.s && !p.k && !p.t && p.m == null;
@@ -21,8 +23,8 @@ export function rng(seed) {
   };
 }
 
-/* Niveau : { colors, moves, mask?: string[8] ('.' = trou), jelly?: string[8] ('1'/'2'),
-   crates?: string[8] ('1'/'2'), choco?: string[8] ('1'), eggs?, cages?, cham?, timers?: string[8], fuse?: n, cherries?: n,
+/* Niveau : { colors, moves, mask?: string[11] ('.' = trou), jelly?: string[11] ('1'/'2'),
+   crates?: string[11] ('1'/'2'), choco?: string[11] ('1'), eggs?, cages?, cham?, timers?: string[11], fuse?: n, cherries?: n,
    up?: 1 (chute vers le haut), boss?: n (cœurs), goals: { collect?: {c:n}, special?: {r|w|f|b: n}, jelly?, crates?, choco?, eggs?, cages?, timers?, boss?, cherries? } }. Le score ne sert qu'aux étoiles. */
 export class Board {
   constructor(level, seed = 1) {
@@ -252,7 +254,7 @@ export class Board {
     const row = r => { if (r >= 0 && r < H) { fx.push({ t: 'h', i: r * W + x }); for (let k = 0; k < W; k++) hit.add(r * W + k); } };
     const col = c => { if (c >= 0 && c < W) { fx.push({ t: 'v', i: y * W + c }); for (let k = 0; k < H; k++) hit.add(k * W + c); } };
     if (p.c === BOMB && q.c === BOMB) {
-      fx.push({ t: 'w', i: b, r: 6 });
+      fx.push({ t: 'w', i: b, r: H });
       for (let i = 0; i < W * H; i++) hit.add(i);
     } else if (p.c === BOMB || q.c === BOMB) {
       const other = p.c === BOMB ? q : p, from = p.c === BOMB ? b : a;
@@ -260,6 +262,7 @@ export class Board {
       this.cells.forEach((o, i) => { if (o && o.c === other.c) to.push(i); });
       if (other.s) for (const i of to) if (!this.cells[i].s) {
         this.cells[i].s = other.s === 'w' || other.s === 'f' ? other.s : this.rand() < 0.5 ? 'h' : 'v';
+        this.made[MADE[other.s]]++; // les bonbons transformés par la boule comptent pour l'objectif
       }
       to.forEach(i => hit.add(i));
       fx.push({ t: 'z', i: from, to, as: other.s ? to.map(i => this.cells[i].s) : null });
@@ -268,8 +271,8 @@ export class Board {
       const cargo = p.s === 'f' ? q.s : p.s;
       if (cargo === 'f') launch.push({ i: b }, { i: b }, { i: a }); else launch.push({ i: b, as: cargo });
     } else if (p.s === 'w' && q.s === 'w') {
-      fx.push({ t: 'w', i: b, r: 2 });
-      this.around(b, 2).forEach(i => hit.add(i));
+      fx.push({ t: 'w', i: b, r: BLAST * 2 });
+      this.around(b, BLAST * 2).forEach(i => hit.add(i));
     } else if (p.s === 'w' || q.s === 'w') {
       for (let d = -1; d <= 1; d++) { row(y + d); col(x + d); }
     } else { row(y); col(x); }
@@ -291,7 +294,7 @@ export class Board {
     const flights = [...launch];
     const row = i => { fx.push({ t: 'h', i }); for (let k = 0; k < W; k++) add(((i / W) | 0) * W + k); };
     const col = i => { fx.push({ t: 'v', i }); for (let k = 0; k < H; k++) add(k * W + i % W); };
-    const wrap = i => { fx.push({ t: 'w', i, r: 1 }); this.around(i, 1).forEach(add); };
+    const wrap = i => { fx.push({ t: 'w', i, r: BLAST }); this.around(i, BLAST).forEach(add); };
     for (let n = 0; n < queue.length || flights.length;) {
       if (n === queue.length) { // les hélices choisissent leur cible en dernier, parmi ce qui reste
         const f = flights.shift();
@@ -337,8 +340,10 @@ export class Board {
     for (const i of crates) {
       this.score += 40 * mult;
       if (this.cells[i].c === CHOCO) this.chocoHit = true;
-      if (--this.cells[i].hp <= 0) this.cells[i] = this.cells[i].c === EGG // l'œuf laisse un bonbon spécial
-        ? this.piece(this.randColor(), ['h', 'v', 'w', 'f'][(this.rand() * 4) | 0]) : null;
+      if (--this.cells[i].hp > 0) continue;
+      if (this.cells[i].c !== EGG) { this.cells[i] = null; continue; }
+      this.cells[i] = this.piece(this.randColor(), ['h', 'v', 'w', 'f'][(this.rand() * 4) | 0]); // l'œuf laisse un bonbon spécial, qui compte aussi
+      this.made[MADE[this.cells[i].s]]++;
     }
     for (const g of creates) { this.made[MADE[g.make]]++; if (this.level.stars) this.score += CREATE[MADE[g.make]] * mult; }
     for (const g of creates) this.cells[g.at] = g.make === 'b' ? this.piece(BOMB) : this.piece(g.c, g.make);
@@ -510,4 +515,4 @@ export class Board {
 }
 
 /** Plateau commun aux raids de guilde et aux duels : même graine = même plateau. */
-export const ARENA = { colors: 5, moves: 20, goals: {} };
+export const ARENA = { colors: 5, moves: 8, goals: {} }; // 8 coups en 9 × 11 rapportent autant que 20 coups sur l'ancien plateau 8 × 8

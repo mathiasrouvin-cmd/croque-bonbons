@@ -125,6 +125,7 @@ Boum !|Boom!
 Doux !|Lovely!
 Délicieux !|Delicious!
 Supernova !|Supernova!
+Méga boum !|Mega boom!
 Divin !|Divine!
 {} coups : +{}|{} moves: +{}
 {} coup : +{}|{} move: +{}
@@ -246,7 +247,7 @@ Ce membre devra rejoindre à nouveau la guilde.|This member will have to join th
 {} étoiles · {} dégâts cette semaine|{} stars · {} damage this week
 Défi lancé !|Challenge sent!
 Aucun duel|No duels
-Même plateau pour les deux joueurs, 20 coups chacun, le meilleur score gagne 30 pièces.|Same board for both players, 20 moves each, the best score wins 30 coins.
+Même plateau pour les deux joueurs, 8 coups chacun, le meilleur score gagne 30 pièces.|Same board for both players, 8 moves each, the best score wins 30 coins.
 Choisir un adversaire|Choose an opponent
 Victoire|Win
 Défaite|Loss
@@ -406,5 +407,26 @@ C'est fini pour aujourd'hui|That's all for today
 Le temps de jeu fixé par tes parents est écoulé. À demain !|The play time set by your parents is up. See you tomorrow!
 Ton cadeau du jour t'attend !|Your daily gift is waiting!
 Viens chercher tes 50 pièces.|Come and collect your 50 coins.
+Comment jouer|How to play
+Revoir l'explication|Show me again
+J'ai compris|Got it
+Nouveau|New
+Démonstration animée|Animated demo
+Aligner 3 bonbons|Match 3 candies
+Le bonbon rayé|The striped candy
+Le bonbon explosif|The exploding candy
+La gelée|Jelly
+La boule magique|The magic ball
+Mélanger deux spéciaux|Combine two specials
+Les caramels|Toffees
+Le bonbon-hélice|The propeller candy
+Les cerises|Cherries
+Le chocolat|Chocolate
+Le gardien|The guardian
+Le sucre filé|Spun sugar
+L'œuf surprise|The surprise egg
+Le caméléon|The chameleon
+Le monde à l'envers|The upside-down world
+Le pétard|The firecracker
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

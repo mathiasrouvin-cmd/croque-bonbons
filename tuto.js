@@ -1,0 +1,127 @@
+// Mini-tutoriels animés : une petite démo en boucle par nouveauté. C'est le vrai moteur du jeu qui joue, donc la démo dit toujours vrai.
+import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, rng } from './engine.js';
+import { ICON, boss, goalIcon, pieceClass } from './art.js';
+import { h, ico, modal } from './ui.js';
+import { S, save } from './api.js';
+import { NEWS, TIPS } from './world.js';
+
+const N = 5, X0 = 2, Y0 = 3; // fenêtre de 5 x 5 cases découpée dans le plateau
+const at = k => (Y0 + ((k / N) | 0)) * W + X0 + k % N, back = i => ({ x: i % W - X0, y: ((i / W) | 0) - Y0 });
+const MASK = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (x >= X0 && x < X0 + N && y >= Y0 && y < Y0 + N ? '#' : '.')).join(''));
+const BLOCK = { B: BOMB, K: CRATE, C: CHERRY, X: CHOCO, E: EGG };
+
+/* Une leçon : titre, icône, niveau où elle apparaît, texte, et ses scènes.
+   Scène : put { case 0-24: bonbon } (0-4 couleur, puis h/v/w/f spécial, k sucre filé, cN caméléon, tN pétard ; B K C X E = boule, caramel, cerise, chocolat, œuf),
+   moves [[de, vers]], jelly [cases], seed choisie par tools/tuto-graines.mjs pour que rien d'autre ne s'aligne par hasard. */
+const L3 = { 10: '0', 11: '0', 7: '0' }, GO = [[7, 12]];
+export const LESSONS = {
+  move: { first: 1, title: 'Aligner 3 bonbons', icon: () => goalIcon('c0'), text: TIPS[1], scenes: [{ put: L3, moves: GO, seed: 5 }] },
+  special: { first: 2, title: 'Le bonbon rayé', icon: () => goalIcon('sr'), text: NEWS.special[1], scenes: [{ put: { ...L3, 13: '0' }, moves: GO, make: 1, seed: 2 }, { put: { ...L3, 10: '0h' }, moves: GO, seed: 5 }] },
+  wrapped: { first: 3, title: 'Le bonbon explosif', icon: () => goalIcon('sw'), text: TIPS[3], scenes: [{ put: { 10: '0', 11: '0', 17: '0', 22: '0', 13: '0' }, moves: [[13, 12]], make: 1, seed: 1 }, { put: { ...L3, 7: '0w' }, moves: GO, seed: 4 }] },
+  jelly: { first: 4, field: 'jelly', title: 'La gelée', icon: () => goalIcon('jelly'), text: NEWS.jelly[1], scenes: [{ put: L3, moves: GO, jelly: [10, 11, 12], seed: 5 }] },
+  bomb: { first: 5, title: 'La boule magique', icon: () => goalIcon('sb'), text: TIPS[5], scenes: [{ put: { ...L3, 13: '0', 14: '0' }, moves: GO, make: 1, seed: 4 }, { put: { 12: 'B', 13: '1', 0: '1', 4: '1', 8: '1', 20: '1', 24: '1' }, moves: [[12, 13]], seed: 5 }] },
+  combo: { first: 6, title: 'Mélanger deux spéciaux', icon: () => ICON.gift, text: TIPS[6], scenes: [{ put: { 12: '0h', 13: '1v' }, moves: [[12, 13]], seed: 1 }, { put: { 12: '0w', 13: '2w' }, moves: [[12, 13]], seed: 4 }] },
+  crates: { first: 7, field: 'crates', title: 'Les caramels', icon: () => goalIcon('crates'), text: NEWS.crates[1], scenes: [{ put: { ...L3, 15: 'K', 16: 'K', 17: 'K' }, moves: GO, seed: 3 }] },
+  heli: { first: 8, title: 'Le bonbon-hélice', icon: () => goalIcon('sf'), text: TIPS[8], scenes: [{ put: { 11: '0', 16: '0', 17: '0', 13: '0' }, moves: [[13, 12]], make: 1, seed: 3 }, { put: { ...L3, 10: '0f', 4: 'K' }, moves: GO, seed: 4 }] },
+  cherries: { first: 10, field: 'cherries', title: 'Les cerises', icon: () => goalIcon('cherries'), text: NEWS.cherries[1], scenes: [{ put: { 17: 'C', 20: '0', 21: '0', 23: '0' }, moves: [[23, 22]], seed: 3 }] },
+  choco: { first: 13, field: 'choco', title: 'Le chocolat', icon: () => goalIcon('choco'), text: NEWS.choco[1], scenes: [{ put: { ...L3, 17: 'X' }, moves: GO, seed: 4 }, { put: { 0: '0', 1: '0', 7: '0', 22: 'X' }, moves: [[7, 2]], seed: 5 }] },
+  boss: { first: 20, field: 'boss', title: 'Le gardien', icon: () => boss(1), text: NEWS.boss[1], scenes: [{ put: { ...L3, 10: '0h' }, moves: GO, boss: 3, seed: 5 }, { put: { 12: '0h', 13: '1v' }, moves: [[12, 13]], boss: 3, seed: 1 }] },
+  cage: { first: 23, field: 'cages', title: 'Le sucre filé', icon: () => goalIcon('cages'), text: NEWS.cage[1], scenes: [{ put: { ...L3, 11: '0k' }, moves: GO, seed: 5 }] },
+  eggs: { first: 43, field: 'eggs', title: 'L\'œuf surprise', icon: () => goalIcon('eggs'), text: NEWS.eggs[1], scenes: [{ put: { ...L3, 16: 'E' }, moves: GO, seed: 4 }] },
+  cham: { first: 63, field: 'cham', title: 'Le caméléon', icon: null, text: NEWS.cham[1], scenes: [{ put: { 0: '3', 1: '3', 7: '3', 17: '1c2', 15: '2', 16: '2' }, moves: [[7, 2]], seed: 7, chain: true }] },
+  up: { first: 83, field: 'up', title: 'Le monde à l\'envers', icon: null, text: NEWS.up[1], scenes: [{ put: L3, moves: GO, up: 1, seed: 12 }] },
+  timers: { first: 103, field: 'timers', title: 'Le pétard', icon: () => goalIcon('timers'), text: NEWS.timers[1], scenes: [{ put: { 0: '3', 1: '3', 7: '3', 15: '0', 16: '0t4', 22: '0' }, moves: [[7, 2], [22, 17]], seed: 22 }] },
+};
+
+/** Met une scène en place sur un vrai plateau. */
+export function stageOf(sc, seed = sc.seed) {
+  const b = new Board({ colors: 5, moves: 99, goals: {}, mask: MASK, up: sc.up, boss: sc.boss }, seed), r = rng(seed * 7 + 3);
+  b.shuffle = () => {}; // si petit, le plateau n'a pas toujours de coup possible : on ne mélange pas
+  for (let k = 0; k < N * N; k++) {
+    const m = /^(?:([BKCXE])|(\d)([hvwf])?(k)?(?:c(\d))?(?:t(\d))?)$/.exec(sc.put[k] ?? String((r() * 5) | 0)), p = b.piece(m[1] ? BLOCK[m[1]] : +m[2], m[3] ?? null);
+    if (m[1] && m[1] !== 'B' && m[1] !== 'C') p.hp = 1;
+    if (m[4]) p.k = 1; if (m[5]) p.m = +m[5]; if (m[6]) p.t = +m[6];
+    b.cells[at(k)] = p; b.jelly[at(k)] = sc.jelly?.includes(k) ? 1 : 0;
+  }
+  return b;
+}
+export const playMove = (b, [a, z]) => b.swap(at(a), at(z));
+
+const calm = matchMediaSafe('(prefers-reduced-motion: reduce)');
+function matchMediaSafe(q) { return typeof matchMedia === 'undefined' ? { matches: false } : matchMedia(q); }
+const HAND = '<svg viewBox="0 0 60 70"><path d="M22 6c4 0 7 3 7 7v18l16 4c6 1 9 5 8 11l-3 14c-1 5-4 8-9 8H27c-4 0-7-1-9-5L6 45c-2-4 2-8 6-6l3 3V13c0-4 3-7 7-7Z" fill="#fff" stroke="#3a1024" stroke-width="4" stroke-linejoin="round"/></svg>';
+
+/** Joue les scènes en boucle dans `box` jusqu'à ce que la boîte se ferme. */
+async function demo(box, lesson) {
+  const wait = async ms => { await new Promise(r => setTimeout(r, ms)); if (!box.isConnected || !box.closest('dialog')?.open) throw demo; };
+  const glide = calm.matches ? 0 : 1;
+  const spot = i => { const { x, y } = back(i); return `translate(${x * 100}%,${y * 100}%)`; };
+  try {
+    for (;;) for (const sc of lesson.scenes) {
+      const b = stageOf(sc), els = new Map(), pad = h('.dpad'), grid = [];
+      for (let k = 0; k < N * N; k++) { const st = `--x:${k % N};--y:${(k / N) | 0}`; pad.append(h('.cell' + (k % 2 ? '.odd' : ''), { style: st })); grid[k] = h('.jelly' + (b.jelly[at(k)] ? '.j1' : ''), { style: st }); }
+      pad.append(...grid);
+      const life = sc.boss ? h('i') : null, hand = h('.hand', { html: HAND });
+      const skin = (el, p) => { const i = el.firstChild; i.className = pieceClass(p); if (p.t != null) i.dataset.t = p.t; };
+      const spawn = (p, i, from) => { const el = h('.piece', {}, h('i')); skin(el, p); el.style.transform = spot(from ?? i); els.set(p.id, el); pad.insertBefore(el, hand.parentNode ? hand : null); return el; };
+      const place = (el, i, ms, easing = 'ease-in-out') => { const to = spot(i), was = el.style.transform; if (was === to) return; el.style.transform = to; if (glide) el.animate([{ transform: was }, { transform: to }], { duration: ms, easing }); };
+      b.cells.forEach((p, i) => p && spawn(p, i)); pad.append(hand);
+      box.replaceChildren(...(sc.boss ? [h('.guard', {}, ico(boss(1)), h('.life', {}, life))] : []), pad);
+      const fx = (cls, i, more = '') => { const el = h('.' + cls, { style: `--x:${back(i).x};--y:${back(i).y};${more}` }); pad.append(el); setTimeout(() => el.remove(), 700); };
+      hand.style.opacity = 0; await wait(900);
+      for (const mv of sc.moves) {
+        // La main montre le geste, lentement
+        hand.style.transform = spot(at(mv[0])); hand.style.opacity = 1; const el = els.get(b.cells[at(mv[0])].id); el.classList.add('hinted');
+        await wait(800); el.style.zIndex = 2; const steps = playMove(b, mv);
+        for (const s of steps) {
+          if (s.type === 'swap') { place(hand, at(mv[1]), 650); s.cells.forEach((p, i) => p && place(els.get(p.id), i, 650)); await wait(750); hand.style.opacity = 0; el.classList.remove('hinted'); continue; }
+          if (s.type === 'clear') {
+            for (const f of s.fx ?? []) {
+              if (f.t === 'h' || f.t === 'v') fx('dray.' + f.t, f.i); else if (f.t === 'w' && f.r) fx('dboom', f.i, `--r:${f.r}`);
+              else if (f.t === 'z') f.to.forEach(j => fx('dboom', j, '--r:0'));
+              else if (f.t === 'f' && f.to >= 0) { const g = h('.piece.dfly', {}, h('i.p-0f')); pad.append(g); g.style.transform = spot(f.i); place(g, f.to, 700); await wait(700); g.remove(); fx('dboom', f.to, '--r:0'); }
+            }
+            const live = new Set(s.cells.filter(Boolean).map(p => p.id));
+            for (const [id, e] of els) if (!live.has(id)) { els.delete(id); if (glide) e.firstChild.animate([{ transform: 'none' }, { transform: 'scale(1.25)', offset: 0.35 }, { transform: 'scale(0)', opacity: 0 }], { duration: 420, fill: 'forwards' }); setTimeout(() => e.remove(), glide * 420); }
+            s.cells.forEach((p, i) => { if (!p) return; const old = els.get(p.id); if (old) return skin(old, p); const e = spawn(p, i); if (glide) e.firstChild.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.35)', offset: 0.6 }, { transform: 'none' }], { duration: 520 }); });
+            grid.forEach((e, k) => (e.className = 'jelly' + (s.jelly[at(k)] ? ' j1' : ''))); if (life) life.style.transform = `scaleX(${b.bossHp / sc.boss})`;
+            await wait(620); continue;
+          }
+          const rise = {}, dir = sc.up ? 1 : -1;
+          if (s.type === 'fall') s.cells.forEach((p, i) => { if (p && !els.has(p.id)) (rise[i % W] ??= []).push(i); });
+          s.cells.forEach((p, i) => {
+            if (!p) return; let e = els.get(p.id);
+            if (!e) { e = spawn(p, i, i + dir * W * rise[i % W].length); if (glide) e.animate([{ opacity: 0 }, { opacity: 1 }], 200); }
+            const was = e.firstChild.className, old = e.firstChild.dataset.t; skin(e, p); place(e, i, 420, 'ease-in');
+            if (glide && (was !== e.firstChild.className || old !== e.firstChild.dataset.t)) e.firstChild.animate([{ transform: 'scale(.5) rotate(-20deg)' }, { transform: 'scale(1.35)', offset: 0.6 }, { transform: 'none' }], { duration: 600 });
+          });
+          await wait(s.type === 'fall' ? 520 : 1000);
+        }
+        await wait(700);
+      }
+      await wait(1000);
+    }
+  } catch (e) { if (e !== demo) throw e; } // boîte fermée : la démo s'arrête
+}
+
+/** Affiche une leçon ; se résout quand le joueur a compris. */
+export function showLesson(k, fresh) {
+  const l = LESSONS[k], box = h('.demo', { role: 'img', 'aria-label': 'Démonstration animée' });
+  (S.tutos ??= {})[k] = 1; save();
+  const done = modal(l.title, h('.lesson', {}, fresh ? h('p.badge.new', {}, 'Nouveau') : null, box, h('p', {}, l.text)), [{ label: 'J\'ai compris', value: true }]);
+  demo(box, l); return done;
+}
+const inLevel = (k, n, L) => (LESSONS[k].field ? !!(L[LESSONS[k].field] || L.goals[LESSONS[k].field]) : LESSONS[k].first === n);
+/** Leçons utiles pour ce niveau, la plus récente d'abord. */
+export const lessonsFor = (n, L) => Object.keys(LESSONS).filter(k => LESSONS[k].first <= n && inLevel(k, n, L)).sort((a, b) => LESSONS[b].first - LESSONS[a].first);
+/** Leçon à montrer d'office avant le niveau : jamais vue, et découverte il y a moins de 10 niveaux (les habitués ne revoient pas tout). */
+export const freshLesson = (n, L, best) => lessonsFor(n, L).find(k => !S.tutos?.[k] && LESSONS[k].first >= best - 9);
+
+/** Toutes les explications déjà rencontrées, à revoir quand on veut. */
+export async function lessonList(best) {
+  for (;;) {
+    let pick; const list = Object.entries(LESSONS).filter(([, l]) => l.first <= best);
+    await new Promise(done => { modal('Comment jouer', h('.lessons', {}, list.map(([k, l]) => h('button', { onclick: () => { pick = k; done(); } }, l.icon ? ico(l.icon()) : h('span.ico.piece', {}, h('i' + (k === 'cham' ? '.p-0.cm.m1' : '.p-3'))), h('span', {}, l.title)))), []).then(done); });
+    if (!pick) return; await showLesson(pick);
+  }
+}

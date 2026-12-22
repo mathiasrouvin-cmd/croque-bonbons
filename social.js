@@ -179,7 +179,7 @@ export function guildView(root, rerender) {
     const s = await guard(null, start); if (!s) return;
     const r = await playGame({ level: ARENA, seed: s.seed, title, boosters: false, note: 'Bonus désactivés : tout le monde joue à armes égales.', quitText });
     if (r) for (;;) { // le score ne doit pas se perdre sur une coupure réseau
-      try { await finish(s, r.score); break; } catch (e) {
+      try { await finish(s, Math.min(r.score, 80000)); break; } catch (e) {
         if (!(e instanceof NetError)) { toast(e.message); break; }
         if (!(await modal('Score non envoyé', e.message, [{ label: 'Abandonner', value: false, kind: 'ghost' }, { label: 'Réessayer', value: true }], { locked: true }))) break;
       }
@@ -210,7 +210,7 @@ export function guildView(root, rerender) {
     else if (v) act(null, () => call('guild_role', { p_user: m.id, p_role: v }));
   }
   function duels() {
-    if (!G.duels.length) return empty('Aucun duel', 'Même plateau pour les deux joueurs, 20 coups chacun, le meilleur score gagne 30 pièces.', h('button.btn', { onclick: () => { tab = 'members'; content(true); } }, 'Choisir un adversaire'));
+    if (!G.duels.length) return empty('Aucun duel', 'Même plateau pour les deux joueurs, 8 coups chacun, le meilleur score gagne 30 pièces.', h('button.btn', { onclick: () => { tab = 'members'; content(true); } }, 'Choisir un adversaire'));
     return h('.list', {}, G.duels.map(d => {
       const mineA = d.a_id === G.me, my = mineA ? d.a_score : d.b_score, ot = mineA ? d.b_score : d.a_score, foe = mineA ? d.b : d.a;
       const done = d.a_done && d.b_done, txt = done ? (my > ot ? 'Victoire' : my < ot ? 'Défaite' : 'Égalité') : d.playable ? 'À toi de jouer' : my == null ? 'Partie abandonnée' : 'En attente de ' + foe;

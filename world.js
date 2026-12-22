@@ -1,4 +1,5 @@
 // Structure de l'aventure : 100 chapitres de 20 niveaux. Partagé par le jeu, le générateur et les tests.
+import { W, H } from './engine.js';
 export const PER = 20;
 export const CHAPTERS = `Vallée Guimauve|Lagon Menthe|Dunes Caramel|Forêt Pistache|Palais Cacao|Baie Myrtille|Mont Meringue|Marais Réglisse|Jardin Fraise|Îles Coco
 Grotte Praline|Plaine Vanille|Volcan Cannelle|Rivière Grenadine|Cité Nougat|Falaises Berlingot|Désert Sésame|Banquise Sorbet|Verger Tatin|Port Calisson
@@ -40,9 +41,9 @@ export const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 
   6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un explosif pour qu\'il l\'emporte !' };
 for (const [n, tip] of Object.values(NEWS)) TIPS[n] = tip;
 
-// Grilles compactes : 2 bits par case -> 32 chiffres hexadécimaux.
-export const pack = g => g.map(r => (r.match(/.{4}/g).map(q => [...q].reduce((a, v) => a * 4 + +v, 0).toString(16).padStart(2, '0'))).join('')).join('');
-const unpack = s => Array.from({ length: 8 }, (_, y) => Array.from({ length: 2 }, (_, k) => parseInt(s.substr(y * 4 + k * 2, 2), 16).toString(4).padStart(4, '0')).join(''));
+// Grilles compactes : 2 bits par case, soit un chiffre hexadécimal pour deux cases, ligne après ligne.
+export const pack = g => (g.join('') + '0').match(/../g).map(q => (+q[0] * 4 + +q[1]).toString(16)).join('');
+const unpack = s => { const d = [...s].map(x => parseInt(x, 16).toString(4).padStart(2, '0')).join(''); return Array.from({ length: H }, (_, y) => d.substr(y * W, W)); };
 const GRIDS = { j: 'jelly', c: 'crates', h: 'choco', e: 'eggs', k: 'cages', m: 'cham', t: 'timers' };
 export function encode(L) {
   const o = { C: L.colors, M: L.moves, S: L.stars, G: L.goals };

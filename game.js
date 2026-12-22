@@ -1,5 +1,5 @@
 import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, isBlock } from './engine.js';
-import { COLORS, ICON, boss, goalIcon, pieceClass } from './art.js';
+import { COLORS, ICON, boss, goalIcon, pieceClass, shards } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
 import { S, save, spend, stock } from './api.js';
 import { play } from './sound.js';
@@ -10,12 +10,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const pos = (x, y) => `translate(${x * 100}%,${y * 100}%)`;
 const FLY = 600; // durée de vol d'une hélice
-const CHARGE = 190; // le bonbon explosif se gonfle avant d'exploser
+const MEGA = 430; // deux bonbons explosifs : la bombe géante enfle avant de sauter
+const CHARGE = 230; // le bonbon explosif se gonfle avant d'exploser
 const NOVA = 620; // deux boules magiques : l'énergie s'accumule plus longtemps
 const ZAP = 380; // la boule magique se charge avant de foudroyer
 const MERGE = 300; // les bonbons alignés tourbillonnent jusqu'au bonbon spécial
 const FUSE = 460; // deux bonbons spéciaux échangés fusionnent
-const special = p => p && (p.s || p.c === BOMB), charging = f => f.r > 3 ? NOVA : CHARGE;
+const special = p => p && (p.s || p.c === BOMB), charging = f => f.r > 4 ? NOVA : f.r > 2 ? MEGA : CHARGE;
 const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : p.c === CHOCO ? '#7d4327' : p.c === EGG ? '#fff1c9' : '#ffd98a');
 
 /** Lance une partie. opts : { level, seed, title, boosters, lose(view) }. Résout { won, score } ou null si abandon. */
@@ -35,10 +36,10 @@ class Game {
       removeEventListener('popstate', this.onpop); $('#game').removeEventListener('click', this.onskip); history.back();
       $('#game').hidden = true; $('#game').replaceChildren(); done(r);
     };
-    this.sync(this.b.snapshot(), true); this.armHint();
+    this.sync(this.b.snapshot(), true); this.armHint(); this.b.cells.forEach(p => p && shards(pieceClass(p))); for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f']) if (c < this.level.colors) shards(`p-${c}${s}`); // images prêtes avant la première explosion
   }
   build() {
-    this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(ICON.starOff)))), h('p')) : '';
+    this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(ICON.starOff))))) : '';
     this.movesEl = h('b'); this.scoreEl = h('b'); this.goalsEl = h('.goals');
     this.board = h(this.level.up ? '.board.up' : '.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
     this.stage = h('.stage', {}, this.board); this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas, this.stage);
@@ -54,11 +55,11 @@ class Game {
     this.count();
     const root = $('#game');
     root.replaceChildren(
-      h('.ghead', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('h1', {}, this.title), mute),
-      h('.hud', {}, h('.stat', {}, h('span', {}, 'Coups'), this.movesEl), this.goalsEl, h('.stat', {}, h('span', {}, 'Score'), this.scoreEl)), this.gauge,
+      h('.hud', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('.card', {}, this.goalsEl, h('.stat.moves', {}, this.movesEl, h('span', {}, 'Coups'))), mute),
+      h('.bar', {}, h('h1', {}, this.title), this.gauge, h('.stat.points', { 'aria-label': 'Score', role: 'img' }, this.scoreEl)),
       h('.bwrap', {}, this.level.boss ? (this.bossEl = h('.guard', {}, ico(boss(this.tier ?? 1)), h('.life', {}, h('i')))) : '', this.level.up ? h('p.upnote', {}, 'Monde à l\'envers : tout tombe vers le haut') : '', this.stage), this.tools);
     this.stage.append(this.canvas);
-    root.style.setProperty('--more', (this.stars ? 46 : 0) + (this.level.boss ? (innerHeight < 700 ? 52 : 84) : 0) + (this.level.up ? 28 : 0) + 'px'); // place prise au-dessus du plateau
+    root.style.setProperty('--more', (this.level.boss ? (innerHeight < 740 ? 50 : 72) : 0) + (this.level.up ? 22 : 0) + 'px'); // place prise au-dessus du plateau
     root.hidden = false;
     this.board.addEventListener('pointerdown', e => this.down(e));
     this.board.addEventListener('pointermove', e => this.move(e));
@@ -102,7 +103,7 @@ class Game {
     const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.key];
     if (!d && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault(); if (this.busy) return;
-    this.cur ??= 27;
+    this.cur ??= 49; // centre du plateau
     if (d) {
       const n = this.cur + d;
       if (n < 0 || n >= W * H || (Math.abs(d) === 1 && !Board.adjacent(n, this.cur))) return;
@@ -126,7 +127,7 @@ class Game {
     }
     p.style.zIndex = 1; // le bonbon déplacé passe au-dessus
     play('swap');
-    if (special(pa) && special(pz) && !pa.k && !pz.k && !calm.matches) this.duo = { a, z, p, q, ca: colorOf(pa), cz: colorOf(pz), nova: pa.c === BOMB && pz.c === BOMB };
+    if (special(pa) && special(pz) && !pa.k && !pz.k && !calm.matches) this.duo = { a, z, p, q, ca: colorOf(pa), cz: colorOf(pz), nova: pa.c === BOMB && pz.c === BOMB, mega: pa.s === 'w' && pz.s === 'w' };
     await this.run(steps); await this.check();
   }
   async useTool(k, btn) {
@@ -158,7 +159,7 @@ class Game {
   end() {
     this.ending = true;
     this.tools.replaceChildren(h('p.skip', {}, 'Touche l\'écran pour passer'));
-    this.onskip = e => { if (!e.target.closest('.ghead')) this.skip(); };
+    this.onskip = e => { if (!e.target.closest('.hud .round')) this.skip(); };
     $('#game').addEventListener('click', this.onskip);
   }
   skip() { this.skipped = true; this.wake?.(); }
@@ -198,12 +199,12 @@ class Game {
       if (s.type === 'spread') play('spread');
       if (s.type === 'flip') play('shuffle');
       if (s.type === 'attack') { play('spread'); this.bossEl?.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(22%) scale(1.15)' }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' }); if (!calm.matches) this.fx.bolt(3, s.at, '#d98a35', 0, 260); }
-      if (s.boom) { this.banner('Boum !'); play('wrap', 0); s.cells.forEach((p, i) => { if (p?.t === 0 && !calm.matches) this.fx.blast(i, 2, '#ff8a1e', 0); }); }
+      if (s.boom) { this.banner('Boum !'); play('wrap', 0); s.cells.forEach((p, i) => { if (p?.t === 0 && !calm.matches) this.fx.blast(i, 2, '#ff8a1e', 0, 1); }); }
       await this.pause(calm.matches ? ms * 0.6 : ms);
     }
   }
   /** Deux bonbons spéciaux : ils tournent l'un autour de l'autre avant de libérer leur effet. */
-  merge({ a, z, p, q, ca, cz, nova }) {
+  merge({ a, z, p, q, ca, cz, nova, mega }) {
     const mx = (a % W + z % W) / 2, my = (((a / W) | 0) + ((z / W) | 0)) / 2;
     this.fx.fuse(a, z, ca, cz, FUSE); play('fuse');
     this.fused = [[p, z], [q, a]].map(([el, i]) => {
@@ -211,6 +212,7 @@ class Game {
       return [el, el.animate(Array.from({ length: 13 }, (_, n) => { const u = n / 12, t = u * u * 7.5, r = 1 + 0.5 * Math.sin(Math.PI * u) - u * u, c = Math.cos(t), s = Math.sin(t); return { transform: `${pos(mx + (dx * c - dy * s) * r, my + (dx * s + dy * c) * r)} scale(${1 + 0.35 * u})`, filter: `brightness(${1 + u})` }; }), { duration: FUSE, fill: 'forwards' })];
     });
     if (nova) setTimeout(() => this.dead || this.banner('Supernova !'), FUSE + NOVA);
+    if (mega) setTimeout(() => this.dead || this.banner('Méga boum !'), FUSE + MEGA + 60);
     return this.pause(FUSE);
   }
   /** Le bonbon spécial jaillit : il surgit en tournant, s'écrase un peu, puis se pose. */
@@ -223,7 +225,7 @@ class Game {
     const x = i % W, y = (i / W) | 0, far = r + 3;
     for (const el of this.els.values()) {
       const j = +el.dataset.i, dx = j % W - x, dy = ((j / W) | 0) - y, d = Math.hypot(dx, dy); if (!d || d > far) continue;
-      const v = 30 * (1 - d / (far + 1)), px = dx / d * v, py = dy / d * v;
+      const v = (r > 2 ? 60 : 42) * (1 - d / (far + 1)), px = dx / d * v, py = dy / d * v;
       el.firstChild.animate([{ transform: 'none' }, { transform: `translate(${px}%,${py}%) scale(.94) rotate(${px * 0.5}deg)`, offset: 0.3 }, { transform: `translate(${-px * 0.35}%,${-py * 0.35}%) scale(1.03)`, offset: 0.65 }, { transform: 'none' }], { duration: 420, delay: delay + d * 38, easing: 'ease-out' });
     }
   }
@@ -303,13 +305,13 @@ class Game {
   }
   /** Instant où chaque case est touchée : les effets se propagent au lieu de tout casser d'un coup. */
   timing(s) {
-    const at = new Map(), hit = (i, t) => { if (t < (at.get(i) ?? Infinity)) at.set(i, t); };
+    const blown = new Map(), at = new Map(), hit = (i, t) => { if (t < (at.get(i) ?? Infinity)) at.set(i, t); };
     s.direct.forEach((i, n) => hit(i, s.salvo ? n * 70 : 0));
     const starts = s.fx.map(f => {
       const t0 = at.get(f.i) ?? 0, x = f.i % W, y = (f.i / W) | 0;
       if (f.t === 'h') for (let k = 0; k < W; k++) hit(y * W + k, t0 + Math.abs(k - x) * 42);
       if (f.t === 'v') for (let k = 0; k < H; k++) hit(k * W + x, t0 + Math.abs(k - y) * 42);
-      if (f.t === 'w') for (let i = 0; i < W * H; i++) { const d = Math.max(Math.abs(i % W - x), Math.abs(((i / W) | 0) - y)); if (d <= f.r) hit(i, t0 + (d ? charging(f) : 0) + d * 70); }
+      if (f.t === 'w') for (let i = 0; i < W * H; i++) { const d = Math.max(Math.abs(i % W - x), Math.abs(((i / W) | 0) - y)); if (d <= f.r) { const t = t0 + (d ? charging(f) : 0) + d * (f.r > 4 ? 70 : 34); if (f.r && t < (at.get(i) ?? Infinity)) blown.set(i, f); hit(i, t); } }
       if (f.t === 'f') {
         for (const j of [f.i - W, f.i + W, x ? f.i - 1 : -1, x < W - 1 ? f.i + 1 : -1]) if (j >= 0 && j < W * H) hit(j, t0 + 40);
         if (f.to >= 0) hit(f.to, t0 + FLY);
@@ -318,10 +320,10 @@ class Game {
       return f.t === 'w' && f.r ? t0 + charging(f) : t0;
     });
     const max = Math.max(0, ...at.values()), k = max > 1300 ? 1300 / max : 1; // les grosses chaînes restent rythmées
-    return { when: i => (at.get(i) ?? 0) * k, starts: starts.map(t => t * k), k };
+    return { when: i => (at.get(i) ?? 0) * k, starts: starts.map(t => t * k), k, blown };
   }
   clear(s) {
-    const { when, starts, k } = this.timing(s), alive = new Map(), merge = new Map(), charged = new Map(calm.matches ? [] : s.fx.filter(f => f.t === 'w' && f.r).map(f => [f.i, charging(f)]));
+    const { when, starts, k, blown } = this.timing(s), alive = new Map(), merge = new Map(), charged = new Map(calm.matches ? [] : s.fx.filter(f => f.t === 'w' && f.r).map(f => [f.i, charging(f)]));
     s.cells.forEach((p, i) => p && alive.set(p.id, i));
     for (const m of s.made) for (const i of m.cells) merge.set(i, m.at);
     const bits = calm.matches ? 0 : s.removed > 30 ? 4 : s.removed > 14 ? 6 : 9;
@@ -337,10 +339,14 @@ class Game {
         el.animate(calm.matches ? [{ transform: el.style.transform }, { transform: pos(gx, gy) }] : Array.from({ length: 11 }, (_, n) => { const e = (n / 10) ** 2, c = Math.cos(e * 2.2) * (1 - e), v = Math.sin(e * 2.2) * (1 - e); return { transform: `${pos(gx + dx * c - dy * v, gy + dx * v + dy * c)} scale(${1 + 0.25 * Math.sin(Math.PI * n / 10) - 0.45 * e})` }; }), { duration: life, fill: 'forwards' });
         el.animate([{ opacity: 1, filter: 'brightness(1)' }, { opacity: 1, filter: 'brightness(1.8)', offset: 0.8 }, { opacity: 0, filter: 'brightness(2.5)' }], { duration: life, fill: 'forwards' });
       } else if (charged.has(i)) { // il se tasse, enfle en blanchissant, tremble, puis éclate
-        const c = charged.get(i) * k; life = c + 90; el.style.zIndex = 2;
-        el.firstChild.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.84)', filter: 'brightness(1)', offset: 0.2 }, { transform: 'scale(1.25) rotate(-5deg)', filter: 'brightness(1.5)', offset: 0.5 }, { transform: 'scale(1.32) rotate(5deg)', filter: 'brightness(1.9)', offset: 0.62 }, { transform: 'scale(1.5)', opacity: 1, filter: 'brightness(2.6)', offset: 0.75 }, { transform: 'scale(2.1)', opacity: 0, filter: 'brightness(3)' }],
+        const c = charged.get(i) * k; life = c + 90; el.style.zIndex = 5; const big = s.fx.some(f => f.i === i && f.r === 4) ? 1.9 : 1.1; this.board.append(el); // la bombe passe devant tout
+        el.firstChild.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.84)', filter: 'brightness(1)', offset: 0.2 }, { transform: `scale(${1.25 * big}) rotate(-9deg)`, filter: 'brightness(1.3)', offset: 0.42 }, { transform: `scale(${1.45 * big}) rotate(9deg)`, filter: 'brightness(1.7)', offset: 0.56 }, { transform: `scale(${1.6 * big}) rotate(-7deg)`, filter: 'brightness(2.1)', offset: 0.68 }, { transform: `scale(${1.7 * big})`, opacity: 1, filter: 'brightness(3)', offset: 0.8 }, { transform: `scale(${2.1 * big})`, opacity: 0, filter: 'brightness(3)' }],
           { duration: life, delay: t, easing: 'ease-in', fill: 'both' });
-        if (bits) this.fx.burst(i, color, t + c, bits + 5);
+        if (bits) this.fx.shatter(i, pieceClass(p ?? { c: 0 }), color, t + c, i % W + 0.5, ((i / W) | 0) + 0.5, 9);
+      } else if (bits && p && blown.has(i)) { // soufflé par une bombe : il vole en morceaux
+        const f = blown.get(i); life = 60;
+        el.firstChild.animate([{ filter: 'brightness(1)', opacity: 1 }, { filter: 'brightness(3)', opacity: 1, offset: 0.7 }, { filter: 'brightness(3)', opacity: 0 }], { duration: life, delay: t, fill: 'both' });
+        this.fx.shatter(i, pieceClass(p), color, t + 30, f.i % W + 0.5, ((f.i / W) | 0) + 0.5, f.r > 4 ? 13 : f.r > 2 ? 14 : 10);
       } else {
         el.firstChild.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.2)', opacity: 1, filter: 'brightness(1.5)', offset: 0.35 }, { transform: 'scale(.15)', opacity: 0, filter: 'brightness(1.9)' }],
           { duration: life, delay: t, easing: 'ease-out', fill: 'both' });
@@ -370,11 +376,11 @@ class Game {
     if (s.mult === 4) this.banner('Délicieux !');
     if (s.mult === 6) this.banner('Divin !');
     if (s.gain) {
-      const x = Math.min(W - 1, Math.max(1, s.at % W + 0.5)), el = h('.gain', { style: `left:${x * 12.5}%;top:${((s.at / W) | 0) * 12.5}%` }, '+' + nf(s.gain));
+      const x = Math.min(W - 1, Math.max(1, s.at % W + 0.5)), el = h('.gain', { style: `left:${x / W * 100}%;top:${((s.at / W) | 0) / H * 100}%` }, '+' + nf(s.gain));
       this.stage.append(el); setTimeout(() => el.remove(), 900);
     }
     this.status(s);
-    return end + (shake ? 110 : 30); // un temps d'arrêt après une explosion : on la sent mieux
+    return end + (calm.matches ? 30 : s.fx.some(f => f.t === 'w' && f.r > 2) ? 520 : s.fx.some(f => f.t === 'w' && f.r) ? 330 : shake ? 110 : 30); // un temps d'arrêt après une explosion : on la sent mieux
   }
   effects(s, starts, k) {
     const heard = { stripe: 0, wrap: 0, bomb: 0, fly: 0 }, sound = (n, t, x) => { if (heard[n]++ < 3) play(n, t / 1000, x); };
@@ -383,7 +389,7 @@ class Game {
     s.fx.forEach((f, n) => {
       const t = starts[n], p = this.shown?.[f.i], color = colorOf(p ?? { c: 9 });
       if (f.t === 'h' || f.t === 'v') { sound('stripe', t); if (!calm.matches && n < 30) this.fx.beam(f.i, f.t, color, t, power, 42 * k); }
-      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t, Math.min(f.r, 3)); if (f.r) { if (heard.wrap < 4) play('charge', Math.max(0, t - charging(f) * k) / 1000, charging(f) * k / 1000); if (!shake) quake = t; shake = Math.max(shake, 1 + Math.min(f.r, 3) * 0.6); } if (!calm.matches && n < 30) { if (f.r > 3) { this.fx.dim(0, t + 700, 0.75); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 7, RAINBOW, t - NOVA * k, NOVA * k, 50); } this.fx.blast(f.i, f.r, color, t, power); if (f.r && ++waves < 4) this.ripple(f.i, f.r, t); } }
+      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t, f.r > 2 ? 4 : f.r); if (f.r) { if (heard.wrap < 4) play('charge', Math.max(0, t - charging(f) * k) / 1000, charging(f) * k / 1000); if (!shake) quake = t; shake = Math.max(shake, f.r > 2 ? 4 : 2.4); } if (!calm.matches && n < 30) { if (f.r === 4) { this.fx.dim(0, t + 60, 0.25); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 4.5, ['#ffd23a', '#ff8a1e', '#ff4d6d'], t - MEGA * k, MEGA * k, 34); } if (f.r > 4) { this.fx.dim(0, t + 700, 0.75); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 7, RAINBOW, t - NOVA * k, NOVA * k, 50); } this.fx.blast(f.i, f.r, color, t, power); if (f.r && ++waves < 4) this.ripple(f.i, f.r, t); } }
       else if (f.t === 'f') { if (f.to >= 0) { sound('fly', t); this.fly(f, p?.c < 6 ? p.c : 0, t, FLY * k); } }
       else {
         sound('bomb', t, f.to.length); if (!shake) quake = t + ZAP * k; shake = Math.max(shake, 1);
@@ -448,7 +454,7 @@ class Game {
     const at = score >= three ? 100 : score >= two ? 55 + 41 * (score - two) / (three - two) : 55 * score / two;
     bar.firstChild.style.transform = `scaleX(${at / 100})`;
     const text = lit === 3 ? '3 étoiles atteintes !' : `Encore ${nf((lit === 2 ? three : two) - score)} pour ${lit + 1} étoiles · +${nf(this.b.movePoints())} / coup restant`;
-    this.gauge.lastChild.textContent = tr(text); this.gauge.setAttribute('aria-label', tr(text));
+    this.gauge.setAttribute('aria-label', tr(text));
     [won, lit > 1, lit > 2].forEach((ok, i) => {
       const el = bar.children[i + 1];
       if (!ok || el.classList.contains('on')) return;
