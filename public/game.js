@@ -468,7 +468,6 @@ class Game {
     let n = 0; const text = tr(t), el = h('.banner', { role: 'img', 'aria-label': t }, h('span', {}, text.split(' ').map(w => h('span.word', {}, [...w].map(c => h('b', { style: `--n:${n++}` }, raw(c)))))));
     this.stage.querySelector('.banner')?.remove(); this.stage.append(el); setTimeout(() => el.remove(), 1200);
   }
-<<<<<<< HEAD
   /** Entoure d'un trait doré les bonbons qui vont s'aligner et celui à déplacer. */
   frame([a, z]) {
     const c = this.b.clone(1), was = new Set(c.cells.filter(Boolean).map(p => p.id)), s = c.swap(a, z)?.find(x => x.type === 'clear'); if (!s) return;
@@ -477,9 +476,6 @@ class Game {
     const near = new Set([a, z]); for (let grew = true; grew;) { grew = false; for (const i of on) if (!near.has(i) && [i - W, i + W, i % W ? i - 1 : -1, i % W < W - 1 ? i + 1 : -1].some(j => near.has(j))) { near.add(i); grew = true; } }
     this.board.append(this.halo = h('.halo', {}, [...near].map(i => { const x = i % W; return h('b' + (near.has(i - W) ? '' : '.t') + (near.has(i + W) ? '' : '.d') + (x && near.has(i - 1) ? '' : '.l') + (x < W - 1 && near.has(i + 1) ? '' : '.r'), { style: `--x:${x};--y:${(i / W) | 0}` }); })));
   }
-  armHint() {
-    clearTimeout(this.hint); this.halo?.remove();
-=======
   /** Plateau au repos : retire toute image ou animation qui serait restée accrochée. */
   tidy() {
     const live = new Set(this.els.values());
@@ -490,8 +486,7 @@ class Game {
     });
   }
   armHint() {
-    clearTimeout(this.hint); clearTimeout(this.rest); this.rest = setTimeout(() => this.busy || this.dead || this.tidy(), 900);
->>>>>>> main
+    clearTimeout(this.hint); clearTimeout(this.rest); this.rest = setTimeout(() => this.busy || this.dead || this.tidy(), 900); this.halo?.remove();
     if (!S.opts.hint) return;
     this.hint = setTimeout(() => {
       if (this.busy || this.dead) return;
