@@ -1,6 +1,6 @@
 {
-  "code": 15,
+  "code": 16,
   "shell": 5,
-  "name": "2.5.0",
-  "news": ["Animations grandioses : les explosions débordent du plateau et bousculent les bonbons.", "Chaque bonbon spécial naît avec son propre effet, et deux bonbons spéciaux fusionnent avant d'exploser.", "Feux d'artifice et confettis à la victoire."]
+  "name": "2.5.1",
+  "news": ["Fond clair pendant la partie : les bonbons se voient beaucoup mieux."]
 }

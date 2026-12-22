@@ -383,11 +383,11 @@ class Game {
     s.fx.forEach((f, n) => {
       const t = starts[n], p = this.shown?.[f.i], color = colorOf(p ?? { c: 9 });
       if (f.t === 'h' || f.t === 'v') { sound('stripe', t); if (!calm.matches && n < 30) this.fx.beam(f.i, f.t, color, t, power, 42 * k); }
-      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t, Math.min(f.r, 3)); if (f.r) { if (heard.wrap < 4) play('charge', Math.max(0, t - charging(f) * k) / 1000, charging(f) * k / 1000); if (!shake) quake = t; shake = Math.max(shake, 1 + Math.min(f.r, 3) * 0.6); } if (!calm.matches && n < 30) { if (f.r > 3) { this.fx.dim(0, t + 700, 0.6); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 7, RAINBOW, t - NOVA * k, NOVA * k, 50); } this.fx.blast(f.i, f.r, color, t, power); if (f.r && ++waves < 4) this.ripple(f.i, f.r, t); } }
+      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t, Math.min(f.r, 3)); if (f.r) { if (heard.wrap < 4) play('charge', Math.max(0, t - charging(f) * k) / 1000, charging(f) * k / 1000); if (!shake) quake = t; shake = Math.max(shake, 1 + Math.min(f.r, 3) * 0.6); } if (!calm.matches && n < 30) { if (f.r > 3) { this.fx.dim(0, t + 700, 0.75); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 7, RAINBOW, t - NOVA * k, NOVA * k, 50); } this.fx.blast(f.i, f.r, color, t, power); if (f.r && ++waves < 4) this.ripple(f.i, f.r, t); } }
       else if (f.t === 'f') { if (f.to >= 0) { sound('fly', t); this.fly(f, p?.c < 6 ? p.c : 0, t, FLY * k); } }
       else {
         sound('bomb', t, f.to.length); if (!shake) quake = t + ZAP * k; shake = Math.max(shake, 1);
-        if (!calm.matches) { this.fx.dim(t, ZAP + f.to.length * 30 * k + 350, 0.5); this.fx.charge(f.i, t, 220 * k); }
+        if (!calm.matches) { this.fx.dim(t, ZAP + f.to.length * 30 * k + 350, 0.68); this.fx.charge(f.i, t, 220 * k); }
         f.to.forEach((j, m) => {
           const lag = m * 30 * k;
           if (!calm.matches) { this.fx.bolt(f.i, j, RAINBOW[m % 6], t + 200 * k + lag, 180 * k); this.shiver(j, t + 200 * k, lag + 180 * k); }
