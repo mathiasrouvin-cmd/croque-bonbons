@@ -35,7 +35,10 @@ Le bouton est toujours visible dans le profil ; il fonctionne une fois ces régl
 1. Dans `public/version.json`, augmenter `code`, changer `name` et décrire les nouveautés dans `news`.
 2. `android/build-apk.sh`, puis `tools/publier.sh android/build/<version>-<heure>/croque-bonbons.apk` : met le site et l'APK en ligne sur la branche `gh-pages`.
 
-Au lancement, l'appli compare son `version.json` à celui du site et propose la mise à jour (à partir de la 1.3.0).
+Au lancement, l'appli compare son `version.json` à celui du site. À partir de la 1.4.0, elle télécharge elle-même les nouveaux fichiers
+du jeu (`Updates.java`, empreintes SHA-256 dans `files.txt`) : pas d'APK à réinstaller. Une version qui échoue trois fois à démarrer est abandonnée.
+Si le code Java ou le manifeste Android change, mettre `shell` égal au nouveau `code` : l'appli proposera alors le nouvel APK.
+Tests : `node tests/update.e2e.mjs` et `tests/UpdatesTest.java` (commande dans le fichier `package.json`, script `test:maj`).
 
 ## Structure
 

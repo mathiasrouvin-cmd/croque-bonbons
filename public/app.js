@@ -5,7 +5,7 @@ import { Board } from './engine.js';
 import { S, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, COST, gift, giftReady, online, finishGoogle } from './api.js';
 import { playGame } from './game.js';
 import { play } from './sound.js';
-import { checkUpdate } from './update.js';
+import { checkUpdate, bootOk } from './update.js';
 import { guildView, rankView, profileView, stopGuild, rename } from './social.js';
 
 const WORLDS = [
@@ -92,6 +92,6 @@ go('map');
 sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); });
 addEventListener('online', sync);
 addEventListener('click', e => { if (e.target.closest?.('.btn,.node,#nav button,.seg button')) play('tap'); });
-finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; checkUpdate(); });
+finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; bootOk(); checkUpdate(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && started) checkUpdate(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

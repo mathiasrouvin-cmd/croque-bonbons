@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
-    "levels": "node tools/gen-levels.mjs"
+    "levels": "node tools/gen-levels.mjs",
+    "test:maj": "mkdir -p data/maj && javac -d data/maj android/src/fr/croquebonbons/app/Updates.java tests/UpdatesTest.java && java -cp data/maj fr.croquebonbons.app.UpdatesTest && node tests/update.e2e.mjs"
   },
   "engines": {
     "node": ">=20"
