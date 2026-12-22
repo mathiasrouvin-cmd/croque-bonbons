@@ -1,6 +1,6 @@
 {
-  "code": 12,
+  "code": 13,
   "shell": 5,
-  "name": "2.3.0",
-  "news": ["Tous les sons sont refaits : plus graves, plus feutrés et moins forts.", "Niveau gagné : touche l'écran pour passer les animations."]
+  "name": "2.4.0",
+  "news": ["Nouveau bonbon explosif : une vraie petite bombe, avec une explosion qui se sent.", "Sons plus riches et animations un peu plus lentes.", "Nouvel onglet Paramètres : musique, vibration, indices, langue anglaise, contrôle parental…"]
 }

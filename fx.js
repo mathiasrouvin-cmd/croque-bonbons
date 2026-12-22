@@ -26,12 +26,12 @@ export class Fx {
   /** Éclats de bonbon : morceaux qui tournent + bouffée de lumière. */
   burst(i, color, delay, n) {
     const x = i % W + 0.5, y = ((i / W) | 0) + 0.5;
-    this.add(delay, 260, (g, p) => { glow(g, x, y, 0.25 + 0.55 * out(p), color, 0.7 * (1 - p)); }, true);
+    this.add(delay, 340, (g, p) => { glow(g, x, y, 0.25 + 0.55 * out(p), color, 0.7 * (1 - p)); }, true);
     const bits = Array.from({ length: n }, (_, k) => {
       const a = (k + Math.random() * 0.8) / n * TAU, v = 1.8 + Math.random() * 2.6;
       return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.6, r: 0.055 + Math.random() * 0.075, w: (Math.random() - 0.5) * 16, light: k % 3 === 0 };
     });
-    this.add(delay, 620, (g, p, t) => {
+    this.add(delay, 800, (g, p, t) => {
       for (const b of bits) {
         const drag = (1 - Math.exp(-3 * t)) / 3, r = b.r * (1 - p * p);
         g.save(); g.translate(x + b.vx * drag, y + b.vy * drag + 5 * t * t); g.rotate(b.w * t);
@@ -43,7 +43,7 @@ export class Fx {
   /** Rayon qui part du bonbon rayé et file vers les deux bords. */
   beam(i, dir, color, delay, power = 1) {
     const h = dir === 'h', c = h ? i % W + 0.5 : ((i / W) | 0) + 0.5, l = (h ? ((i / W) | 0) : i % W) + 0.5;
-    this.add(delay, 460, (g, p) => {
+    this.add(delay, 620, (g, p) => {
       if (!h) g.transform(0, 1, 1, 0, 0, 0); // même dessin, axes échangés
       const reach = out(Math.min(1, p / 0.6)) * Math.max(c, W - c), a = p < 0.55 ? 1 : 1 - (p - 0.55) / 0.45, t = 0.42 * (0.35 + 0.65 * a);
       const from = Math.max(0, c - reach), to = Math.min(W, c + reach), k = g.createLinearGradient(0, l - t, 0, l + t);
@@ -52,13 +52,30 @@ export class Fx {
       if (p < 0.6) { glow(g, from, l, 0.6, '#ffffff', 0.9 * power); glow(g, to, l, 0.6, '#ffffff', 0.9 * power); }
     }, true);
   }
-  /** Onde ronde du bonbon emballé. */
+  /** Explosion : éclair au centre, double onde de choc, puis fumée de sucre et morceaux projetés. r = 0 : simple impact. */
   blast(i, r, color, delay) {
     const x = i % W + 0.5, y = ((i / W) | 0) + 0.5, R = r + 0.9;
-    this.add(delay, 520, (g, p) => {
-      const e = out(p); glow(g, x, y, R * (0.4 + 0.75 * e), color, 0.85 * (1 - p));
-      g.globalAlpha = 1 - p; g.strokeStyle = '#fff'; g.lineWidth = 0.32 * (1 - p) + 0.02; g.beginPath(); g.arc(x, y, R * e, 0, TAU); g.stroke();
+    this.add(delay, r ? 780 : 520, (g, p) => {
+      const e = out(p); glow(g, x, y, R * (0.45 + 0.8 * e), color, 0.9 * (1 - p));
+      if (r && p < 0.3) glow(g, x, y, R * (0.5 + p), '#fff3c4', 1 - p / 0.3);
+      for (const lag of r ? [0, 0.16] : [0]) {
+        const q = (p - lag) / (1 - lag); if (q <= 0) continue;
+        g.globalAlpha = (1 - q) * (lag ? 0.55 : 1); g.strokeStyle = lag ? color : '#fff'; g.lineWidth = 0.4 * (1 - q) + 0.02; g.beginPath(); g.arc(x, y, R * 1.12 * out(q), 0, TAU); g.stroke();
+      }
     }, true);
+    if (!r) return;
+    const puffs = Array.from({ length: 9 }, (_, k) => ({ a: (k + Math.random()) / 9 * TAU, d: R * (0.45 + Math.random() * 0.5), s: 0.3 + Math.random() * 0.3 }));
+    this.add(delay + 60, 900, (g, p) => {
+      const e = out(p);
+      for (const b of puffs) { g.globalAlpha = 0.3 * (1 - p) * Math.min(1, p * 8); g.fillStyle = '#fff1e2'; g.beginPath(); g.arc(x + Math.cos(b.a) * b.d * e, y + Math.sin(b.a) * b.d * e - 0.35 * p, b.s * (0.5 + 0.8 * e), 0, TAU); g.fill(); }
+    });
+    const chunks = Array.from({ length: 14 }, (_, k) => { const a = (k + Math.random()) / 14 * TAU, v = R * (2 + Math.random() * 2.4); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.4, r: 0.07 + Math.random() * 0.1, w: (Math.random() - 0.5) * 14 }; });
+    this.add(delay, 950, (g, p, t) => {
+      for (const b of chunks) {
+        const drag = (1 - Math.exp(-3.2 * t)) / 3.2, z = b.r * (1 - p * p);
+        g.save(); g.translate(x + b.vx * drag, y + b.vy * drag + 6 * t * t); g.rotate(b.w * t); g.globalAlpha = 1 - p ** 3; g.fillStyle = b.w > 3 ? '#fff' : color; g.fillRect(-z, -z * 0.7, z * 2, z * 1.4); g.restore();
+      }
+    });
   }
   /** Étincelle qui voyage en courbe de la bombe à sa cible, avec sa traînée. */
   bolt(a, b, color, delay, dur) {

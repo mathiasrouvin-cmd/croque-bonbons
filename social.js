@@ -4,6 +4,8 @@ import { S, save, solo, call, callMe, signIn, signOut, forget, hasGoogle, google
 import { ARENA } from './engine.js';
 import { playGame } from './game.js';
 import { version, askUpdate } from './update.js';
+import { tr, raw, locale } from './i18n.js';
+import { chatHidden, mayPlay } from './settings.js';
 
 const face = n => ico(candy(n, null, true), 'face');
 const field = (label, props) => h('label.field', {}, h('span', {}, label), h('input', props));
@@ -71,14 +73,14 @@ function authForm(rerender) {
 /** Version installée et recherche de mise à jour à la demande. */
 function versionBox() {
   const name = h('b', {}, 'Version…'), msg = h('p.small', { role: 'status' });
-  version().then(v => { name.textContent = 'Version ' + v.name; }).catch(() => { name.textContent = 'Version inconnue'; });
-  return h('.card.stack.version', {}, name, h('button.btn.ghost', { onclick: e => guard(e.currentTarget, async () => { msg.textContent = 'Recherche en cours…'; msg.textContent = (await askUpdate()) ?? ''; }) }, 'Chercher une mise à jour'), msg);
+  version().then(v => { name.textContent = tr('Version ' + v.name); }).catch(() => { name.textContent = tr('Version inconnue'); });
+  return h('.card.stack.version', {}, name, h('button.btn.ghost', { onclick: e => guard(e.currentTarget, async () => { msg.textContent = tr('Recherche en cours…'); msg.textContent = tr((await askUpdate()) ?? ''); }) }, 'Chercher une mise à jour'), msg);
 }
 
 export function profileView(root, rerender) {
   const p = player(), stars = Object.values(progress()).reduce((a, x) => a + x.stars, 0);
   root.replaceChildren(h('.page', {},
-    h('.card.id', {}, face(p.avatar ?? 1), h('div', {}, h('h1', {}, p.name ?? 'Invité'), h('p', {}, S.token ? 'Compte connecté' : 'Progression gardée sur cet appareil')),
+    h('.card.id', {}, face(p.avatar ?? 1), h('div', {}, h('h1', {}, p.name ? raw(p.name) : 'Invité'), h('p', {}, S.token ? 'Compte connecté' : 'Progression gardée sur cet appareil')),
       h('dl', {}, h('div', {}, h('dt', {}, 'Étoiles'), h('dd', {}, nf(stars))), h('div', {}, h('dt', {}, 'Niveaux'), h('dd', {}, Object.keys(progress()).length)), h('div', {}, h('dt', {}, 'Pièces'), h('dd', {}, nf(p.coins))))),
     S.pending.length ? h('p.small', {}, `${S.pending.length} résultat(s) en attente de synchronisation.`) : '',
     S.token ? h('.stack', {},
@@ -110,7 +112,7 @@ export async function rankView(root) {
     const rows = d[board];
     list.replaceChildren(...(rows.length ? rows.map((r, i) => h('.row' + (r.me ? '.me' : ''), {}, h('b.rank', {}, i + 1),
       board === 'players' ? face(r.avatar) : ico(emblem(r.emblem), 'face'),
-      h('.grow', {}, h('strong', {}, r.name), h('span', {}, board === 'players' ? `Niveau ${r.level}${r.guild ? ' · ' + r.guild : ''}` : 'Dégâts de raid')),
+      h('.grow', {}, h('strong', {}, raw(r.name)), h('span', {}, board === 'players' ? `Niveau ${r.level}${r.guild ? ' · ' + r.guild : ''}` : 'Dégâts de raid')),
       h('b', {}, nf(board === 'players' ? r.stars : r.damage), board === 'players' ? ico(ICON.star) : null)))
       : [empty('Personne pour l\'instant', board === 'players' ? 'Termine un niveau pour ouvrir le classement.' : 'La première guilde à attaquer un boss prendra la tête.')]));
   };
@@ -145,14 +147,15 @@ export function guildView(root, rerender) {
   const act = (btn, fn, msg) => guard(btn, async () => { await fn(); if (msg) toast(msg); await refresh(); });
   function frame() {
     tabs = h('div'); body = h('.gbody');
-    page.replaceChildren(h('.ghd', {}, ico(emblem(G.guild.emblem), 'emb'), h('div', {}, h('h1', {}, G.guild.name), h('p', {}, G.guild.description || 'Pas encore de description.')),
+    page.replaceChildren(h('.ghd', {}, ico(emblem(G.guild.emblem), 'emb'), h('div', {}, h('h1', {}, raw(G.guild.name)), h('p', {}, G.guild.description || 'Pas encore de description.')),
       h('button.round', { 'aria-label': 'Options de la guilde', html: ICON.shield, onclick: options })), tabs, body);
     content(true);
   }
   function content(fresh) {
-    page.querySelector('.ghd p').textContent = G.guild.description || 'Pas encore de description.';
+    page.querySelector('.ghd p').textContent = G.guild.description || tr('Pas encore de description.');
     const todo = G.duels.filter(d => d.playable).length;
-    tabs.replaceChildren(seg([['raid', 'Raid', G.chests.length], ['chat', 'Discussion'], ['members', 'Membres'], ['duels', 'Duels', todo]], tab, k => { tab = k; content(true); }));
+    if (tab === 'chat' && chatHidden()) tab = 'raid';
+    tabs.replaceChildren(seg([['raid', 'Raid', G.chests.length], ...(chatHidden() ? [] : [['chat', 'Discussion']]), ['members', 'Membres'], ['duels', 'Duels', todo]], tab, k => { tab = k; content(true); }));
     if (tab === 'chat') return chat(fresh);
     const y = $('#view').scrollTop;
     body.replaceChildren({ raid, members, duels }[tab]());
@@ -169,9 +172,10 @@ export function guildView(root, rerender) {
         h('button.btn.big', { disabled: r.left <= 0, onclick: e => attack(e.currentTarget) }, r.left > 0 ? 'Attaquer' : 'Reviens demain'),
         h('p', {}, r.left > 0 ? `${r.left} attaque${r.left > 1 ? 's' : ''} aujourd'hui · ton score = tes dégâts` : 'Tes 3 attaques du jour sont utilisées.')),
       h('h3', {}, 'Dégâts de la semaine'),
-      h('.list', {}, contrib.length ? contrib.map((m, i) => h('.row' + (m.id === G.me ? '.me' : ''), {}, h('b.rank', {}, i + 1), face(m.avatar), h('.grow', {}, h('strong', {}, m.name)), h('b', {}, nf(m.damage)))) : h('p.small', {}, 'Personne n\'a encore attaqué. Le boss change chaque lundi.')));
+      h('.list', {}, contrib.length ? contrib.map((m, i) => h('.row' + (m.id === G.me ? '.me' : ''), {}, h('b.rank', {}, i + 1), face(m.avatar), h('.grow', {}, h('strong', {}, raw(m.name))), h('b', {}, nf(m.damage)))) : h('p.small', {}, 'Personne n\'a encore attaqué. Le boss change chaque lundi.')));
   }
   async function arena(start, title, quitText, finish) {
+    if (!(await mayPlay())) return;
     const s = await guard(null, start); if (!s) return;
     const r = await playGame({ level: ARENA, seed: s.seed, title, boosters: false, note: 'Bonus désactivés : tout le monde joue à armes égales.', quitText });
     if (r) for (;;) { // le score ne doit pas se perdre sur une coupure réseau
@@ -193,7 +197,7 @@ export function guildView(root, rerender) {
   function members() {
     const role = { chief: 'Chef', officer: 'Officier', member: 'Membre' };
     return h('div', {}, h('p.small', {}, `${G.members.length} / 30 membres`), h('.list', {}, G.members.map(m => h('button.row' + (m.id === G.me ? '.me' : ''), { onclick: () => m.id !== G.me && memberMenu(m), disabled: m.id === G.me },
-      face(m.avatar), h('.grow', {}, h('strong', {}, m.name), h('span', {}, role[m.role])), h('b', {}, nf(m.stars), ico(ICON.star))))));
+      face(m.avatar), h('.grow', {}, h('strong', {}, raw(m.name)), h('span', {}, role[m.role])), h('b', {}, nf(m.stars), ico(ICON.star))))));
   }
   async function memberMenu(m) {
     const b = [{ label: 'Défier en duel', value: 'duel' }];
@@ -227,15 +231,15 @@ export function guildView(root, rerender) {
     box.replaceChildren(...G.messages.map(m => {
       if (m.uid == null) return h('p.sys', {}, m.body);
       const mine = m.uid === G.me, el = h('.msg' + (mine ? '.mine' : ''), {}, mine ? null : face(m.avatar),
-        h('div', {}, mine ? null : h('strong', {}, m.name), h('p', {}, m.body), h('time', {}, new Date(m.at).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })),
-          mine || G.role !== 'member' ? h('button.del', { 'aria-label': 'Supprimer ce message', html: ICON.x, onclick: async e => { const b = e.currentTarget; if (await confirmBox('Supprimer ce message ?', m.body, 'Supprimer')) act(b, () => call('guild_unsay', { p_message: m.id })); } }) : null));
+        h('div', {}, mine ? null : h('strong', {}, raw(m.name)), h('p', {}, raw(m.body)), h('time', {}, new Date(m.at).toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' })),
+          mine || G.role !== 'member' ? h('button.del', { 'aria-label': 'Supprimer ce message', html: ICON.x, onclick: async e => { const b = e.currentTarget; if (await confirmBox('Supprimer ce message ?', raw(m.body), 'Supprimer')) act(b, () => call('guild_unsay', { p_message: m.id })); } }) : null));
       return el;
     }));
     if (stick) box.scrollTop = box.scrollHeight;
   }
   async function options() {
     const boss = G.role !== 'member';
-    const desc = h('textarea', { id: 'f-gdesc', maxlength: 140, rows: 3 }, G.guild.description), open = h('input', { type: 'checkbox', id: 'f-gopen', checked: G.guild.open });
+    const desc = h('textarea', { id: 'f-gdesc', maxlength: 140, rows: 3 }, raw(G.guild.description)), open = h('input', { type: 'checkbox', id: 'f-gopen', checked: G.guild.open });
     const v = await modal('Ma guilde', h('.stack', {}, h('p', {}, 'Code d\'invitation'), h('p.code', {}, G.guild.code),
       boss ? [h('label.field', {}, h('span', {}, 'Description'), desc), h('label.check', {}, open, 'Ouverte à tous (sinon, sur code)')] : null),
       [boss && { label: 'Enregistrer', value: 'save' }, { label: 'Quitter la guilde', value: 'leave', kind: 'danger' }].filter(Boolean));
@@ -253,7 +257,7 @@ function findGuild(root, rerender) {
   const join = (btn, args) => guard(btn, async () => { await callMe('guild_join', args); toast('Bienvenue dans la guilde !'); rerender(); });
   const load = () => guard(null, async () => {
     const r = await call('guild_search', { p_query: q.value });
-    list.replaceChildren(...(r.length ? r.map(g => h('.row', {}, ico(emblem(g.emblem), 'face'), h('.grow', {}, h('strong', {}, g.name), h('span', {}, `${g.members} / 30${g.description ? ' · ' + g.description : ''}`)),
+    list.replaceChildren(...(r.length ? r.map(g => h('.row', {}, ico(emblem(g.emblem), 'face'), h('.grow', {}, h('strong', {}, raw(g.name)), h('span', {}, `${g.members} / 30${g.description ? ' · ' + g.description : ''}`)),
       h('button.btn', { onclick: e => join(e.currentTarget, { p_guild: g.id }) }, 'Rejoindre'))) : [h('p.small', {}, 'Aucune guilde ouverte trouvée. Et si tu fondais la tienne ?')]));
   });
   let t; q.oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };

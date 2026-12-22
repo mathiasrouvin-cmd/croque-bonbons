@@ -36,8 +36,8 @@ export const NEWS = {
   up: [83, 'Monde à l\'envers : ici, les bonbons tombent vers le haut !'],
   timers: [103, 'Le pétard perd un point à chaque coup. Fais-le disparaître avant zéro, sinon c\'est perdu !'],
 };
-export const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 3: 'Un L ou un T donne un bonbon emballé, qui explose autour de lui.', 5: '5 alignés donnent une bombe : échange-la avec une couleur pour tout retirer.',
-  6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un emballé pour qu\'il l\'emporte !' };
+export const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 3: 'Un L ou un T donne un bonbon explosif : une petite bombe qui souffle tout autour d\'elle.', 5: '5 alignés donnent une boule magique : échange-la avec une couleur pour tout retirer.',
+  6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un explosif pour qu\'il l\'emporte !' };
 for (const [n, tip] of Object.values(NEWS)) TIPS[n] = tip;
 
 // Grilles compactes : 2 bits par case -> 32 chiffres hexadécimaux.

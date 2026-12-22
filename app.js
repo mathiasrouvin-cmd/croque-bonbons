@@ -8,9 +8,11 @@ import { playGame } from './game.js';
 import { play } from './sound.js';
 import { checkUpdate, bootOk } from './update.js';
 import { guildView, rankView, profileView, stopGuild, rename } from './social.js';
+import { settingsView, mayPlay } from './settings.js';
+import { music } from './sound.js';
 
 const STEP = 92;
-const TABS = [['map', 'Aventure', ICON.map], ['shop', 'Boutique', ICON.shop], ['guild', 'Guilde', ICON.shield], ['rank', 'Classement', ICON.cup], ['me', 'Profil', ICON.user]];
+const TABS = [['map', 'Aventure', ICON.map], ['shop', 'Boutique', ICON.shop], ['guild', 'Guilde', ICON.shield], ['rank', 'Classement', ICON.cup], ['me', 'Profil', ICON.user], ['set', 'Paramètres', ICON.gear]];
 let tab = 'map', started = false;
 
 function header() {
@@ -24,7 +26,7 @@ function go(t) {
   $('#nav').replaceChildren(...TABS.map(([k, l, i]) => h('button', { 'aria-current': k === t ? 'page' : null, onclick: () => go(k) }, ico(i), l)));
   const v = $('#view'), again = () => go(tab);
   v.scrollTop = 0;
-  ({ map: mapView, shop: shopView, guild: guildView, rank: rankView, me: profileView })[t](v, again);
+  ({ map: mapView, shop: shopView, guild: guildView, rank: rankView, me: profileView, set: settingsView })[t](v, again, go);
 }
 
 const TOOLS = {
@@ -78,11 +80,12 @@ const tierOf = n => chapterOf(n) % BOSSES.length + 1;
 const lolly = c => { const col = ['#ef2b4f', '#2b9cf0', '#a245e0', '#2fbf5b', '#ff8a1e'][c % 5];
   return `<svg viewBox="0 0 100 170"><rect x="46" y="70" width="8" height="98" rx="4" fill="#fff"/><circle cx="50" cy="46" r="42" fill="${col}"/><path d="M50 46c0-10 16-8 14 4S42 66 34 52 44 22 62 26 86 52 74 68" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>`; };
 
-const ORDERS = { sr: ['bonbon rayé', 'bonbons rayés'], sw: ['bonbon emballé', 'bonbons emballés'], sf: ['bonbon-hélice', 'bonbons-hélices'], sb: ['bombe', 'bombes'] };
+const ORDERS = { sr: ['bonbon rayé', 'bonbons rayés'], sw: ['bonbon explosif', 'bonbons explosifs'], sf: ['bonbon-hélice', 'bonbons-hélices'], sb: ['boule magique', 'boules magiques'] };
 const TEXTS = { choco: () => 'Élimine tout le chocolat', eggs: n => `Casse les ${n} œufs surprise`, cages: n => `Libère les ${n} bonbons du sucre filé`, timers: n => n > 1 ? `Désamorce les ${n} pétards` : 'Désamorce le pétard', boss: n => `Retire les ${n} cœurs du gardien` };
 const goalText = g => ORDERS[g.k] ? `Crée ${g.need} ${ORDERS[g.k][+(g.need > 1)]}` : TEXTS[g.k] ? TEXTS[g.k](g.need) : /^c\d$/.test(g.k) ? `Récolte ${g.need} bonbons ${NAMES[+g.k[1]]}` : g.k === 'jelly' ? 'Efface toute la gelée' : g.k === 'crates' ? `Casse les ${g.need} caramels` : g.need > 1 ? `Fais descendre ${g.need} cerises` : 'Fais descendre la cerise';
 
 async function start(n) {
+  if (!(await mayPlay())) return;
   const L = LEVELS[n - 1];
   const goals = new Board(L, 1).goals(), hard = hardOf(n), tier = tierOf(n), streak = Math.min(3, S.streak ?? 0);
   const ok = await modal('Niveau ' + n, h('.stack', {}, hard ? h('p.badge.b' + hard, {}, hard === 3 ? 'Gardien : ' + BOSSES[tier - 1] : HARD[hard], progress()[n] ? null : h('span', {}, ico(ICON.coin), '+' + bonusOf(n))) : null, h('ul.goallist', {}, goals.map(g => h('li', {}, ico(g.k === 'boss' ? boss(tier) : goalIcon(g.k)), goalText(g)))), h('p.center', {}, h('b', {}, L.moves + ' coups'), h('br'), h('span.small', {}, `Chaque coup économisé : +${nf(new Board(L, 1).movePoints())} points`)), streak ? h('p.streak', {}, ico(ICON.gift), `Série de ${S.streak} victoire${S.streak > 1 ? 's' : ''} : ${streak} bonbon${streak > 1 ? 's' : ''} spécia${streak > 1 ? 'ux offerts' : 'l offert'}`) : null, toolOf(n) && !progress()[n] ? h('p.streak', {}, ico(ICON[toolOf(n)]), `À gagner : ${TOOLS[toolOf(n)][2]}`) : null, TIPS[n] ? h('p.tip', {}, TIPS[n]) : null, progress()[n] ? h('p.small', {}, 'Record : ' + nf(progress()[n].score)) : null), [{ label: 'Jouer', value: true }]);
@@ -117,6 +120,7 @@ onChange(header);
 go('map');
 sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); });
 addEventListener('online', sync);
+addEventListener('click', () => music(S.opts.music), { once: true }); // le navigateur n'autorise l'audio qu'après un premier toucher
 addEventListener('click', e => { if (e.target.closest?.('.btn,.node,#nav button,.seg button')) play('tap'); });
 finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; bootOk(); checkUpdate(true); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && started) checkUpdate(true); });

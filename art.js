@@ -13,18 +13,20 @@ const SHAPE = [
 const svg = (inner, box = '0 0 100 100') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${inner}</svg>`;
 let uid = 0;
 const ROTOR = `<path d="M50 20C38 4 12 2 6 12 4 22 30 26 50 20ZM50 20C62 4 88 2 94 12 96 22 70 26 50 20Z" fill="#fff" stroke="#3a1024" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="19" r="7" fill="#ffd02e" stroke="#3a1024" stroke-width="4"/>`;
-/** s : 'h'/'v' rayé, 'w' emballé, 'f' hélice, 'g' corps de l'hélice en vol (l'hélice tourne à part). */
+/** Bonbon explosif : une bombe de la couleur du bonbon, sa forme dessus, mèche allumée. */
+const explosive = (id, c, d) => svg(`<defs><radialGradient id="${id}" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".22" stop-color="${COLORS[c]}"/><stop offset=".7" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient></defs><path d="M69 27Q72 10 86 15" fill="none" stroke="#2a0f1c" stroke-width="10" stroke-linecap="round"/><path d="M69 27Q72 10 86 15" fill="none" stroke="#f3dcb4" stroke-width="4.5" stroke-linecap="round"/><circle cx="46" cy="57" r="38" fill="url(#${id})" stroke="#2a0f1c" stroke-width="6"/><rect x="-14" y="-8" width="28" height="15" rx="4" fill="#4a3340" stroke="#2a0f1c" stroke-width="5" transform="translate(67 30) rotate(42)"/><g transform="translate(20 31.5) scale(.52)"><path d="${d}" fill="#fff" stroke="${DARK[c]}" stroke-width="8" stroke-linejoin="round"/></g><path d="M88 0 91.5 9 100 9 94 16 98 26 88 21 79 27 81 16 74 9 84 9Z" fill="#ff5a1e" stroke="#a80d31" stroke-width="2.5" stroke-linejoin="round"/><circle cx="87.5" cy="14" r="5.5" fill="#ffe95c"/>`);
+/** s : 'h'/'v' rayé, 'w' explosif, 'f' hélice, 'g' corps de l'hélice en vol (l'hélice tourne à part). */
 export function candy(c, s = null, face = false) {
   const id = 'g' + ++uid, d = SHAPE[c];
+  if (s === 'w') return explosive(id, c, d);
   let deco = '';
   if (s === 'h' || s === 'v') {
     const bars = [18, 38, 58, 78].map(p => s === 'h' ? `<rect x="0" y="${p}" width="100" height="9"/>` : `<rect x="${p - 5}" y="0" width="9" height="100"/>`).join('');
     deco = `<g clip-path="url(#c${id})" fill="#fff" opacity=".88">${bars}</g>`;
   }
-  const wrap = s === 'w' ? `<path d="M4 20 24 26 26 6 50 14 74 6 76 26 96 20 88 50 96 80 76 74 74 94 50 86 26 94 24 74 4 80 12 50Z" fill="#fff" stroke="${DARK[c]}" stroke-width="3" stroke-linejoin="round"/>` : '';
   const eyes = face ? `<g><circle cx="37" cy="50" r="8" fill="#fff"/><circle cx="63" cy="50" r="8" fill="#fff"/><circle cx="39" cy="51" r="4.5" fill="#3a1024"/><circle cx="61" cy="51" r="4.5" fill="#3a1024"/><path d="M40 65Q50 75 60 65" fill="none" stroke="#3a1024" stroke-width="4" stroke-linecap="round"/></g>` : '';
   const fly = s === 'f' || s === 'g', mast = fly ? `<path d="M50 22V42" stroke="#3a1024" stroke-width="8"/>` : '';
-  return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${wrap}${mast}<g ${s === 'w' ? 'transform="translate(17 17) scale(.66)"' : fly ? 'transform="translate(11 22) scale(.78)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="4" stroke-linejoin="round"/>${deco}<ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".75" transform="rotate(-28 36 30)"/>${eyes}</g>${s === 'f' ? ROTOR : ''}`);
+  return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${mast}<g ${fly ? 'transform="translate(11 22) scale(.78)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="4" stroke-linejoin="round"/>${deco}<ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".75" transform="rotate(-28 36 30)"/>${eyes}</g>${s === 'f' ? ROTOR : ''}`);
 }
 const bomb = () => svg(`<circle cx="50" cy="50" r="39" fill="#4a2115" stroke="#2a0f08" stroke-width="4"/>${Array.from({ length: 16 }, (_, i) => {
   const a = i * 2.4, r = 6 + i * 1.85; return `<rect x="-6" y="-2.6" width="12" height="5.2" rx="2.6" fill="${COLORS[i % 6]}" transform="translate(${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}) rotate(${i * 47})"/>`;
@@ -47,7 +49,8 @@ export const ICON = {
   user: line('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'),
   back: line('<path d="m15 5-7 7 7 7"/>'), lock: line('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   sound: line('<path d="M4 9v6h4l5 4V5L8 9ZM17 9c1 2 1 4 0 6"/>'), mute: line('<path d="M4 9v6h4l5 4V5L8 9ZM17 9l5 6M22 9l-5 6"/>'),
-  shop: line('<path d="M5 8h14l1 13H4ZM8.5 8V7a3.5 3.5 0 0 1 7 0v1"/>'), hammer: line('<path d="m13 7 5 5M4 20l9-9M11 5l4-2 6 6-2 4Z"/>'), shuffle: line('<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M19 4l3 3-3 3M19 14l3 3-3 3"/>'),
+  gear: line('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'), save: line('<path d="M4 4h13l3 3v13H4ZM8 4v5h7V4M7 20v-6h10v6"/>'),
+  globe: line('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>'), help: line('<circle cx="12" cy="12" r="9"/><path d="M9.3 9.5a2.8 2.8 0 1 1 3.7 2.7c-.7.3-1 .8-1 1.5M12 17v.1"/>'), shop: line('<path d="M5 8h14l1 13H4ZM8.5 8V7a3.5 3.5 0 0 1 7 0v1"/>'), hammer: line('<path d="m13 7 5 5M4 20l9-9M11 5l4-2 6 6-2 4Z"/>'), shuffle: line('<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M19 4l3 3-3 3M19 14l3 3-3 3"/>'),
   gift: line('<path d="M4 11h16v9H4ZM3 7h18v4H3ZM12 7v13M12 7C8 7 7 3 9 3s3 4 3 4 1-4 3-4 1 4-3 4"/>'), x: line('<path d="M6 6l12 12M18 6 6 18"/>'),
   send: line('<path d="M4 12 20 4l-4 16-5-6ZM11 14l9-10"/>'),
 };
