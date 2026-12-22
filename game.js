@@ -28,12 +28,16 @@ class Game {
     this.b = new Board(o.level, o.seed ?? (Math.random() * 2 ** 32) >>> 0);
     this.els = new Map(); this.busy = false; this.sel = null; this.tool = null; this.cur = null;
     this.build();
-    history.pushState({ game: 1 }, '');
-    this.onpop = () => { history.pushState({ game: 1 }, ''); this.quit(); };
-    addEventListener('popstate', this.onpop);
+    // Glisser depuis le bord de l'écran ou presser « retour » ne fait rien pendant un niveau : seule la flèche en haut fait quitter.
+    // iPhone, icône sur l'écran d'accueil : sans page précédente, le geste n'existe même pas.
+    this.trap = !navigator.standalone; if (this.trap) history.pushState({ game: 1 }, '');
+    this.onpop = () => { history.pushState({ game: 1 }, ''); };
+    this.onedge = e => { const x = e.touches[0]?.clientX; if (e.cancelable && (x < 18 || x > innerWidth - 18) && !e.target.closest('button')) e.preventDefault(); };
+    if (this.trap) addEventListener('popstate', this.onpop);
+    $('#game').addEventListener('touchstart', this.onedge, { passive: false });
     this.finish = r => {
       clearTimeout(this.hint); clearTimeout(this.rest); this.fx.stop(); this.dead = true;
-      removeEventListener('popstate', this.onpop); $('#game').removeEventListener('click', this.onskip); history.back();
+      removeEventListener('popstate', this.onpop); $('#game').removeEventListener('touchstart', this.onedge); $('#game').removeEventListener('click', this.onskip); if (this.trap) history.back();
       $('#game').hidden = true; $('#game').replaceChildren(); done(r);
     };
     this.sync(this.b.snapshot(), true); this.armHint(); this.b.cells.forEach(p => p && shards(pieceClass(p))); for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f']) if (c < this.level.colors) shards(`p-${c}${s}`); // images prêtes avant la première explosion
