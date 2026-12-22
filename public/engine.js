@@ -1,7 +1,7 @@
 // Moteur match-3 pur (sans DOM) : partagé par le jeu, le générateur de niveaux et les tests.
 // En plus sur un bonbon : k = couches de sucre filé (immobile), t = compte à rebours, m = prochaine couleur (caméléon).
 // Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE, CHERRY, CHOCO ou EGG ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
-export const W = 8, H = 8;
+export const W = 9, H = 11;
 export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13, EGG = 14;
 const isColor = c => c < 10;
 export const isBlock = p => p.c === CRATE || p.c === CHOCO || p.c === EGG; // ne s'échange pas, se casse par à-coups
@@ -21,8 +21,8 @@ export function rng(seed) {
   };
 }
 
-/* Niveau : { colors, moves, mask?: string[8] ('.' = trou), jelly?: string[8] ('1'/'2'),
-   crates?: string[8] ('1'/'2'), choco?: string[8] ('1'), eggs?, cages?, cham?, timers?: string[8], fuse?: n, cherries?: n,
+/* Niveau : { colors, moves, mask?: string[11] ('.' = trou), jelly?: string[11] ('1'/'2'),
+   crates?: string[11] ('1'/'2'), choco?: string[11] ('1'), eggs?, cages?, cham?, timers?: string[11], fuse?: n, cherries?: n,
    up?: 1 (chute vers le haut), boss?: n (cœurs), goals: { collect?: {c:n}, special?: {r|w|f|b: n}, jelly?, crates?, choco?, eggs?, cages?, timers?, boss?, cherries? } }. Le score ne sert qu'aux étoiles. */
 export class Board {
   constructor(level, seed = 1) {
@@ -252,7 +252,7 @@ export class Board {
     const row = r => { if (r >= 0 && r < H) { fx.push({ t: 'h', i: r * W + x }); for (let k = 0; k < W; k++) hit.add(r * W + k); } };
     const col = c => { if (c >= 0 && c < W) { fx.push({ t: 'v', i: y * W + c }); for (let k = 0; k < H; k++) hit.add(k * W + c); } };
     if (p.c === BOMB && q.c === BOMB) {
-      fx.push({ t: 'w', i: b, r: 6 });
+      fx.push({ t: 'w', i: b, r: H });
       for (let i = 0; i < W * H; i++) hit.add(i);
     } else if (p.c === BOMB || q.c === BOMB) {
       const other = p.c === BOMB ? q : p, from = p.c === BOMB ? b : a;
@@ -510,4 +510,4 @@ export class Board {
 }
 
 /** Plateau commun aux raids de guilde et aux duels : même graine = même plateau. */
-export const ARENA = { colors: 5, moves: 20, goals: {} };
+export const ARENA = { colors: 5, moves: 10, goals: {} }; // 10 coups en 9 × 11 rapportent autant que 20 coups sur l'ancien plateau 8 × 8

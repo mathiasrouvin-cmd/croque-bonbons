@@ -38,7 +38,7 @@ class Game {
     this.sync(this.b.snapshot(), true); this.armHint();
   }
   build() {
-    this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(ICON.starOff)))), h('p')) : '';
+    this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(ICON.starOff))))) : '';
     this.movesEl = h('b'); this.scoreEl = h('b'); this.goalsEl = h('.goals');
     this.board = h(this.level.up ? '.board.up' : '.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
     this.stage = h('.stage', {}, this.board); this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas, this.stage);
@@ -54,11 +54,11 @@ class Game {
     this.count();
     const root = $('#game');
     root.replaceChildren(
-      h('.ghead', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('h1', {}, this.title), mute),
-      h('.hud', {}, h('.stat', {}, h('span', {}, 'Coups'), this.movesEl), this.goalsEl, h('.stat', {}, h('span', {}, 'Score'), this.scoreEl)), this.gauge,
+      h('.hud', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('.card', {}, this.goalsEl, h('.stat.moves', {}, this.movesEl, h('span', {}, 'Coups'))), mute),
+      h('.bar', {}, h('h1', {}, this.title), this.gauge, h('.stat.points', { 'aria-label': 'Score', role: 'img' }, this.scoreEl)),
       h('.bwrap', {}, this.level.boss ? (this.bossEl = h('.guard', {}, ico(boss(this.tier ?? 1)), h('.life', {}, h('i')))) : '', this.level.up ? h('p.upnote', {}, 'Monde à l\'envers : tout tombe vers le haut') : '', this.stage), this.tools);
     this.stage.append(this.canvas);
-    root.style.setProperty('--more', (this.stars ? 46 : 0) + (this.level.boss ? (innerHeight < 700 ? 52 : 84) : 0) + (this.level.up ? 28 : 0) + 'px'); // place prise au-dessus du plateau
+    root.style.setProperty('--more', (this.level.boss ? (innerHeight < 740 ? 50 : 72) : 0) + (this.level.up ? 22 : 0) + 'px'); // place prise au-dessus du plateau
     root.hidden = false;
     this.board.addEventListener('pointerdown', e => this.down(e));
     this.board.addEventListener('pointermove', e => this.move(e));
@@ -102,7 +102,7 @@ class Game {
     const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.key];
     if (!d && e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault(); if (this.busy) return;
-    this.cur ??= 27;
+    this.cur ??= 49; // centre du plateau
     if (d) {
       const n = this.cur + d;
       if (n < 0 || n >= W * H || (Math.abs(d) === 1 && !Board.adjacent(n, this.cur))) return;
@@ -158,7 +158,7 @@ class Game {
   end() {
     this.ending = true;
     this.tools.replaceChildren(h('p.skip', {}, 'Touche l\'écran pour passer'));
-    this.onskip = e => { if (!e.target.closest('.ghead')) this.skip(); };
+    this.onskip = e => { if (!e.target.closest('.hud .round')) this.skip(); };
     $('#game').addEventListener('click', this.onskip);
   }
   skip() { this.skipped = true; this.wake?.(); }
@@ -370,7 +370,7 @@ class Game {
     if (s.mult === 4) this.banner('Délicieux !');
     if (s.mult === 6) this.banner('Divin !');
     if (s.gain) {
-      const x = Math.min(W - 1, Math.max(1, s.at % W + 0.5)), el = h('.gain', { style: `left:${x * 12.5}%;top:${((s.at / W) | 0) * 12.5}%` }, '+' + nf(s.gain));
+      const x = Math.min(W - 1, Math.max(1, s.at % W + 0.5)), el = h('.gain', { style: `left:${x / W * 100}%;top:${((s.at / W) | 0) / H * 100}%` }, '+' + nf(s.gain));
       this.stage.append(el); setTimeout(() => el.remove(), 900);
     }
     this.status(s);
@@ -448,7 +448,7 @@ class Game {
     const at = score >= three ? 100 : score >= two ? 55 + 41 * (score - two) / (three - two) : 55 * score / two;
     bar.firstChild.style.transform = `scaleX(${at / 100})`;
     const text = lit === 3 ? '3 étoiles atteintes !' : `Encore ${nf((lit === 2 ? three : two) - score)} pour ${lit + 1} étoiles · +${nf(this.b.movePoints())} / coup restant`;
-    this.gauge.lastChild.textContent = tr(text); this.gauge.setAttribute('aria-label', tr(text));
+    this.gauge.setAttribute('aria-label', tr(text));
     [won, lit > 1, lit > 2].forEach((ok, i) => {
       const el = bar.children[i + 1];
       if (!ok || el.classList.contains('on')) return;

@@ -1,6 +1,6 @@
 {
-  "code": 17,
+  "code": 18,
   "shell": 5,
-  "name": "2.5.2",
-  "news": ["Les bonbons spéciaux ne bougent plus tout seuls : si un bonbon bouge, c'est un indice."]
+  "name": "2.6.0",
+  "news": ["Grand plateau : 9 colonnes sur 11 lignes, sur toute la largeur de l'écran.", "Bonbons plus gros, coups et objectifs écrits en grand.", "Les 2000 niveaux sont redessinés pour ce plateau. Tes étoiles et ta progression sont gardées."]
 }

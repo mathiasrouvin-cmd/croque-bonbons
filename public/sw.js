@@ -1,5 +1,5 @@
 // Réseau d'abord, cache en secours : toujours à jour en ligne, jouable hors ligne.
-const CACHE = 'croque-bonbons-v17';
+const CACHE = 'croque-bonbons-v18';
 const FILES = ['./', 'index.html', 'confidentialite.html', 'style.css', 'app.js', 'api.js', 'art.js', 'config.js', 'engine.js', 'game.js', 'fx.js', 'sound.js', 'levels.js', 'world.js', 'ui.js', 'social.js', 'update.js', 'settings.js', 'native.js', 'i18n.js', 'en.js', 'version.json',
   'manifest.webmanifest', 'fonts/lilita.woff2', 'fonts/nunito-700.woff2', 'fonts/nunito-900.woff2', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

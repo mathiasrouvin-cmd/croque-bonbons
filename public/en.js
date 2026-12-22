@@ -246,7 +246,7 @@ Ce membre devra rejoindre à nouveau la guilde.|This member will have to join th
 {} étoiles · {} dégâts cette semaine|{} stars · {} damage this week
 Défi lancé !|Challenge sent!
 Aucun duel|No duels
-Même plateau pour les deux joueurs, 20 coups chacun, le meilleur score gagne 30 pièces.|Same board for both players, 20 moves each, the best score wins 30 coins.
+Même plateau pour les deux joueurs, 10 coups chacun, le meilleur score gagne 30 pièces.|Same board for both players, 10 moves each, the best score wins 30 coins.
 Choisir un adversaire|Choose an opponent
 Victoire|Win
 Défaite|Loss

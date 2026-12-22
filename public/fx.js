@@ -170,7 +170,7 @@ export class Fx {
       RAINBOW.forEach((c, k) => { const q = clamp((p - k * 0.07) / 0.6); if (q && q < 1) ring(g, x, y, 11 * out(q), 0.75 * (1 - q) + 0.05, c, 1 - q); });
     }, true);
     this.rays(x, y, 11, GOLD, delay, 1500, 0.8); this.rays(x, y, 8, '#ff7ad0', delay + 120, 1300, 0.6);
-    RAINBOW.forEach((c, k) => this.embers(x, y, c, delay + k * 40, 14, 17, 1500, 3)); this.twinkle(4, 4, 6, '#fff3c4', delay + 300, 34, 900);
+    RAINBOW.forEach((c, k) => this.embers(x, y, c, delay + k * 40, 14, 17, 1500, 3)); this.twinkle(W / 2, H / 2, 6.5, '#fff3c4', delay + 300, 34, 900);
   }
   /** Éclair brisé de la boule magique vers sa cible : il s'étire, tient un instant, puis s'éteint. */
   bolt(a, b, color, delay, dur) {
@@ -241,7 +241,7 @@ export class Fx {
   party() {
     const v = this.view ?? { l: 0, r: W, t: -5, b: H + 4 };
     for (let n = 0; n < 6; n++) {
-      const x = rnd(0.8, 7.2), y = rnd(-1.5, 3.5), c = RAINBOW[n], d = n * 230;
+      const x = rnd(0.8, W - 0.8), y = rnd(-1.5, 3.5), c = RAINBOW[n], d = n * 230;
       this.add(d, 420, (g, p) => { const e = out(p), yy = H + 2 + (y - H - 2) * e; for (let k = 0; k < 7; k++) glow(g, x, yy + k * 0.3 * (1 - p), 0.26 - k * 0.03, k ? GOLD : FIRE, 1 - k / 7); });
       this.add(d + 400, 600, (g, p) => { glow(g, x, y, 1 + 2 * out(p), c, 0.7 * (1 - p)); ring(g, x, y, 2.4 * out(p), 0.14 * (1 - p), c, 0.7 * (1 - p)); });
       this.embers(x, y, c, d + 400, 34, 9, 1300, 1); this.twinkle(x, y, 2.2, c, d + 700, 6);

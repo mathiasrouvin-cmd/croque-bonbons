@@ -16,7 +16,7 @@ const step = async p => {
       b.cells[el.dataset.i] = { id: id++, c: +c, s: +c === 11 ? null : s || null, hp: 1 };
     }
     const r = document.querySelector('.board')?.getBoundingClientRect(), m = b.findMoves().map(k => { const c = b.clone(7); c.swap(...k); return [c.score, k]; }).sort((u, v) => v[0] - u[0])[0]?.[1];
-    return r && m ? m.map(i => [r.left + (i % 8 + .5) * r.width / 8, r.top + ((i / 8 | 0) + .5) * r.width / 8]) : null;
+    return r && m ? m.map(i => [r.left + (i % 9 + .5) * r.width / 9, r.top + ((i / 9 | 0) + .5) * r.width / 9]) : null;
   });
   if (m) { await p.mouse.move(...m[0]); await p.mouse.down(); await p.mouse.move(...m[1], { steps: 3 }); await p.mouse.up(); }
   await p.waitForTimeout(40);
@@ -33,7 +33,7 @@ async function play(how) {
     await step(p);
     for (let a = null, b; !(await p.locator('.skip').count()) && (b = await calm()) !== a; a = b) await p.waitForTimeout(450);
   }
-  await p.locator('.skip').waitFor(); const t = Date.now(), shown = +(await p.locator('.hud .stat b').last().innerText()).replace(/\D/g, '');
+  await p.locator('.skip').waitFor(); const t = Date.now(), shown = +(await p.locator('.points b').innerText()).replace(/\D/g, '');
   if (out) await p.screenshot({ path: `${out}/${how}.png` });
   if (how === 'toucher') { const { x, y, width } = await p.locator('.board').boundingBox(); await p.mouse.dblclick(x + width / 2, y + width * .8); }
   if (how === 'retour') await p.getByRole('button', { name: 'Quitter la partie' }).click();
