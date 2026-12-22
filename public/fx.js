@@ -32,16 +32,22 @@ function ring(g, x, y, r, w, color, a) { if (a <= 0.01 || w <= 0) return; g.glob
 let quality = 1; // baisse d'elle-même si le téléphone peine, et reste ainsi pour la suite
 export class Fx {
   /** home : élément posé exactement sous le plateau, qui ne bouge pas quand le plateau tremble. */
-  constructor(canvas, home) { this.c = canvas; this.home = home; this.g = canvas.getContext('2d'); this.items = []; this.raf = 0; this.slow = 0; }
+  constructor(canvas, home) { this.c = canvas; this.home = home; this.g = canvas.getContext('2d'); this.items = []; this.raf = 0; this.slow = 0; this.until = 0; this.last = 0; canvas.style.visibility = 'hidden'; }
   add(delay, dur, draw, light = false) {
-    this.items.push({ t0: performance.now() + Math.max(0, delay), dur, draw, light });
-    this.raf ||= requestAnimationFrame(t => { this.last = t; this.frame(t); });
+    const now = performance.now(), t0 = now + Math.max(0, delay);
+    this.items.push({ t0, dur, draw, light }); this.until = Math.max(this.until, t0 + dur);
+    if (this.raf && now - this.last > 600) { cancelAnimationFrame(this.raf); this.raf = 0; } // le téléphone a cessé d'afficher : on relance
+    if (!this.raf) { this.last = now; this.c.style.visibility = 'visible'; this.raf = requestAnimationFrame(() => this.frame()); }
+    this.dog ||= setTimeout(() => this.watch(), this.until - now + 200);
   }
-  stop() { cancelAnimationFrame(this.raf); this.raf = 0; this.items = []; this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
+  /** Garde-fou sans lien avec l'affichage : une fois le dernier effet terminé, la toile est vidée et cachée quoi qu'il arrive. */
+  watch() { const left = this.until - performance.now(); this.dog = left > 0 ? setTimeout(() => this.watch(), left + 200) : 0; if (left <= 0) this.stop(); }
+  stop() { cancelAnimationFrame(this.raf); clearTimeout(this.dog); this.raf = this.dog = this.until = 0; this.items = []; this.c.style.visibility = 'hidden'; this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
   many(n) { return Math.max(2, Math.round(n * quality)); }
-  frame(now) {
-    const dt = now - this.last; this.last = now;
-    if (dt > 0 && dt < 200) { this.slow = this.slow * 0.92 + dt * 0.08; if (this.slow > 27 && quality > 0.4) { quality -= 0.2; this.slow = 16; } }
+  frame() {
+    const now = performance.now(), gap = now - this.last, dt = Math.min(200, gap); this.last = now; this.raf = 0;
+    if (gap > 0 && gap < 1000) { // au-delà, c'est l'appli qui était en arrière-plan
+      this.slow = this.slow * 0.92 + dt * 0.08; if (this.slow > 27 && quality > 0.4) { quality -= 0.2; this.slow = 16; } }
     const w = this.c.clientWidth, hgt = this.c.clientHeight, dpr = Math.min(devicePixelRatio, quality > 0.7 ? 2 : quality > 0.5 ? 1.5 : 1), g = this.g;
     const pw = Math.round(w * dpr), ph = Math.round(hgt * dpr);
     if (this.c.width !== pw || this.c.height !== ph) { this.c.width = pw; this.c.height = ph; }
@@ -56,7 +62,7 @@ export class Fx {
       try { e.draw(g, p, (now - e.t0) / 1000); } catch (err) { e.dur = 0; console.error(err); } // un dessin raté s'arrête seul, sans figer les autres
       g.restore();
     }
-    this.raf = this.items.length ? requestAnimationFrame(t => this.frame(t)) : 0;
+    if (this.items.length) this.raf = requestAnimationFrame(() => this.frame()); else this.stop();
   }
 
   // ---------- Briques ----------

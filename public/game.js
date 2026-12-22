@@ -32,7 +32,7 @@ class Game {
     this.onpop = () => { history.pushState({ game: 1 }, ''); this.quit(); };
     addEventListener('popstate', this.onpop);
     this.finish = r => {
-      clearTimeout(this.hint); this.fx.stop(); this.dead = true;
+      clearTimeout(this.hint); clearTimeout(this.rest); this.fx.stop(); this.dead = true;
       removeEventListener('popstate', this.onpop); $('#game').removeEventListener('click', this.onskip); history.back();
       $('#game').hidden = true; $('#game').replaceChildren(); done(r);
     };
@@ -115,7 +115,7 @@ class Game {
     } else if (this.b.cells[this.cur]) this.tool ? this.hit(this.cur) : this.select(this.sel === this.cur ? null : this.cur);
   }
   async trySwap(a, z) {
-    this.select(null); this.drag = null;
+    this.select(null); this.drag = null; if (!this.busy) this.tidy();
     if (this.busy || z < 0 || z >= W * H || !Board.adjacent(a, z)) return;
     const p = this.els.get(this.b.cells[a]?.id), q = this.els.get(this.b.cells[z]?.id);
     if (!p || !q) return;
@@ -468,6 +468,7 @@ class Game {
     let n = 0; const text = tr(t), el = h('.banner', { role: 'img', 'aria-label': t }, h('span', {}, text.split(' ').map(w => h('span.word', {}, [...w].map(c => h('b', { style: `--n:${n++}` }, raw(c)))))));
     this.stage.querySelector('.banner')?.remove(); this.stage.append(el); setTimeout(() => el.remove(), 1200);
   }
+<<<<<<< HEAD
   /** Entoure d'un trait doré les bonbons qui vont s'aligner et celui à déplacer. */
   frame([a, z]) {
     const c = this.b.clone(1), was = new Set(c.cells.filter(Boolean).map(p => p.id)), s = c.swap(a, z)?.find(x => x.type === 'clear'); if (!s) return;
@@ -478,6 +479,19 @@ class Game {
   }
   armHint() {
     clearTimeout(this.hint); this.halo?.remove();
+=======
+  /** Plateau au repos : retire toute image ou animation qui serait restée accrochée. */
+  tidy() {
+    const live = new Set(this.els.values());
+    this.stage.querySelectorAll('.piece,.flyer').forEach(el => {
+      if (!live.has(el)) return el.remove();
+      el.style.zIndex = '';
+      for (const x of [el, el.firstChild]) x.getAnimations?.().forEach(a => a.animationName || a.cancel()); // sauf l'indice, animé par la feuille de style
+    });
+  }
+  armHint() {
+    clearTimeout(this.hint); clearTimeout(this.rest); this.rest = setTimeout(() => this.busy || this.dead || this.tidy(), 900);
+>>>>>>> main
     if (!S.opts.hint) return;
     this.hint = setTimeout(() => {
       if (this.busy || this.dead) return;
