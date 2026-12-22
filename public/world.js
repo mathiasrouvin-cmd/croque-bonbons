@@ -26,7 +26,7 @@ export const toolOf = n => ({ 10: 'shuffle', 0: 'hammer' })[n % PER] ?? null;
 /** Niveau où chaque nouveauté apparaît, avec son conseil. */
 export const NEWS = {
   special: [2, 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.'],
-  jelly: [4, 'La gelée rose disparaît quand tu détruis le bonbon posé dessus.'],
+  jelly: [4, 'La gelée turquoise disparaît quand tu détruis le bonbon posé dessus.'],
   crates: [7, 'Les caramels se cassent quand tu fais un alignement juste à côté.'],
   cherries: [10, 'Vide les cases sous la cerise pour la faire tomber tout en bas.'],
   choco: [13, 'Casse le chocolat en faisant un alignement à côté. Si tu n\'en casses pas pendant un coup, il s\'étend !'],

@@ -39,7 +39,7 @@ orange|orange
 citron|lemon
 pomme|apple
 myrtille|blueberry
-raisin|grape
+framboise|raspberry
 Crée {} bonbons rayés|Make {} striped candies
 Crée {} bonbon rayé|Make {} striped candy
 Crée {} bonbons explosifs|Make {} explosive candies
@@ -89,7 +89,7 @@ Un L ou un T donne un bonbon explosif : une petite bombe qui souffle tout autour
 Échange deux bonbons spéciaux entre eux pour un effet géant.|Swap two special candies together for a giant effect.
 Forme un carré de 4 : le bonbon-hélice s'envole vers la case la plus utile. Échange-le avec un rayé ou un explosif pour qu'il l'emporte !|Make a square of 4: the propeller candy flies to the most useful square. Swap it with a striped or explosive one and it carries it along!
 Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.|Line up 4 candies to make a striped one that clears a whole line.
-La gelée rose disparaît quand tu détruis le bonbon posé dessus.|Pink jelly disappears when you destroy the candy on top.
+La gelée turquoise disparaît quand tu détruis le bonbon posé dessus.|Turquoise jelly disappears when you destroy the candy on top.
 Les caramels se cassent quand tu fais un alignement juste à côté.|Toffees break when you make a match right next to them.
 Vide les cases sous la cerise pour la faire tomber tout en bas.|Clear the squares under the cherry to drop it to the bottom.
 Casse le chocolat en faisant un alignement à côté. Si tu n'en casses pas pendant un coup, il s'étend !|Break chocolate by matching next to it. If you break none during a move, it spreads!

@@ -229,7 +229,7 @@ dialog h2{font-size:30px;margin-inline:34px}.close{position:absolute;right:8px;t
 .cell{background:#a5b2e0;box-shadow:0 0 0 .6px #a5b2e0}.cell::before{content:"";position:absolute;inset:1px;border-radius:14%;background:#b3bfe9}
 .rim{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)));border-radius:3px;background:#f39a1f;box-shadow:0 0 0 3px #f39a1f}
 #game .stage{background:none;box-shadow:none}#game .board{clip-path:inset(-3px -10px -10px)}#game .board.aim{clip-path:none}
-.jelly.j1{background:#ff8cc4;box-shadow:0 0 0 .6px #ff8cc4,inset 0 0 0 1px #ffa9d3}.jelly.j2{background:#d6297f;box-shadow:0 0 0 .6px #d6297f,inset 0 0 0 1px #e8559c}
+.jelly.j1{background:#7ff0da;box-shadow:0 0 0 .6px #7ff0da,inset 0 0 0 1px #b4fbec}.jelly.j2{background:#12a08c;box-shadow:0 0 0 .6px #12a08c,inset 0 0 0 1px #45c3b1}
 .piece i{inset:4%}.piece i[class^="p-11"]{inset:0}
 .halo{position:absolute;inset:0;z-index:4;pointer-events:none;filter:drop-shadow(0 0 2px #b35a00) drop-shadow(0 0 5px #fff3a0)}.halo b{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)));border:0 solid #fff27a}
 .halo .t{border-top-width:3px}.halo .d{border-bottom-width:3px}.halo .l{border-left-width:3px}.halo .r{border-right-width:3px}

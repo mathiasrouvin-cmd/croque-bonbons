@@ -1,9 +1,9 @@
 // Toutes les illustrations sont des SVG dessinés ici.
 // Cinq couleurs très éloignées ; l'orange, trop proche du rouge et du jaune, n'est plus tiré par les niveaux.
-export const COLORS = ['#ee1c2e', '#b92be8', '#ffc107', '#17b52b', '#1668ff', '#ff7a0a'];
-const LIGHT = ['#ff6b72', '#e088ff', '#ffe168', '#5fe06a', '#62a4ff', '#ffb067'];
-const DARK = ['#a30718', '#7a0f9e', '#d07a00', '#067518', '#0a3cab', '#b84a00'];
-export const NAMES = ['fraise', 'raisin', 'citron', 'pomme', 'myrtille', 'orange'];
+export const COLORS = ['#ee1c2e', '#ff4fc8', '#ffc107', '#17b52b', '#1668ff', '#ff7a0a'];
+const LIGHT = ['#ff6b72', '#ff9be2', '#ffe168', '#5fe06a', '#62a4ff', '#ffb067'];
+const DARK = ['#a30718', '#b3128a', '#d07a00', '#067518', '#0a3cab', '#b84a00'];
+export const NAMES = ['fraise', 'framboise', 'citron', 'pomme', 'myrtille', 'orange'];
 const SHAPE = [ // formes pleines, de même poids à l'œil
   'M50 90C20 68 9 50 11 33 14 14 38 9 50 24 62 9 86 14 89 33 91 50 80 68 50 90Z',
   'M43 11Q50 7 57 11L82 26Q88 30 88 37V63Q88 70 82 74L57 89Q50 93 43 89L18 74Q12 70 12 63V37Q12 30 18 26Z',
@@ -45,7 +45,7 @@ const egg = hp => svg(`<path d="M50 7C74 7 87 38 87 59A37 34 0 0 1 13 59C13 38 2
 const net = k => svg(`<rect x="6" y="6" width="88" height="88" rx="16" fill="#ffffff30" stroke="#5b2140" stroke-width="12"/><path d="M33 8V92M67 8V92" stroke="#5b2140" stroke-width="9"/><rect x="6" y="6" width="88" height="88" rx="16" fill="none" stroke="${k > 1 ? '#ffd02e' : '#fff'}" stroke-width="6"/><path d="M33 8V92M67 8V92" stroke="${k > 1 ? '#ffd02e' : '#fff'}" stroke-width="4.5"/>`);
 const fuse = () => svg('<path d="M60 26Q66 8 82 14" fill="none" stroke="#5b2140" stroke-width="6" stroke-linecap="round"/><path d="M84 3 88 11 97 13 90 19 92 28 84 23 76 28 78 19 71 13 80 11Z" fill="#ffd02e" stroke="#c4540a" stroke-width="3"/><circle cx="48" cy="60" r="33" fill="#3a1024" stroke="#fff" stroke-width="5"/>');
 const cherry = () => svg(`<path d="M32 60Q38 26 66 12Q64 38 70 58" fill="none" stroke="#3b7d1d" stroke-width="6" stroke-linecap="round"/><path d="M66 12Q90 6 94 26 74 32 66 12Z" fill="#4eb52a" stroke="#2c6d12" stroke-width="3"/><circle cx="31" cy="70" r="21" fill="#d3103c" stroke="#7d0420" stroke-width="4"/><circle cx="71" cy="70" r="21" fill="#d3103c" stroke="#7d0420" stroke-width="4"/><ellipse cx="24" cy="62" rx="7" ry="4" fill="#fff" opacity=".8" transform="rotate(-30 24 62)"/><ellipse cx="64" cy="62" rx="7" ry="4" fill="#fff" opacity=".8" transform="rotate(-30 64 62)"/>`);
-const jelly = () => svg('<rect x="6" y="6" width="88" height="88" rx="14" fill="#ff8cc4" stroke="#d6297f" stroke-width="6"/><path d="M20 22H56" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".75"/>');
+const jelly = () => svg('<rect x="6" y="6" width="88" height="88" rx="14" fill="#6fe3cf" stroke="#0f9a86" stroke-width="6"/><path d="M20 22H56" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".75"/>');
 const star = on => svg(`<path d="${SHAPE[2]}" fill="${on ? '#ffd02e' : '#00000026'}" stroke="${on ? '#d08f00' : '#00000022'}" stroke-width="6" stroke-linejoin="round"/>`);
 const coin = () => svg('<circle cx="50" cy="50" r="42" fill="#ffc31f" stroke="#b87900" stroke-width="6"/><circle cx="50" cy="50" r="28" fill="none" stroke="#b87900" stroke-width="4" opacity=".6"/><path d="M50 32 56 45 70 46 59 55 63 69 50 61 37 69 41 55 30 46 44 45Z" fill="#fff3b8"/>');
 const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
