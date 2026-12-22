@@ -1,8 +1,10 @@
 // Moteur match-3 pur (sans DOM) : partagé par le jeu, le générateur de niveaux et les tests.
-// Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE ou CHERRY ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
+// Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE, CHERRY ou CHOCO ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
 export const W = 8, H = 8;
-export const BOMB = 10, CRATE = 11, CHERRY = 12;
+export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13;
 const isColor = c => c < 10;
+export const isBlock = p => p.c === CRATE || p.c === CHOCO; // ne s'échange pas, se casse par à-coups
+const MADE = { h: 'r', v: 'r', w: 'w', f: 'f', b: 'b' }; // bonbon créé -> commande : rayé, emballé, hélice, bombe
 
 export function rng(seed) {
   let a = seed >>> 0;
@@ -15,7 +17,8 @@ export function rng(seed) {
 }
 
 /* Niveau : { colors, moves, mask?: string[8] ('.' = trou), jelly?: string[8] ('1'/'2'),
-   crates?: string[8] ('1'/'2'), cherries?: n, goals: { score?, collect?: {c:n}, jelly?, crates?, cherries? } } */
+   crates?: string[8] ('1'/'2'), choco?: string[8] ('1'), cherries?: n,
+   goals: { collect?: {c:n}, special?: {r|w|f|b: n}, jelly?, crates?, choco?, cherries? } }. Le score ne sert qu'aux étoiles. */
 export class Board {
   constructor(level, seed = 1) {
     this.level = level;
@@ -25,6 +28,7 @@ export class Board {
     this.moves = level.moves;
     this.collected = Array(6).fill(0);
     this.cherriesDone = 0;
+    this.made = { r: 0, w: 0, f: 0, b: 0 };
     this.hole = Array.from({ length: W * H }, (_, i) => level.mask?.[(i / W) | 0]?.[i % W] === '.');
     this.jelly = Array.from({ length: W * H }, (_, i) =>
       this.hole[i] ? 0 : +(level.jelly?.[(i / W) | 0]?.[i % W] ?? 0) || 0);
@@ -32,6 +36,7 @@ export class Board {
     for (let i = 0; i < W * H; i++) {
       const hp = +(level.crates?.[(i / W) | 0]?.[i % W] ?? 0) || 0;
       if (hp && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: CRATE, s: null, hp };
+      else if (+level.choco?.[(i / W) | 0]?.[i % W] && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: CHOCO, s: null, hp: 1 };
     }
     this.placeCherries();
     let tries = 0;
@@ -127,7 +132,7 @@ export class Board {
   canSwap(a, b) {
     if (!Board.adjacent(a, b)) return false;
     const p = this.cells[a], q = this.cells[b];
-    if (!p || !q || p.c === CRATE || q.c === CRATE) return false;
+    if (!p || !q || isBlock(p) || isBlock(q)) return false;
     if (this.isCombo(p, q)) return true;
     this.cells[a] = q; this.cells[b] = p;
     const ok = (isColor(q.c) && this.makesRun(a, q.c)) || (isColor(p.c) && this.makesRun(b, p.c));
@@ -162,9 +167,32 @@ export class Board {
     this.moves--;
     this.cells[a] = q; this.cells[b] = p;
     const steps = [this.snapshot({ type: 'swap' })];
+    this.chocoHit = false;
+    this.cascadeAll(steps, a, b, p, q);
+    return steps;
+  }
+
+  cascadeAll(steps, a, b, p, q) {
     if (this.isCombo(p, q)) this.combo(a, b, steps);
     this.cascade(steps, [b, a]);
-    return steps;
+    if (!this.chocoHit && !this.won()) this.spread(steps);
+  }
+  /** Chocolat : si aucun carré n'a été cassé pendant le coup, il recouvre un bonbon voisin. */
+  spread(steps) {
+    const to = new Set();
+    this.cells.forEach((p, i) => {
+      if (p?.c !== CHOCO) return;
+      for (const j of this.sides(i)) { const q = this.cells[j]; if (q && isColor(q.c) && !q.s) to.add(j); }
+    });
+    if (!to.size) return;
+    const i = [...to][(this.rand() * to.size) | 0], id = this.cells[i].id;
+    this.cells[i] = { id, c: CHOCO, s: null, hp: 1 };
+    steps.push(this.snapshot({ type: 'spread' }));
+    if (!this.findMoves(true).length) this.shuffle(steps);
+  }
+  sides(i) {
+    const x = i % W;
+    return [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W].filter(j => j >= 0 && j < W * H);
   }
 
   combo(a, b, steps) {
@@ -216,8 +244,8 @@ export class Board {
     const wrap = i => { fx.push({ t: 'w', i, r: 1 }); this.around(i, 1).forEach(add); };
     for (let n = 0; n < queue.length || flights.length;) {
       if (n === queue.length) { // les hélices choisissent leur cible en dernier, parmi ce qui reste
-        const f = flights.shift(), x = f.i % W;
-        for (const j of [x ? f.i - 1 : -1, x < W - 1 ? f.i + 1 : -1, f.i - W, f.i + W]) if (j >= 0 && j < W * H) add(j);
+        const f = flights.shift();
+        this.sides(f.i).forEach(add);
         const to = this.target(seen);
         fx.push({ t: 'f', i: f.i, to, as: f.as ?? null });
         if (to < 0) continue;
@@ -242,7 +270,7 @@ export class Board {
     for (const i of seen) {
       const p = this.cells[i];
       if (this.hole[i] || !p) continue;
-      if (p.c === CRATE) { crates.add(i); continue; }
+      if (isBlock(p)) { crates.add(i); continue; }
       if (p.c === CHERRY) continue;
       if (p.c < 6) this.collected[p.c]++;
       this.cells[i] = null;
@@ -251,14 +279,14 @@ export class Board {
       if (this.jelly[i]) { this.jelly[i]--; this.score += 50 * mult; }
     }
     for (const i of splash ?? []) {
-      const x = i % W;
-      for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
-        if (j >= 0 && j < W * H && this.cells[j]?.c === CRATE) crates.add(j);
+      for (const j of this.sides(i)) if (this.cells[j] && isBlock(this.cells[j])) crates.add(j);
     }
     for (const i of crates) {
       this.score += 40 * mult;
+      if (this.cells[i].c === CHOCO) this.chocoHit = true;
       if (--this.cells[i].hp <= 0) this.cells[i] = null;
     }
+    for (const g of creates) this.made[MADE[g.make]]++;
     for (const g of creates) this.cells[g.at] = g.make === 'b' ? this.piece(BOMB) : this.piece(g.c, g.make);
     // direct : cases touchées d'emblée (les autres le sont par un effet) ; made : fusions en bonbon spécial
     steps.push(this.snapshot({ type: 'clear', fx, gain: this.score - before, removed, mult, at: [...hit][0],
@@ -273,6 +301,7 @@ export class Board {
       let v = 1, up = i - W;
       while (up >= 0 && this.hole[up]) up -= W;
       if (p.c === CRATE) v = g.crates ? 8 : 3;
+      else if (p.c === CHOCO) v = 8;
       else if (this.jelly[i]) v = g.jelly ? 7 : 2;
       else if ((g.collect?.[p.c] ?? 0) > this.collected[p.c]) v = 5;
       if (up >= 0 && this.cells[up]?.c === CHERRY) v += 6;
@@ -355,8 +384,8 @@ export class Board {
 
   goals() {
     const g = this.level.goals || {}, out = [];
-    if (g.score) out.push({ k: 'score', need: g.score, have: Math.min(this.score, g.score) });
     for (const [c, n] of Object.entries(g.collect || {})) out.push({ k: 'c' + c, need: n, have: Math.min(n, this.collected[c]) });
+    for (const [s, n] of Object.entries(g.special || {})) out.push({ k: 's' + s, need: n, have: Math.min(n, this.made[s]) });
     const left = (k, now, total) => out.push({ k, need: total, have: total - now });
     if (g.jelly) {
       this.jellyTotal ??= this.jelly.reduce((a, b) => a + b, 0);
@@ -366,6 +395,11 @@ export class Board {
       const now = this.cells.filter(p => p?.c === CRATE).length;
       this.crateTotal ??= now;
       left('crates', now, this.crateTotal);
+    }
+    if (g.choco) { // le total grandit avec le chocolat : il faut tout retirer
+      const now = this.cells.filter(p => p?.c === CHOCO).length;
+      this.chocoTotal = Math.max(this.chocoTotal ?? 0, now);
+      left('choco', now, this.chocoTotal);
     }
     if (g.cherries) out.push({ k: 'cherries', need: g.cherries, have: this.cherriesDone });
     return out;
@@ -401,7 +435,7 @@ export class Board {
   clone(seed) {
     const b = Object.create(Board.prototype);
     Object.assign(b, this, {
-      rand: rng(seed), collected: [...this.collected], jelly: [...this.jelly],
+      rand: rng(seed), collected: [...this.collected], made: { ...this.made }, jelly: [...this.jelly],
       cells: this.cells.map(p => (p ? { ...p } : null)),
     });
     return b;
