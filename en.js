@@ -124,6 +124,7 @@ On mélange !|Shuffling!
 Boum !|Boom!
 Doux !|Lovely!
 Délicieux !|Delicious!
+Supernova !|Supernova!
 Divin !|Divine!
 {} coups : +{}|{} moves: +{}
 {} coup : +{}|{} move: +{}
