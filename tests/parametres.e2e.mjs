@@ -49,7 +49,7 @@ async function english() {
   const p = await page({ guest: { coins: 100, gift: null, hammer: 1, shuffle: 0, progress: pr } }); await p.goto(url); await nav(p, 5);
   await p.getByRole('button', { name: 'Langue' }).click(); await p.getByRole('button', { name: 'English' }).click(); await p.locator('#nav').getByText('Settings').waitFor(); await nav(p, 5); await shot(p, 'anglais');
   for (const i of [1, 2, 3, 4, 5, 0]) { await nav(p, i); await p.waitForTimeout(250); }
-  await p.click('.node.now'); await p.getByRole('button', { name: 'Got it' }).click(); await shot(p, 'anglais-niveau'); await p.getByRole('button', { name: 'Play' }).click(); await p.waitForTimeout(500); await shot(p, 'anglais-partie'); await p.locator('[data-k=shuffle]').click(); await p.getByRole('button', { name: 'Leave the game' }).click(); await p.locator('.mbtns').getByText('Leave').click();
+  await p.click('.node.now'); await shot(p, 'anglais-niveau'); await p.getByRole('button', { name: 'Play' }).click(); await p.waitForTimeout(500); await shot(p, 'anglais-partie'); await p.locator('[data-k=shuffle]').click(); await p.getByRole('button', { name: 'Leave the game' }).click(); await p.locator('.mbtns').getByText('Leave').click();
   const m = new Set(await p.evaluate(() => [...missing]));
   await p.evaluate(([k, a]) => { const s = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...s, token: a.token, me: a.me })); }, [KEY, acc]); await p.reload();
   await nav(p, 2); for (const t of ['Members', 'Duels', 'Chat', 'Raid']) { await p.getByRole('tab', { name: t }).click(); await p.waitForTimeout(150); if (t === 'Chat') { await p.locator('.msgs').getByText('Boutique', { exact: true }).waitFor(); await shot(p, 'anglais-chat'); } }
