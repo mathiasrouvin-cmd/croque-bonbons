@@ -31,8 +31,9 @@ const DUO = [];
   for (let c = 0; c < CHAPTERS.length; c++) {
     if (c < NEW_FROM) { DUO.push([]); continue; }
     const known = STARS.filter(k => !FRESH.includes(k) || FRESH.indexOf(k) < c - NEW_FROM), like = LIKES[placeOf(c)], old = k => c - seen[k] + (like.includes(k) ? 3 : 0) - (DUO[c - 1].includes(k) ? 99 : 0);
-    const draw = not => known.filter(k => !not.includes(k)).sort((a, b) => old(b) - old(a) || STARS.indexOf(a) - STARS.indexOf(b))[0];
-    const a = FRESH[c - NEW_FROM] ?? draw([]), b = draw([a, ...(FRESH[c - NEW_FROM] ? FRESH : [])]) ?? draw([a]); seen[a] = seen[b] = c; DUO.push([a, b]);
+    const twice = (a, k) => 30 * DUO.filter(d => d.includes(a) && d.includes(k)).length; // un duo déjà vu ne revient pas de sitôt
+    const draw = (not, a) => known.filter(k => !not.includes(k)).sort((x, y) => old(y) - twice(a, y) - old(x) + twice(a, x) || STARS.indexOf(x) - STARS.indexOf(y))[0];
+    const a = FRESH[c - NEW_FROM] ?? draw([]), b = draw([a, ...(FRESH[c - NEW_FROM] ? FRESH : [])], a) ?? draw([a], a); seen[a] = seen[b] = c; DUO.push([a, b]);
   }
 }
 /** [vedette, second bloc] du chapitre. */

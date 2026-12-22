@@ -118,7 +118,7 @@ async function doSync() {
     while (S.pending.length) {
       const x = S.pending[0];
       let me;
-      try { me = await call('submit_level', { p_level: x.level, p_score: x.score }); }
+      try { me = await call('submit_level', { p_level: x.level, p_score: Math.min(x.score, 400000) }); }
       catch (e) { if (e instanceof NetError || S.token !== token) throw e; } // refus définitif : on passe au suivant
       if (S.token !== token) return;
       S.pending.shift();

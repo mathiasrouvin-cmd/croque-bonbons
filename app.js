@@ -113,6 +113,7 @@ async function start(n) {
   S.streak = r?.won ? (S.streak ?? 0) + 1 : 0; save(); // quitter la partie casse aussi la série
   if (!r) return go('map');
   if (!r.won) { go('map'); if (await modal('Raté…', h('p.center', {}, 'Ce niveau t\'a résisté. Une autre disposition t\'attend.'), [{ label: 'Carte', value: false, kind: 'ghost' }, { label: 'Réessayer', value: true }])) start(n); return; }
+  r.score = Math.min(r.score, 400000); // plafond du serveur : une partie exceptionnelle doit rester acquise
   const st = starsFor(n, r.score), before = progress()[n]?.stars ?? 0, bonus = progress()[n] ? 0 : bonusOf(n), won = progress()[n] ? null : toolOf(n);
   await finishLevel(n, r.score); go('map');
   for (let k = 0; k < st; k++) play('star', k);
