@@ -2,8 +2,8 @@
 # Construit croque-bonbons.apk dans un dossier neuf. Requiert un JDK 17+ et ANDROID_HOME (platforms/android-34, build-tools/34.0.0).
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION_CODE="${VERSION_CODE:-3}"
-VERSION_NAME="${VERSION_NAME:-1.2.0}"
+VERSION_CODE="$(node -p "require('../public/version.json').code")"
+VERSION_NAME="$(node -p "require('../public/version.json').name")"
 BT="$ANDROID_HOME/build-tools/34.0.0"
 JAR="$ANDROID_HOME/platforms/android-34/android.jar"
 KEY="${KEYSTORE:-$PWD/release.keystore}"

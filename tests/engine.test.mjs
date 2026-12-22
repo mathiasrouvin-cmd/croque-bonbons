@@ -23,6 +23,39 @@ test('4 alignés = rayé, 5 = bombe, L = emballé', () => {
   assert.equal(made([[0, 5], [1, 5], [3, 5], [4, 5], [10, 5]], 10, 2).c, BOMB);
   assert.equal(made([[0, 5], [1, 5], [10, 5], [18, 5], [3, 5]], 3, 2).s, 'w');
 });
+const clearOf = steps => steps.find(x => x.type === 'clear');
+const flights = s => s.fx.filter(f => f.t === 'f');
+test('un carré de 4 donne une hélice', () => {
+  const s = clearOf(setup([[0, 5], [1, 5], [8, 5], [17, 5]]).swap(17, 9));
+  assert.deepEqual([s.cells[9].c, s.cells[9].s], [5, 'f']);
+  assert.equal(s.cells[0], null);
+});
+test('une ligne de 4, un L et une bombe restent prioritaires sur le carré', () => {
+  const made = (over, a, z) => clearOf(setup(over).swap(a, z)).cells[z];
+  assert.equal(made([[0, 5], [1, 5], [3, 5], [8, 5], [9, 5], [10, 5]], 10, 2).s, 'v');
+  assert.equal(made([[0, 5], [1, 5], [9, 5], [10, 5], [18, 5], [3, 5]], 3, 2).s, 'w');
+  assert.equal(made([[0, 5], [1, 5], [3, 5], [4, 5], [9, 5], [10, 5]], 10, 2).c, BOMB);
+  assert.equal(made([[0, 5], [1, 5], [8, 5], [9, 5], [10, 5]], 10, 2).s, 'f'); // 3 alignés + carré
+});
+test('l\'hélice vise l\'objectif du niveau', () => {
+  const b = new Board({ colors: 5, moves: 9, goals: { crates: true } }, 1);
+  for (let i = 0; i < 64; i++) b.cells[i] = b.piece(((i % W) + 2 * ((i / W) | 0)) % 5);
+  b.cells[0] = b.piece(5, 'f'); b.cells[1] = b.piece(5); b.cells[10] = b.piece(5);
+  b.cells[63] = { id: 999, c: CRATE, s: null, hp: 1 };
+  const s = clearOf(b.swap(10, 2));
+  assert.equal(flights(s)[0].to, 63); assert.equal(s.cells[63], null);
+  assert.equal(s.cells[8], null); // les voisines du décollage partent aussi
+});
+test('combinaisons d\'hélices', () => {
+  const go = (p, q) => clearOf(setup([[27, ...p], [28, ...q]]).swap(27, 28));
+  const three = flights(go([5, 'f'], [4, 'f']));
+  assert.equal(three.length, 3); assert.equal(new Set(three.map(f => f.to)).size, 3);
+  for (const as of ['h', 'v', 'w']) for (const s of [go([5, 'f'], [4, as]), go([4, as], [5, 'f'])]) {
+    const [f] = flights(s); assert.equal(flights(s).length, 1); assert.equal(f.as, as);
+    assert.ok(s.fx.some(e => e.t === as && e.i === f.to)); assert.equal(s.cells[f.to], null);
+  }
+  const b = go([BOMB], [3, 'f']); assert.ok(flights(b).length > 5); assert.equal(b.cells.filter(p => p?.c === 3).length, 0);
+});
 test('deux bombes vident le plateau', () => {
   const s = setup([[0, BOMB], [1, BOMB]]).swap(0, 1);
   assert.equal(s.find(x => x.type === 'clear').cells.filter(Boolean).length, 0);

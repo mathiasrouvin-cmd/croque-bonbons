@@ -15,7 +15,7 @@ npm start          # http://localhost:3000, base stockée dans data/
 
 **Option A : Supabase + hébergement statique** (configuration actuelle)
 1. La base est installée sur le projet Supabase `croque-bonbons` avec les fichiers de `supabase/migrations/`, dans l'ordre. Pour un autre projet : les exécuter, puis changer `public/config.js`.
-2. Le site est servi par GitHub Pages (https://mathiasrouvin-cmd.github.io/croque-bonbons/) depuis la branche `gh-pages`. Pour le mettre à jour : `git subtree push --prefix=public origin gh-pages`.
+2. Le site est servi par GitHub Pages (https://mathiasrouvin-cmd.github.io/croque-bonbons/) depuis la branche `gh-pages`. Pour le mettre à jour : voir « Publier une version ».
 
 ### Activer la connexion Google
 Le bouton est toujours visible dans le profil ; il fonctionne une fois ces réglages faits, sans reconstruire l'APK.
@@ -29,6 +29,13 @@ Le bouton est toujours visible dans le profil ; il fonctionne une fois ces régl
 
 `ANDROID_HOME=… android/build-apk.sh` produit `android/build/<version>-<heure>/croque-bonbons.apk`. Conserver `android/release.keystore`
 (non versionné) : sans elle, impossible de publier une mise à jour installable par-dessus. Pour une vraie publication, définir `KEYSTORE_PASS`.
+
+## Publier une version
+
+1. Dans `public/version.json`, augmenter `code`, changer `name` et décrire les nouveautés dans `news`.
+2. `android/build-apk.sh`, puis `tools/publier.sh android/build/<version>-<heure>/croque-bonbons.apk` : met le site et l'APK en ligne sur la branche `gh-pages`.
+
+Au lancement, l'appli compare son `version.json` à celui du site et propose la mise à jour (à partir de la 1.3.0).
 
 ## Structure
 

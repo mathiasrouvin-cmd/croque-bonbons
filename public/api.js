@@ -53,7 +53,7 @@ async function enter(r, create) {
 }
 
 // ---------- Google (Supabase Auth, flux PKCE) ----------
-const inApp = typeof location !== 'undefined' && location.hostname === 'appassets.androidplatform.net';
+export const inApp = typeof location !== 'undefined' && location.hostname === 'appassets.androidplatform.net';
 const authApi = path => fetch(API_URL + '/auth/v1/' + path, { headers: { apikey: API_KEY }, signal: AbortSignal.timeout(10000) });
 let ready;
 export const hasGoogle = () => !!API_KEY && !S.server;

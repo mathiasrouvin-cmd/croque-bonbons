@@ -53,7 +53,7 @@ export function serve(db) {
           return send(400, JSON.stringify({ message: e.code === 'P0001' ? e.message : 'Requête invalide.' }), undefined, CORS);
         }
       }
-      if (path === '/config.js') return send(200, "export const API_URL = '', API_KEY = '', SOLO_ONLY = false;", TYPES['.js'], { 'cache-control': 'no-cache' });
+      if (path === '/config.js') return send(200, "export const API_URL = '', API_KEY = '', SITE = '', SOLO_ONLY = false;", TYPES['.js'], { 'cache-control': 'no-cache' });
       const file = normalize(join(PUB, path === '/' ? 'index.html' : path));
       if (!file.startsWith(PUB + sep)) return send(403, '');
       send(200, await readFile(file), TYPES[extname(file)] ?? 'application/octet-stream', { 'cache-control': 'no-cache' });
