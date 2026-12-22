@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Board, BOMB, CHERRY, CRATE, CHOCO, ARENA, W, rng } from '../public/engine.js';
+import { Board, BOMB, CHERRY, CRATE, CHOCO, EGG, ARENA, W, rng } from '../public/engine.js';
 import { LEVELS } from '../public/levels.js';
+import { PER, TOTAL, CHAPTERS, NEWS, hardOf, encode, decode } from '../public/world.js';
 
 const L = { colors: 5, moves: 20, goals: {} };
 /** Construit un plateau depuis un dessin ; le reste est un damier sans alignement. */
@@ -91,14 +92,56 @@ test('même graine = même partie', () => {
   const run = () => { const b = new Board(ARENA, 42); while (b.moves) b.swap(...b.findMoves()[0]); return b.score; };
   assert.equal(run(), run());
 });
-test('les 60 niveaux se jouent sans jamais se bloquer', () => {
-  assert.equal(LEVELS.length, 60);
+test('sucre filé : immobile, puis libéré par un alignement', () => {
+  const b = withGoals({ cages: true }, [[0, 5], [1, 5], [10, 5]]); b.cells[0].k = 1; b.cagesTotal = undefined; b.goals();
+  assert.equal(b.swap(0, 8), null);
+  const id = b.cells[0].id; b.swap(10, 2);
+  const p = b.cells.find(p => p?.id === id); assert.ok(!p?.k); assert.ok(b.won());
+});
+test('œuf surprise : laisse un bonbon spécial', () => {
+  const b = withGoals({ eggs: true }, [[0, 5], [1, 5], [10, 5], [8, EGG]]); b.cells[8].hp = 1; b.eggsTotal = undefined; b.goals();
+  const s = clearOf(b.swap(10, 2)); assert.ok(s.cells[8].s); assert.ok(b.goals().find(g => g.k === 'eggs').have === 1);
+});
+test('pétard : explose à zéro, rallongé par les coups achetés', () => {
+  const b = withGoals({ timers: true }, [[0, 5], [1, 5], [10, 5], [63, 0]]); b.cells[63].t = 1; b.timersTotal = undefined; b.goals();
+  const s = b.swap(10, 2), lit = () => b.cells.find(p => p?.t != null);
+  assert.ok(lit()); assert.ok(b.boom && s.at(-1).boom && !b.won()); b.extend(5); assert.ok(!b.boom); assert.equal(lit().t, 5);
+});
+test('caméléon : alterne entre deux couleurs', () => {
+  const b = new Board({ ...L, goals: { collect: { 0: 99 } }, cham: Array(8).fill('00000000').with(7, '00000001') }, 5), p = b.cells[63], { c, m } = p;
+  assert.notEqual(c, m); const s = b.swap(...b.findMoves()[0]); const f = s.find(x => x.type === 'flip');
+  const q = f.cells.find(x => x?.id === p.id); if (q) assert.deepEqual([q.c, q.m], [m, c]);
+});
+test('monde à l\'envers : la cerise sort par le haut', () => {
+  const b = new Board({ ...L, up: 1, cherries: 1, goals: { cherries: 1 } }, 3), i = b.cells.findIndex(p => p?.c === CHERRY);
+  assert.ok(i >= 56); [b.cells[i], b.cells[i % W]] = [b.cells[i % W], b.cells[i]]; b.cascade([]); assert.equal(b.cherriesDone, 1);
+});
+test('gardien : chaque effet spécial retire un cœur, il attaque tous les 3 coups', () => {
+  const b = new Board({ ...L, boss: 9, goals: { boss: 9 } }, 4); b.cells[27] = b.piece(1, 'h'); b.cells[28] = b.piece(2, 'v');
+  b.swap(27, 28); assert.ok(b.bossHp <= 7); let hit = 0;
+  for (let k = 0; k < 2 && !b.won(); k++) hit += b.swap(...b.findMoves()[0]).filter(x => x.type === 'attack').length;
+  assert.ok(b.won() || hit === 1);
+});
+test('série de victoires : bonbons spéciaux offerts au départ', () => {
+  assert.equal(new Board({ ...L, gift: 3 }, 8).cells.filter(p => p.s).length, 3);
+});
+test('aventure : chapitres, nouveautés et gardiens au bon endroit', () => {
+  assert.equal(LEVELS.length, TOTAL); assert.ok(TOTAL >= 2000); assert.equal(new Set(CHAPTERS).size, CHAPTERS.length);
+  const field = { special: 'special', jelly: 'jelly', crates: 'crates', cherries: 'cherries', choco: 'choco', boss: 'boss', cage: 'cages', eggs: 'eggs', cham: 'cham', up: 'up', timers: 'timers' };
+  LEVELS.forEach((lv, i) => {
+    const n = i + 1; assert.deepEqual(decode(encode(lv)), lv);
+    assert.equal(!!lv.boss, hardOf(n) === 3, 'gardien ' + n); assert.ok(Object.keys(lv.goals).length <= 4 && !('score' in lv.goals), 'objectifs ' + n);
+    assert.ok(lv.moves >= 9 && lv.moves <= 36 && lv.stars[0] < lv.stars[1], 'réglages ' + n);
+    for (const [k, [first]] of Object.entries(NEWS)) { const on = !!(lv[field[k]] ?? lv.goals[field[k]]); if (n === first) assert.ok(on, k); if (n < first) assert.ok(!on, `${k} avant l'heure au niveau ${n}`); }
+  });
+  assert.equal(new Set(LEVELS.map(l => JSON.stringify(encode(l)))).size, TOTAL); assert.equal(PER, 20);
+});
+test('tous les niveaux démarrent, et un sur quatre est joué jusqu\'au bout sans blocage', () => {
   LEVELS.forEach((lv, n) => {
     const b = new Board(lv, n + 1), r = rng(n);
     b.goals().forEach(g => assert.ok(g.need > 0, `objectif vide au niveau ${n + 1}`));
-    stable(b);
-    while (b.moves) { const m = b.findMoves(); assert.ok(b.swap(...m[(r() * m.length) | 0])); stable(b); }
+    stable(b); if (n % 4) return;
+    while (b.moves && !b.boom) { const m = b.findMoves(); assert.ok(b.swap(...m[(r() * m.length) | 0])); stable(b); }
     b.finale(); stable(b);
-    assert.ok(lv.stars[0] < lv.stars[1]);
   });
 });

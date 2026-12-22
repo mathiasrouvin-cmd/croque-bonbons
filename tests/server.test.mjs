@@ -74,6 +74,10 @@ test('raid : quota, dégâts partagés, boss vaincu, coffre unique', async () =>
   await fails(call('raid_start', 'Alice'), /3 attaques/);
   assert.equal((await call('leaderboard', 'Bob')).guilds[0].damage, 67000);
 });
+test('prime de première réussite : même règle côté serveur et côté jeu', async () => {
+  const { rows } = await db.query('select id, game.level_bonus(id) as b from game.levels order by id'), { bonusOf } = await import('../public/world.js'), { LEVELS } = await import('../public/levels.js');
+  assert.equal(rows.length, LEVELS.length); rows.forEach(r => assert.equal(r.b, bonusOf(r.id), 'niveau ' + r.id));
+});
 test('duel : même graine, score caché, gagnant payé', async () => {
   await call('duel_create', 'Alice', { p_user: ID.Bob });
   await fails(call('duel_create', 'Bob', { p_user: ID.Alice }), /déjà en cours/);

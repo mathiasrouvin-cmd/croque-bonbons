@@ -1,6 +1,6 @@
 # Croque-Bonbons
 
-Jeu match-3 en PWA (60 niveaux, 5 mondes) avec comptes, guildes, raids coopératifs et duels.
+Jeu match-3 en PWA (2000 niveaux, 100 chapitres) avec comptes, guildes, raids coopératifs et duels.
 
 ## Lancer
 
@@ -40,6 +40,12 @@ du jeu (`Updates.java`, empreintes SHA-256 dans `files.txt`) : pas d'APK à réi
 Si le code Java ou le manifeste Android change, mettre `shell` égal au nouveau `code` : l'appli proposera alors le nouvel APK.
 Tests : `node tests/update.e2e.mjs` et `tests/UpdatesTest.java` (commande dans le fichier `package.json`, script `test:maj`).
 
+## Progression
+
+`public/world.js` décrit l'aventure : 100 chapitres de 20 niveaux, un gardien au dernier, des niveaux difficiles aux 7e, 13e et 17e, un niveau de repos juste après.
+Chaque nouveauté (`NEWS`) arrive seule sur un niveau facile, puis se mélange aux autres. `tools/gen-levels.mjs` dessine les niveaux et règle les coups
+pour qu'un robot atteigne la réussite visée. Pour ajouter des chapitres : compléter `CHAPTERS`, puis `node tools/gen-levels.mjs 2001-2200`, et appliquer `007_levels.sql` au serveur.
+
 ## Structure
 
 | Fichier | Rôle |
@@ -47,7 +53,7 @@ Tests : `node tests/update.e2e.mjs` et `tests/UpdatesTest.java` (commande dans l
 | `public/engine.js` | Règles du jeu, sans affichage, déterministes par graine |
 | `public/game.js`, `fx.js`, `sound.js` | Plateau et gestes ; effets sur canvas ; sons synthétisés |
 | `public/social.js`, `api.js` | Guildes, profil, classement ; synchronisation et mode hors ligne |
-| `public/levels.js` | Niveaux générés par `npm run levels` (difficulté mesurée par un robot) |
+| `public/levels.js` | Niveaux générés par `npm run levels` (difficulté mesurée par un robot), format compact décodé par `world.js` |
 | `supabase/migrations/` | Tout le backend (fonctions `cb_*`) |
 
 ## Tests

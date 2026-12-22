@@ -1,17 +1,14 @@
-// Génère public/levels.js et la table SQL des seuils d'étoiles, calibrés par des parties simulées.
+// Génère public/levels.js : chaque niveau est dessiné selon le rythme du chapitre, puis calibré par des parties simulées.
+// `node tools/gen-levels.mjs` : tout (10 à 20 min). `… 1 2 40-60` : seulement ces niveaux. `… --essai 1 2` : mesure sans écrire.
 import { writeFileSync } from 'node:fs';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { Board, rng, ARENA, W, H } from '../public/engine.js';
+import { Board, rng, W, H } from '../public/engine.js';
+import { PER, TOTAL, NEWS, hardOf, chapterOf, encode, decode } from '../public/world.js';
 import { botMove } from './bot.mjs';
 
-// Sans argument : tout régénérer (~1 min). `node tools/gen-levels.mjs 1 2` : seulement ces niveaux.
-const only = process.argv.slice(2).map(Number);
-const old = only.length ? (await import('../public/levels.js')).LEVELS : [];
-
-const N = 60, GAMES = 40;
+const GAMES = 36;
 const MASKS = [
-  null,
   ['.######.', '########', '########', '########', '########', '########', '########', '.######.'],
   ['..####..', '.######.', '########', '########', '########', '########', '.######.', '..####..'],
   ['########', '########', '########', '###..###', '###..###', '########', '########', '########'],
@@ -25,86 +22,134 @@ const PATTERNS = [
   (x, y) => y >= 5, (x, y) => (x + y) % 2 === 0 && y > 2, (x, y) => x > 1 && x < 6 && y > 1 && y < 6,
   (x, y) => x === y || x + y === 7, (x, y) => y === 3 || y === 6, (x, y) => (x < 2 || x > 5) && y > 2,
   (x, y) => y > 5 || (y > 3 && x % 3 === 0), (x, y) => x % 2 === 0 && y >= 3,
+  (x, y) => Math.abs(x - 3.5) + Math.abs(y - 4) < 3.4, (x, y) => y >= 7 - Math.min(x, 7 - x), (x, y) => (x === 3 || x === 4) && y > 1,
+  (x, y) => y > 2 && (x + 2 * y) % 5 === 0, (x, y) => (x === 0 || x === 7 || y === 7) && y > 1, (x, y) => ((x >> 1) + (y >> 1)) % 2 === 0 && y > 1,
 ];
-const grid = (f, v) => Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (f(x, y) ? v(x, y) : 0)).join(''));
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
-const KINDS = ['special', 'collect', 'jelly', 'choco', 'crates', 'cherries', 'mix'];
-// Premiers niveaux : une nouveauté à la fois, dans l'ordre des conseils affichés (TIPS dans app.js).
-const INTRO = { 1: 'collect', 2: 'special', 3: 'collect', 4: 'jelly', 5: 'collect', 6: 'jelly', 7: 'crates', 8: 'special', 9: 'jelly', 10: 'cherries', 11: 'crates', 12: 'mix', 13: 'choco' };
+const INTRO = { 1: ['collect'], 2: ['special'], 3: ['collect'], 4: ['jelly'], 5: ['collect'], 6: ['jelly'], 7: ['crates'], 8: ['special'], 9: ['jelly', 'collect'], 10: ['cherries'], 11: ['crates'], 12: ['jelly', 'cherries'], 13: ['choco'] };
+const POOL = ['jelly', 'crates', 'cherries', 'choco', 'cage', 'eggs', 'cham', 'up', 'timers']; // tout sauf classiques et gardien
+const newAt = Object.fromEntries(Object.entries(NEWS).map(([k, [n]]) => [n, k]));
 
-function draft(n, r) {
-  const t = n / N, pick = a => a[(r() * a.length) | 0];
-  const L = { colors: n <= 6 ? 4 : n <= 38 ? 5 : r() < 0.4 ? 6 : 5, goals: {} };
-  if (n > 4) { const m = pick(MASKS.slice(0, n < 15 ? 5 : 9)); if (m) L.mask = m; }
-  const kind = INTRO[n] ?? (n % 12 === 0 ? 'mix' : KINDS[(n * 3) % KINDS.length]); // 7 types qui tournent
-  const jelly = () => { L.jelly = grid(pick(PATTERNS), () => (r() < t * 0.8 ? 2 : 1)); L.goals.jelly = true; };
-  const crates = () => {
-    const f = pick(PATTERNS), dens = 0.45 + t * 0.3;
-    L.crates = grid((x, y) => f(x, y) && y > 1 && r() < dens, () => (r() < t * 0.7 ? 2 : 1)); L.goals.crates = true;
-  };
-  const cherries = () => { L.cherries = L.goals.cherries = 1 + Math.min(3, Math.floor(t * 4)); };
-  const choco = () => {
-    const spots = [[2, 5], [3, 5], [4, 5], [5, 5], [1, 4], [6, 4], [3, 4], [4, 4]], k = 2 + Math.round(t * 3), on = new Set();
-    while (on.size < k) { const [x, y] = pick(spots); if (L.mask?.[y][x] !== '.') on.add(y * W + x); }
-    L.choco = grid((x, y) => on.has(y * W + x), () => 1); L.goals.choco = true;
-  };
-  const special = k => {
-    const all = { r: 2 + Math.round(t * 4 + r()), f: 3 + Math.round(t * 4 + r()), w: 1 + Math.round(t * 2 + r()), b: 1 };
-    const names = n === 2 ? ['r'] : n === 8 ? ['f'] : n < 30 ? ['r', 'f', 'w'] : ['r', 'f', 'w', 'b'];
-    L.goals.special = {};
-    while (k-- && names.length) { const s = names.splice((r() * names.length) | 0, 1)[0]; L.goals.special[s] = all[s]; }
-  };
-  const collect = k => {
-    const cs = [...Array(L.colors).keys()]; L.goals.collect = {};
-    while (k--) L.goals.collect[cs.splice((r() * cs.length) | 0, 1)[0]] = 5 * Math.round((18 + 22 * t + r() * 8) / 5);
-  };
-  if (kind === 'special') special(n < 15 ? 1 : 2);
-  if (kind === 'choco') choco();
-  if (kind === 'collect') collect(n < 8 ? 1 : 2);
-  if (kind === 'jelly') jelly();
-  if (kind === 'crates') crates();
-  if (kind === 'cherries') { cherries(); if (n > 25) crates(), delete L.goals.crates; }
-  if (kind === 'mix') { pick(n > 20 ? [jelly, crates, choco] : [jelly, crates])(); pick([cherries, () => collect(1), () => special(1)])(); }
-  return L;
+/** Éléments du niveau n : chaque chapitre a une signature (deux éléments dominants) et un rythme difficile / repos. */
+function recipe(n, r) {
+  const pick = a => a[(r() * a.length) | 0];
+  if (INTRO[n]) return INTRO[n];
+  if (newAt[n]) return [newAt[n]];
+  const pos = n % PER || PER, ch = chapterOf(n), pool = POOL.filter(k => NEWS[k][0] < n), cr = rng(ch * 6007 + 11);
+  const bag = [...pool], draw = () => bag.splice((cr() * bag.length) | 0, 1)[0], fresh = newAt[ch * PER + 3];
+  if (fresh) bag.splice(bag.indexOf(fresh) >>> 0, 1);
+  const B = draw(), A = fresh && n > NEWS[fresh][0] ? fresh : draw() ?? B; // jamais avant son niveau de présentation
+  const classic = () => pick(['collect', 'special']), other = () => pick(pool);
+  let k;
+  if (pos === PER) k = ['boss', ch > 1 ? A : null, ch > 14 && r() < 0.5 ? B : null];
+  else if (hardOf(n) === 2) k = [A, B, other()];
+  else if (hardOf(n) === 1) k = [A, B];
+  else if (pos === 8 || pos === 14 || pos === 18) k = [classic()]; // repos après un niveau difficile
+  else k = [[B, classic()], [classic(), other()], [A], [other(), other()], [A, classic()], [B]][(pos + ch) % 6];
+  return [...new Set(k.filter(Boolean))];
 }
-function play(L, seed, cap, stop) {
-  const b = new Board({ ...L, moves: cap }, seed), r = rng(seed ^ 0xabcdef);
-  let m = 0;
-  while (b.moves > 0 && !(stop && b.won())) { b.swap(...botMove(b, r)); m++; }
-  return { b, m, won: b.won() };
-}
-const target = n => (n <= 6 ? 0.97 : 0.95 - 0.4 * (n / N) - (n % 12 === 0 ? 0.08 : 0)); // réussite visée du robot
-
-function build(n) {
-  for (let attempt = 0; ; attempt++) {
-    const r = rng(n * 7919 + attempt * 104729), L = draft(n, r);
-    const m = Array.from({ length: GAMES }, (_, k) => { const g = play(L, n * 1000 + k, 45, true); return g.won ? g.m : 99; });
-    L.moves = q(m, target(n));
-    if (L.moves > 38 || L.moves < 6) continue; // trop long ou trop court : on retire un brouillon
-    L.moves = Math.max(10, L.moves) + (n <= 3 ? 4 : 0); // premiers niveaux : prise en main
-    // Étoiles : quantiles des scores gagnants, sur d'autres graines
-    const wins = [];
-    for (let k = 0; k < GAMES; k++) { const g = play(L, n * 5000 + k, L.moves, true); if (g.won) { g.b.finale(); wins.push(g.b.score); } }
-    const rate = wins.length / GAMES;
-    if (rate < 0.3 && attempt < 40) continue;
-    L.stars = [Math.round(q(wins, 0.35) / 500) * 500, Math.round(q(wins, 0.75) / 500) * 500];
-    if (L.stars[1] <= L.stars[0]) L.stars[1] = L.stars[0] + 1000;
-    return { L, row: { n, but: Object.keys(L.goals).join('+'), coups: L.moves, reussite: rate, e2: L.stars[0], e3: L.stars[1], max: Math.max(...wins), essais: attempt } };
+const flipX = m => m.map(r => [...r].reverse().join(''));
+function randomMask(r) { // symétrique, 44 cases ou plus, sans colonne vide
+  for (;;) {
+    const cut = new Set(), k = 1 + ((r() * 5) | 0);
+    for (let i = 0; i < k; i++) cut.add(((r() * 4) | 0) + 4 * ((r() * 8) | 0));
+    const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (cut.has(Math.min(x, 7 - x) + 4 * y) ? '.' : '#')).join(''));
+    if (g.join('').split('#').length - 1 >= 44) return g;
   }
 }
-if (!isMainThread) { parentPort.on('message', n => parentPort.postMessage({ n, ...build(n) })); await new Promise(() => {}); }
-const levels = [...old], report = [], todo = only.length ? only : Array.from({ length: N }, (_, i) => N - i);
+function draft(n, r) {
+  const t = Math.min(1, n / 500), pick = a => a[(r() * a.length) | 0], kinds = recipe(n, r), has = k => kinds.includes(k), hard = hardOf(n);
+  const L = { colors: n <= 6 ? 4 : n <= 60 ? 5 : r() < 0.22 && !has('boss') && !has('special') ? 6 : 5, goals: {} };
+  if (n > 4 && r() < 0.8) { L.mask = r() < 0.45 ? pick(MASKS) : randomMask(r); if (r() < 0.5) L.mask = flipX(L.mask); }
+  if (has('up')) { L.up = 1; if (L.mask) L.mask = [...L.mask].reverse(); }
+  const used = new Set(), ok = (x, y) => L.mask?.[y][x] !== '.';
+  /** Place au plus `max` cases d'un motif, du côté où les bonbons s'accumulent. */
+  const lay = (name, max, val, solid = true) => {
+    const f = pick(PATTERNS), mir = r() < 0.5, spots = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const yy = L.up ? 7 - y : y; if (f(mir ? 7 - x : x, yy) && (yy > 0 || !solid) && ok(x, y) && !(solid && used.has(y * W + x))) spots.push(y * W + x); }
+    while (spots.length > max) spots.splice((r() * spots.length) | 0, 1);
+    if (!spots.length) return false;
+    const on = new Map(spots.map(i => { if (solid) used.add(i); return [i, val()]; }));
+    L[name] = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => on.get(y * W + x) ?? 0).join(''));
+    return true;
+  };
+  const amount = (a, b) => Math.round(a + (b - a) * t * (0.6 + 0.4 * r())) + (hard === 2 ? 1 : 0), two = p => () => (r() < p ? 2 : 1);
+  const goal = {
+    jelly: () => { if (lay('jelly', 34, two(n < 25 ? 0.05 : 0.2 + 0.5 * t), false)) L.goals.jelly = true; },
+    crates: () => { if (lay('crates', amount(8, 18), two(n < 25 ? 0 : 0.15 + 0.5 * t))) L.goals.crates = true; },
+    choco: () => { if (lay('choco', amount(2, 6), () => 1)) L.goals.choco = true; },
+    eggs: () => { if (lay('eggs', amount(3, 7), two(n < 140 ? 0 : 0.5))) L.goals.eggs = true; },
+    cage: () => { if (lay('cages', amount(6, 16), two(n < 120 ? 0 : 0.4))) L.goals.cages = true; },
+    cham: () => { lay('cham', amount(6, 14), () => 1); if (!L.goals.collect) goal.collect(2); },
+    timers: () => { L.fuse = 8 + ((r() * 6) | 0); if (lay('timers', amount(2, 6), () => 1)) L.goals.timers = true; },
+    up: () => { if (kinds.length === 1) (r() < 0.5 ? goal.jelly : goal.cherries)(); },
+    cherries: () => { L.cherries = L.goals.cherries = 1 + Math.min(3, ((t * 3 + r()) | 0)); },
+    boss: () => { L.boss = L.goals.boss = 6 + Math.round(t * 12 + r() * 3); },
+    special: () => {
+      const all = { r: 2 + Math.round(t * 4 + r()), f: 3 + Math.round(t * 4 + r()), w: 1 + Math.round(t * 2 + r()), b: 1 };
+      const names = n === 2 ? ['r'] : n === 8 ? ['f'] : n < 30 ? ['r', 'f', 'w'] : ['r', 'f', 'w', 'b'];
+      L.goals.special = {};
+      for (let k = n > 14 && kinds.length === 1 ? 2 : 1; k--;) { const s = names.splice((r() * names.length) | 0, 1)[0]; L.goals.special[s] = all[s]; if (!names.length) break; }
+    },
+    collect: k => {
+      const cs = [...Array(L.colors).keys()]; L.goals.collect = {};
+      for (k ??= kinds.length > 1 || n < 8 ? 1 : 2; k--;) L.goals.collect[cs.splice((r() * cs.length) | 0, 1)[0]] = 5 * Math.round((18 + 20 * t + r() * 10) / 5);
+    },
+  };
+  for (const k of kinds) goal[k]();
+  if (!Object.keys(L.goals).length) goal.collect(2);
+  return L;
+}
+function play(L, seed, cap) {
+  const b = new Board({ ...L, moves: cap }, seed), r = rng(seed ^ 0xabcdef);
+  let m = 0;
+  while (b.moves > 0 && !b.won() && !b.boom) { b.swap(...botMove(b, r)); m++; }
+  return { b, m, won: b.won() };
+}
+/** Réussite visée du robot : baisse lentement, plonge sur les niveaux difficiles, remonte juste après. */
+const target = n => {
+  const p = n % PER, base = n <= 6 ? 0.98 : 0.94 - 0.24 * (1 - Math.exp(-n / 350));
+  return Math.max(0.3, Math.min(0.98, base - [0, 0.18, 0.32, 0.14][hardOf(n)] + (p === 8 || p === 14 || p === 18 || p === 1 ? 0.12 : 0) + (newAt[n] ? 0.1 : 0)));
+};
+function build(n) {
+  let best = null;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const r = rng(n * 7919 + attempt * 104729), L = draft(n, r), want = target(n);
+    const probe = Array.from({ length: 5 }, (_, k) => play(L, n * 3000 + k, 40)); // tri rapide avant la vraie mesure
+    if (probe.filter(g => g.won).length < 2) continue;
+    const m = Array.from({ length: GAMES }, (_, k) => { const g = play(L, n * 1000 + k, 40); return g.won ? g.m : 99; });
+    L.moves = q(m, want);
+    if (L.moves > 36 || L.moves < 5) continue;
+    L.moves = Math.max(n <= 3 ? 14 : 9, L.moves);
+    const wins = []; // autres graines : la vraie réussite, et les scores qui fixent les étoiles
+    for (let k = 0; k < GAMES; k++) { const g = play(L, n * 5000 + k, L.moves); if (g.won) { g.b.finale(); wins.push(g.b.score); } }
+    const rate = wins.length / GAMES, miss = Math.abs(rate - want);
+    if (rate < 0.2 || (best && miss >= best.miss)) continue;
+    L.stars = [Math.max(1000, Math.round(q(wins, 0.35) / 500) * 500), Math.round(q(wins, 0.75) / 500) * 500];
+    if (L.stars[1] <= L.stars[0]) L.stars[1] = L.stars[0] + 1000;
+    best = { miss, L, row: { n, but: Object.keys(L.goals).join('+') + (L.up ? ' ↑' : '') + (L.cham ? ' cham' : ''), coups: L.moves, vise: +want.toFixed(2), reussite: +rate.toFixed(2), max: Math.max(...wins), essais: attempt } };
+    if (miss <= 0.2) break;
+  }
+  if (!best) throw new Error('Niveau impossible à calibrer : ' + n);
+  return best;
+}
+if (!isMainThread) { parentPort.on('message', n => { const { L, row } = build(n); parentPort.postMessage({ n, L, row }); }); await new Promise(() => {}); }
+
+const args = process.argv.slice(2), dry = args[0] === '--essai';
+const only = args.slice(+dry).flatMap(a => { const [x, y = x] = a.split('-').map(Number); return Array.from({ length: y - x + 1 }, (_, i) => x + i); });
+const levels = only.length && !dry ? [...(await import('../public/levels.js')).LEVELS] : [], report = [], todo = only.length ? [...only] : Array.from({ length: TOTAL }, (_, i) => i + 1);
 await Promise.all(Array.from({ length: Math.min(availableParallelism(), todo.length) }, () => new Promise((done, fail) => {
   const w = new Worker(new URL(import.meta.url)), next = () => (todo.length ? w.postMessage(todo.shift()) : w.terminate().then(done));
-  w.on('error', fail); w.on('message', ({ n, L, row }) => { levels[n - 1] = L; report[n - 1] = row; next(); }); next();
+  w.on('error', fail); w.on('message', ({ n, L, row }) => { levels[n - 1] = L; report.push(row); if (report.length % 100 === 0) console.log(report.length, 'niveaux'); next(); }); next();
 })));
-console.table(report.filter(Boolean));
-if (!only.length) {
-const arena = Array.from({ length: 200 }, (_, k) => play(ARENA, 9e5 + k, ARENA.moves, false).b.score);
-console.log('arène: médiane', q(arena, 0.5), 'p10', q(arena, 0.1), 'max', Math.max(...arena));
+report.sort((a, b) => a.n - b.n);
+if (report.length <= 80) console.table(report);
+writeFileSync(new URL('../data/rapport-niveaux.json', import.meta.url), JSON.stringify(report));
+if (!dry) {
+  writeFileSync(new URL('../public/levels.js', import.meta.url),
+    '// Fichier généré par tools/gen-levels.mjs — ne pas modifier à la main. Format : voir encode() dans world.js.\nimport { decode } from \'./world.js\';\nexport const LEVELS = [\n' + levels.map(l => JSON.stringify(encode(l))).join(',\n') + ',\n].map(decode);\n');
+  // Seuils d'étoiles lus par le serveur (supabase/migrations/007_levels.sql)
+  writeFileSync(new URL('../supabase/migrations/007_levels.sql', import.meta.url),
+    '-- Fichier généré par tools/gen-levels.mjs\ninsert into game.levels (id, star2, star3) values\n' + levels.map((l, i) => `(${i + 1},${l.stars[0]},${l.stars[1]})`).join(',\n') +
+    '\non conflict (id) do update set star2 = excluded.star2, star3 = excluded.star3;\n');
 }
-writeFileSync(new URL('../public/levels.js', import.meta.url),
-  '// Fichier généré par tools/gen-levels.mjs — ne pas modifier à la main.\nexport const LEVELS = [\n' + levels.map(l => '  ' + JSON.stringify(l)).join(',\n') + ',\n];\n');
-writeFileSync(new URL('../supabase/migrations/005_levels.sql', import.meta.url),
-  '-- Fichier généré par tools/gen-levels.mjs\ninsert into game.levels (id, star2, star3) values\n' + levels.map((l, i) => `  (${i + 1}, ${l.stars[0]}, ${l.stars[1]})`).join(',\n') +
-  '\non conflict (id) do update set star2 = excluded.star2, star3 = excluded.star3;\n');

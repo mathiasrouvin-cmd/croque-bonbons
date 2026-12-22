@@ -1,5 +1,6 @@
 import { API_URL, API_KEY, SOLO_ONLY } from './config.js';
 import { LEVELS } from './levels.js';
+import { bonusOf } from './world.js';
 
 const KEY = 'croque-bonbons';
 const blank = () => ({ coins: 200, gift: null, progress: {} });
@@ -97,7 +98,7 @@ export function forget() { S.token = S.me = null; S.pending = []; changed(); }
 function record(p, level, score) {
   const st = starsFor(level, score), old = p.progress[level];
   p.progress[level] = { stars: Math.max(st, old?.stars ?? 0), score: Math.max(score, old?.score ?? 0) };
-  p.coins += 20 * Math.max(0, st - (old?.stars ?? 0));
+  p.coins += 20 * Math.max(0, st - (old?.stars ?? 0)) + (old ? 0 : bonusOf(level));
 }
 const applyPending = () => S.pending.forEach(x => record(S.me, x.level, x.score));
 

@@ -1,6 +1,6 @@
 {
-  "code": 6,
+  "code": 7,
   "shell": 5,
-  "name": "1.5.0",
-  "news": ["On gagne un niveau en remplissant ses objectifs. Le score ne sert plus qu'aux étoiles.", "Nouveaux objectifs : créer des bonbons spéciaux et éliminer le chocolat qui s'étend.", "Les 60 niveaux sont refaits, et tu vois tes étoiles s'allumer pendant la partie."]
+  "name": "2.0.0",
+  "news": ["2000 niveaux répartis en 100 chapitres, avec un gardien à battre au bout de chacun.", "Nouveautés : sucre filé, œufs surprise, caméléons, monde à l'envers et pétards.", "Enchaîne les victoires pour commencer avec des bonbons spéciaux offerts.", "Une jauge montre où tu en es pour les 3 étoiles."]
 }
