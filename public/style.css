@@ -196,3 +196,4 @@ dialog h2{font-size:30px;margin-inline:34px}.close{position:absolute;right:8px;t
 .shop .item{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;text-align:left}.shop .item h2,.shop .item p{margin:0}.shop .pic{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--mint);color:#fff;font-size:30px}.shop .own{font-weight:900}.shop .wide{grid-column:1/-1}.shop .free{font-size:14px;color:var(--soft)}.shop .btn{display:inline-flex;align-items:center;gap:6px}.shop .btn:disabled{opacity:.5}
 @media(max-width:380px){#top .logo{font-size:18px}}
 #game,#nav,#top,.map{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.skip{margin:0;font-weight:900;animation:skip 1.4s ease-in-out infinite alternate}@keyframes skip{from{opacity:.55}}

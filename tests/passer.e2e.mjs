@@ -1,0 +1,48 @@
+// Niveau gagné : toucher l'écran passe les animations, sans changer le score ni presser un bouton. Lancer : node tests/passer.e2e.mjs [dossier-captures]
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { openDb, serve } from '../server.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const out = process.argv[2], db = await openDb(), srv = serve(db); await new Promise(r => srv.listen(0, r));
+const br = await chromium.launch(), errs = [];
+/** Rejoue le plateau affiché : lit les pièces du DOM, cherche un coup valide avec le moteur, le glisse. */
+const step = async p => {
+  const m = await p.evaluate(async () => {
+    const { Board } = await import('./engine.js');
+    const b = new Board({ colors: 5, moves: 9, goals: {} }, 1); b.cells.fill(null);
+    let id = 1;
+    for (const el of document.querySelectorAll('.piece:not(.gone)')) {
+      const [, c, s] = /p-(\d+)-?(\w?)/.exec(el.firstChild.className);
+      b.cells[el.dataset.i] = { id: id++, c: +c, s: +c === 11 ? null : s || null, hp: 1 };
+    }
+    const r = document.querySelector('.board')?.getBoundingClientRect(), m = b.findMoves().map(k => { const c = b.clone(7); c.swap(...k); return [c.score, k]; }).sort((u, v) => v[0] - u[0])[0]?.[1];
+    return r && m ? m.map(i => [r.left + (i % 8 + .5) * r.width / 8, r.top + ((i / 8 | 0) + .5) * r.width / 8]) : null;
+  });
+  if (m) { await p.mouse.move(...m[0]); await p.mouse.down(); await p.mouse.move(...m[1], { steps: 3 }); await p.mouse.up(); }
+  await p.waitForTimeout(40);
+};
+
+/** Gagne le niveau 1 puis renvoie le temps entre l'annonce de la victoire et la boîte de résultat. */
+async function play(how) {
+  const p = await (await br.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' })).newPage(); p.setDefaultTimeout(20000);
+  p.on('pageerror', e => errs.push(e.message)); await p.goto(`http://localhost:${srv.address().port}/`);
+  await p.click('.node.now'); await p.getByRole('button', { name: 'Jouer' }).click();
+  // Un coup, puis on attend que le plateau soit calme : un geste après la victoire passerait déjà les animations
+  const open = () => p.locator('#modal').evaluate(d => d.open), calm = () => p.evaluate(() => [...document.querySelectorAll('.piece')].map(e => e.dataset.i + e.firstChild.className).join());
+  for (let k = 0; k < 40 && !(await p.locator('.skip').count()) && !(await open()); k++) {
+    await step(p);
+    for (let a = null, b; !(await p.locator('.skip').count()) && (b = await calm()) !== a; a = b) await p.waitForTimeout(450);
+  }
+  await p.locator('.skip').waitFor(); const t = Date.now(), shown = +(await p.locator('.hud .stat b').last().innerText()).replace(/\D/g, '');
+  if (out) await p.screenshot({ path: `${out}/${how}.png` });
+  if (how === 'toucher') { const { x, y, width } = await p.locator('.board').boundingBox(); await p.mouse.dblclick(x + width / 2, y + width * .8); }
+  if (how === 'retour') await p.getByRole('button', { name: 'Quitter la partie' }).click();
+  await p.locator('#modal .bigscore').waitFor(); const ms = Date.now() - t; await p.waitForTimeout(500);
+  assert.ok(await p.locator('#modal .bigscore').isVisible(), 'la boîte de résultat reste ouverte');
+  const { score, stars } = await p.evaluate(() => JSON.parse(localStorage.getItem('croque-bonbons')).guest.progress[1]);
+  assert.equal(+(await p.locator('.bigscore').innerText()).replace(/\D/g, ''), score); assert.ok(score > shown, 'prime des coups restants comptée');
+  return { how, ms, shown, score, stars };
+}
+const r = await Promise.all(['attendre', 'toucher', 'retour'].map(play)); console.log(r);
+assert.ok(r[1].ms < 900 && r[2].ms < 900 && r[0].ms > 1500, 'passer est bien plus rapide');
+assert.deepEqual(errs, []); console.log('passer : ok'); await br.close(); srv.close(); process.exit(0);

@@ -42,6 +42,7 @@ await back(5); await a.p.waitForTimeout(400); assert.equal(await a.p.locator('#m
 await a.p.locator('#nav').getByText('Profil').click(); await a.p.getByText('Version ' + cur.name).waitFor(); if (process.argv[3]) { await a.p.locator('.version').scrollIntoViewIfNeeded(); await a.p.screenshot({ path: process.argv[3] }); }
 const ask = () => a.p.getByRole('button', { name: 'Chercher une mise à jour' }).click();
 live.state = 'fail'; await ask(); await a.p.getByText(/n'a pas pu être téléchargée/).waitFor();
+await ask(); await a.p.waitForTimeout(800); live.state = 'ready'; await a.p.getByText('Nouvelle version prête').waitFor(); await a.p.getByText('Plus tard').click(); // échec passager : réessayé tout seul
 live.offline = true; await ask(); await a.p.getByText(/Impossible de vérifier/).waitFor(); live.offline = false;
 live.code = cur.code; await ask(); await a.p.getByText('Tu as déjà la dernière version.').waitFor();
 live.code = next; live.state = 'ready'; await ask(); await a.p.getByText('Nouvelle version prête').waitFor(); await a.p.getByText('Plus tard').click();

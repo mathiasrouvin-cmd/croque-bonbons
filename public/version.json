@@ -1,6 +1,6 @@
 {
-  "code": 11,
+  "code": 12,
   "shell": 5,
-  "name": "2.2.2",
-  "news": ["Tous les sons sont refaits : plus graves, plus feutrés et moins forts."]
+  "name": "2.3.0",
+  "news": ["Tous les sons sont refaits : plus graves, plus feutrés et moins forts.", "Niveau gagné : touche l'écran pour passer les animations."]
 }
