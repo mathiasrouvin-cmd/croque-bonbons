@@ -33,6 +33,7 @@ async function play(how) {
     await step(p);
     for (let a = null, b; !(await p.locator('.skip').count()) && (b = await calm()) !== a; a = b) await p.waitForTimeout(450);
   }
+  if (!(await p.locator('.skip').count()) && await open()) { await p.close(); return play(how); } // le robot joue sans regarder l'objectif : il perd parfois, on refait une partie
   await p.locator('.skip').waitFor(); const t = Date.now(), shown = +(await p.locator('.points b').innerText()).replace(/\D/g, '');
   if (out) await p.screenshot({ path: `${out}/${how}.png` });
   if (how === 'toucher') { const { x, y, width } = await p.locator('.board').boundingBox(); await p.mouse.dblclick(x + width / 2, y + width * .8); }
