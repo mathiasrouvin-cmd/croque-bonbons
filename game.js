@@ -1,7 +1,7 @@
 import { Board, W, H, CRATE, CHERRY, CHOCO, EGG, isBlock } from './engine.js';
 import { COLORS, ICON, boss, goalIcon, pieceClass } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
-import { S, save, player, spend, COST } from './api.js';
+import { S, save, spend, stock } from './api.js';
 import { play } from './sound.js';
 import { Fx } from './fx.js';
 
@@ -42,8 +42,9 @@ class Game {
       this.jellies.push(this.board.appendChild(h('.jelly', { style: at })));
     }
     const mute = h('button.round', { 'aria-label': 'Son', html: S.mute ? ICON.mute : ICON.sound, onclick: () => { S.mute = !S.mute; save(); mute.innerHTML = S.mute ? ICON.mute : ICON.sound; play('tap'); } });
-    const tool = (k, label) => h('button.tool', { 'data-k': k, onclick: e => this.useTool(k, e.currentTarget) }, ico(ICON[k]), h('span', {}, label), h('span.cost', {}, ico(ICON.coin), COST[k]));
+    const tool = (k, label) => h('button.tool', { 'data-k': k, onclick: e => this.useTool(k, e.currentTarget) }, ico(ICON[k]), h('span', {}, label), h('span.cost'));
     this.tools = h('.tools', {}, this.boosters ? [tool('hammer', 'Marteau'), tool('shuffle', 'Mélange')] : h('p', {}, this.note));
+    this.count();
     const root = $('#game');
     root.replaceChildren(
       h('.ghead', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('h1', {}, this.title), mute),
@@ -57,6 +58,8 @@ class Game {
     for (const t of ['pointerup', 'pointercancel']) this.board.addEventListener(t, () => (this.drag = null));
     this.board.addEventListener('keydown', e => this.key(e));
   }
+  /** Nombre d'outils restants sur chaque bouton. */
+  count() { this.tools.querySelectorAll('.tool').forEach(el => { const n = stock(el.dataset.k); el.lastChild.textContent = n ? 'x ' + n : 'Aucun'; el.classList.toggle('none', !n); }); }
   cellAt(e) {
     const r = this.board.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H);
     return x < 0 || y < 0 || x >= W || y >= H ? null : y * W + x;
@@ -121,10 +124,10 @@ class Game {
   async useTool(k, btn) {
     if (this.busy) return;
     if (this.tool) { this.tool = null; this.board.classList.remove('aim'); return btn.classList.remove('on'); }
-    if (player().coins < COST[k]) return toast(`Il te faut ${COST[k]} pièces. Gagne des étoiles pour en obtenir.`);
+    if (!stock(k)) return toast(`Plus de ${k === 'hammer' ? 'marteau' : 'mélange'}. Gagne-en dans l'aventure ou passe à la boutique.`);
     if (k === 'hammer') { this.tool = k; btn.classList.add('on'); this.board.classList.add('aim'); return toast('Touche la case à écraser.'); }
     this.busy = true;
-    if (await guard(btn, async () => { await spend(k); return true; })) await this.run(this.b.shuffle());
+    if (await guard(btn, async () => { await spend(k); this.count(); return true; })) await this.run(this.b.shuffle());
     this.busy = false; this.armHint();
   }
   async hit(i) {
@@ -132,7 +135,7 @@ class Game {
     this.tool = null; this.board.classList.remove('aim');
     const btn = this.tools.querySelector('.on'); btn?.classList.remove('on');
     this.busy = true;
-    if (await guard(btn, async () => { await spend('hammer'); return true; })) { await this.run(this.b.hammer(i)); return this.check(); }
+    if (await guard(btn, async () => { await spend('hammer'); this.count(); return true; })) { await this.run(this.b.hammer(i)); return this.check(); }
     this.busy = false;
   }
   async quit() {

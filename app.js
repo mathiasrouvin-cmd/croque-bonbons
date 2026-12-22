@@ -2,15 +2,15 @@ import { $, h, ico, nf, toast, modal, guard } from './ui.js';
 import { ICON, NAMES, installPieces, goalIcon, candy, boss, BOSSES } from './art.js';
 import { LEVELS } from './levels.js';
 import { Board } from './engine.js';
-import { PER, CHAPTERS, TIPS, HARD, hardOf, colorsOf, chapterOf, bonusOf } from './world.js';
-import { S, save, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, COST, gift, giftReady, online, finishGoogle } from './api.js';
+import { PER, CHAPTERS, TIPS, HARD, hardOf, colorsOf, chapterOf, bonusOf, toolOf } from './world.js';
+import { S, save, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, buy, stock, COST, gift, giftReady, online, finishGoogle } from './api.js';
 import { playGame } from './game.js';
 import { play } from './sound.js';
 import { checkUpdate, bootOk } from './update.js';
 import { guildView, rankView, profileView, stopGuild, rename } from './social.js';
 
 const STEP = 92;
-const TABS = [['map', 'Aventure', ICON.map], ['guild', 'Guilde', ICON.shield], ['rank', 'Classement', ICON.cup], ['me', 'Profil', ICON.user]];
+const TABS = [['map', 'Aventure', ICON.map], ['shop', 'Boutique', ICON.shop], ['guild', 'Guilde', ICON.shield], ['rank', 'Classement', ICON.cup], ['me', 'Profil', ICON.user]];
 let tab = 'map', started = false;
 
 function header() {
@@ -24,7 +24,21 @@ function go(t) {
   $('#nav').replaceChildren(...TABS.map(([k, l, i]) => h('button', { 'aria-current': k === t ? 'page' : null, onclick: () => go(k) }, ico(i), l)));
   const v = $('#view'), again = () => go(tab);
   v.scrollTop = 0;
-  ({ map: mapView, guild: guildView, rank: rankView, me: profileView })[t](v, again);
+  ({ map: mapView, shop: shopView, guild: guildView, rank: rankView, me: profileView })[t](v, again);
+}
+
+const TOOLS = {
+  hammer: ['Marteau', 'Écrase la case de ton choix, sans utiliser de coup.', 'un marteau'],
+  shuffle: ['Mélange', 'Redistribue tous les bonbons du plateau, sans utiliser de coup.', 'un mélange'],
+};
+function shopView(root, again) {
+  const p = player(), next = k => { let n = reached(); while (toolOf(n) !== k || progress()[n]) if (++n > LEVELS.length) return null; return n; };
+  root.replaceChildren(h('.page.shop', {}, h('h1', {}, 'Boutique'), ...Object.entries(TOOLS).map(([k, [name, text]]) => {
+    const n = next(k), miss = COST[k] - p.coins;
+    return h('section.card.item', {}, h('span.pic', {}, ico(ICON[k])), h('div', {}, h('h2', {}, name), h('p.own', {}, `Tu en as ${stock(k)}`)),
+      h('button.btn', { disabled: miss > 0, 'aria-label': `Acheter ${TOOLS[k][2]} pour ${COST[k]} pièces`, onclick: e => guard(e.currentTarget, async () => { await buy(k); play('coin'); toast(`${name} ajouté à ton stock !`); if (tab === 'shop') again(); }) }, ico(ICON.coin), nf(COST[k])),
+      h('p.wide', {}, text), h('p.wide.free', {}, miss > 0 ? `Il te manque ${nf(miss)} pièces. ` : '', n ? `Offert en réussissant le niveau ${n}.` : ''));
+  })));
 }
 
 const xAt = i => 50 + 30 * Math.sin(i * 0.95);
@@ -71,7 +85,7 @@ const goalText = g => ORDERS[g.k] ? `Crée ${g.need} ${ORDERS[g.k][+(g.need > 1)
 async function start(n) {
   const L = LEVELS[n - 1];
   const goals = new Board(L, 1).goals(), hard = hardOf(n), tier = tierOf(n), streak = Math.min(3, S.streak ?? 0);
-  const ok = await modal('Niveau ' + n, h('.stack', {}, hard ? h('p.badge.b' + hard, {}, hard === 3 ? 'Gardien : ' + BOSSES[tier - 1] : HARD[hard], progress()[n] ? null : h('span', {}, ico(ICON.coin), '+' + bonusOf(n))) : null, h('ul.goallist', {}, goals.map(g => h('li', {}, ico(g.k === 'boss' ? boss(tier) : goalIcon(g.k)), goalText(g)))), h('p.center', {}, h('b', {}, L.moves + ' coups'), h('br'), h('span.small', {}, `Chaque coup économisé : +${nf(new Board(L, 1).movePoints())} points`)), streak ? h('p.streak', {}, ico(ICON.gift), `Série de ${S.streak} victoire${S.streak > 1 ? 's' : ''} : ${streak} bonbon${streak > 1 ? 's' : ''} spécia${streak > 1 ? 'ux offerts' : 'l offert'}`) : null, TIPS[n] ? h('p.tip', {}, TIPS[n]) : null, progress()[n] ? h('p.small', {}, 'Record : ' + nf(progress()[n].score)) : null), [{ label: 'Jouer', value: true }]);
+  const ok = await modal('Niveau ' + n, h('.stack', {}, hard ? h('p.badge.b' + hard, {}, hard === 3 ? 'Gardien : ' + BOSSES[tier - 1] : HARD[hard], progress()[n] ? null : h('span', {}, ico(ICON.coin), '+' + bonusOf(n))) : null, h('ul.goallist', {}, goals.map(g => h('li', {}, ico(g.k === 'boss' ? boss(tier) : goalIcon(g.k)), goalText(g)))), h('p.center', {}, h('b', {}, L.moves + ' coups'), h('br'), h('span.small', {}, `Chaque coup économisé : +${nf(new Board(L, 1).movePoints())} points`)), streak ? h('p.streak', {}, ico(ICON.gift), `Série de ${S.streak} victoire${S.streak > 1 ? 's' : ''} : ${streak} bonbon${streak > 1 ? 's' : ''} spécia${streak > 1 ? 'ux offerts' : 'l offert'}`) : null, toolOf(n) && !progress()[n] ? h('p.streak', {}, ico(ICON[toolOf(n)]), `À gagner : ${TOOLS[toolOf(n)][2]}`) : null, TIPS[n] ? h('p.tip', {}, TIPS[n]) : null, progress()[n] ? h('p.small', {}, 'Record : ' + nf(progress()[n].score)) : null), [{ label: 'Jouer', value: true }]);
   if (!ok) return;
   const r = await playGame({
     level: { ...L, gift: streak }, stars: L.stars, tier, title: 'Niveau ' + n, boosters: true,
@@ -88,12 +102,12 @@ async function start(n) {
   S.streak = r?.won ? (S.streak ?? 0) + 1 : 0; save(); // quitter la partie casse aussi la série
   if (!r) return go('map');
   if (!r.won) { go('map'); if (await modal('Raté…', h('p.center', {}, 'Ce niveau t\'a résisté. Une autre disposition t\'attend.'), [{ label: 'Carte', value: false, kind: 'ghost' }, { label: 'Réessayer', value: true }])) start(n); return; }
-  const st = starsFor(n, r.score), before = progress()[n]?.stars ?? 0, bonus = progress()[n] ? 0 : bonusOf(n);
+  const st = starsFor(n, r.score), before = progress()[n]?.stars ?? 0, bonus = progress()[n] ? 0 : bonusOf(n), won = progress()[n] ? null : toolOf(n);
   await finishLevel(n, r.score); go('map');
   for (let k = 0; k < st; k++) play('star', k);
   const next = n < LEVELS.length;
   const v = await modal(st === 3 ? 'Parfait !' : 'Bravo !', h('.result', {}, h('.stars3', {}, [1, 2, 3].map(s => ico(s <= st ? ICON.star : ICON.starOff))), h('p.bigscore', {}, nf(r.score)),
-    hard === 3 && bonus ? h('p', {}, h('b', {}, `Chapitre ${chapterOf(n) + 1} terminé !`)) : null, st > before || bonus ? h('p.coins', {}, ico(ICON.coin), '+' + (20 * Math.max(0, st - before) + bonus)) : null, st < 3 ? h('p.small', {}, `${st + 1} étoiles à ${nf(LEVELS[n - 1].stars[st - 1])} points`) : null, next ? null : h('p', {}, 'Tu as terminé toute l\'aventure !')),
+    hard === 3 && bonus ? h('p', {}, h('b', {}, `Chapitre ${chapterOf(n) + 1} terminé !`)) : null, st > before || bonus ? h('p.coins', {}, ico(ICON.coin), '+' + (20 * Math.max(0, st - before) + bonus)) : null, won ? h('p.streak', {}, ico(ICON[won]), `Tu gagnes ${TOOLS[won][2]} !`) : null, st < 3 ? h('p.small', {}, `${st + 1} étoiles à ${nf(LEVELS[n - 1].stars[st - 1])} points`) : null, next ? null : h('p', {}, 'Tu as terminé toute l\'aventure !')),
     [{ label: 'Carte', value: false, kind: 'ghost' }, next && { label: 'Niveau suivant', value: true }].filter(Boolean));
   if (v) start(n + 1);
 }

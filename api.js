@@ -1,13 +1,17 @@
 import { API_URL, API_KEY, SOLO_ONLY } from './config.js';
 import { LEVELS } from './levels.js';
-import { bonusOf } from './world.js';
+import { bonusOf, toolOf } from './world.js';
 
 const KEY = 'croque-bonbons';
-const blank = () => ({ coins: 200, gift: null, progress: {} });
+const blank = () => ({ coins: 200, hammer: 0, shuffle: 0, gift: null, progress: {} });
 let mem = null;
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 /** État local : { token, me (cache du compte), guest, pending (résultats à synchroniser), mute, server } */
 export const S = (mem = { token: null, me: null, guest: blank(), pending: [], mute: false, server: '', ...load() });
+if (S.guest.hammer == null) { // partie d'invité d'avant la boutique : outils des niveaux déjà réussis
+  S.guest.hammer = S.guest.shuffle = 0;
+  for (const n in S.guest.progress) if (toolOf(+n)) S.guest[toolOf(+n)]++;
+}
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* stockage indisponible */ } };
 export const solo = SOLO_ONLY;
 export const online = () => !!S.token;
@@ -99,6 +103,7 @@ function record(p, level, score) {
   const st = starsFor(level, score), old = p.progress[level];
   p.progress[level] = { stars: Math.max(st, old?.stars ?? 0), score: Math.max(score, old?.score ?? 0) };
   p.coins += 20 * Math.max(0, st - (old?.stars ?? 0)) + (old ? 0 : bonusOf(level));
+  const t = toolOf(level); if (t && !old) p[t] = (p[t] ?? 0) + 1;
 }
 const applyPending = () => S.pending.forEach(x => record(S.me, x.level, x.score));
 
@@ -127,8 +132,20 @@ export async function finishLevel(level, score) {
   else { S.pending.push({ level, score }); record(S.me, level, score); sync(); }
   changed();
 }
-export const COST = { shuffle: 40, hammer: 60, moves: 100 };
+/** Prix en pièces. Marteau et mélange s'achètent à la boutique ; en partie, ils sortent du stock. */
+export const COST = { shuffle: 200, hammer: 300, moves: 100 };
+export const stock = item => player()[item] ?? 0;
+export async function buy(item) {
+  if (player().coins < COST[item]) throw new Error('Pas assez de pièces.');
+  if (S.token) { await sync(); return callMe('buy', { p_item: item }); }
+  S.guest.coins -= COST[item]; S.guest[item]++; changed();
+}
 export async function spend(item) {
+  if (item !== 'moves') {
+    if (!stock(item)) throw new Error('Tu n\'en as plus : la boutique en vend.');
+    if (S.token) { await sync(); return callMe('spend', { p_item: item }); }
+    S.guest[item]--; return changed();
+  }
   if (player().coins < COST[item]) throw new Error('Pas assez de pièces.');
   if (S.token) { await sync(); return callMe('spend', { p_item: item }); }
   S.guest.coins -= COST[item]; changed();
