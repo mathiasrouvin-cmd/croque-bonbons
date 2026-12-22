@@ -25,9 +25,9 @@ export const bonusOf = n => [0, 10, 20, 100][hardOf(n)];
 export const toolOf = n => ({ 10: 'shuffle', 0: 'hammer' })[n % PER] ?? null;
 /** Niveau où chaque nouveauté apparaît, avec son conseil. */
 export const NEWS = {
-  special: [2, 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.'],
+  special: [3, 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.'],
   jelly: [4, 'La gelée turquoise disparaît quand tu détruis le bonbon posé dessus.'],
-  crates: [7, 'Les caramels se cassent quand tu fais un alignement juste à côté.'],
+  crates: [2, 'Les caramels se cassent quand tu fais un alignement juste à côté.'],
   cherries: [10, 'Vide les cases sous la cerise pour la faire tomber tout en bas.'],
   choco: [13, 'Casse le chocolat en faisant un alignement à côté. Si tu n\'en casses pas pendant un coup, il s\'étend !'],
   boss: [20, 'Le gardien ne craint que les bonbons spéciaux : chaque effet lui retire un cœur. Tous les 3 coups, il lance un caramel.'],
@@ -37,7 +37,7 @@ export const NEWS = {
   up: [83, 'Monde à l\'envers : ici, les bonbons tombent vers le haut !'],
   timers: [103, 'Le pétard perd un point à chaque coup. Fais-le disparaître avant zéro, sinon c\'est perdu !'],
 };
-export const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 3: 'Un L ou un T donne un bonbon explosif : une petite bombe qui souffle tout autour d\'elle.', 5: '5 alignés donnent une boule magique : échange-la avec une couleur pour tout retirer.',
+export const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 7: 'Un L ou un T donne un bonbon explosif : une petite bombe qui souffle tout autour d\'elle.', 5: '5 alignés donnent une boule magique : échange-la avec une couleur pour tout retirer.',
   6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un explosif pour qu\'il l\'emporte !' };
 for (const [n, tip] of Object.values(NEWS)) TIPS[n] = tip;
 

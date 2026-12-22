@@ -16,12 +16,12 @@ const BLOCK = { B: BOMB, K: CRATE, C: CHERRY, X: CHOCO, E: EGG };
 const L3 = { 10: '0', 11: '0', 7: '0' }, GO = [[7, 12]];
 export const LESSONS = {
   move: { first: 1, title: 'Aligner 3 bonbons', icon: () => goalIcon('c0'), text: TIPS[1], scenes: [{ put: L3, moves: GO, seed: 5 }] },
-  special: { first: 2, title: 'Le bonbon rayé', icon: () => goalIcon('sr'), text: NEWS.special[1], scenes: [{ put: { ...L3, 13: '0' }, moves: GO, make: 1, seed: 2 }, { put: { ...L3, 10: '0h' }, moves: GO, seed: 5 }] },
-  wrapped: { first: 3, title: 'Le bonbon explosif', icon: () => goalIcon('sw'), text: TIPS[3], scenes: [{ put: { 10: '0', 11: '0', 17: '0', 22: '0', 13: '0' }, moves: [[13, 12]], make: 1, seed: 1 }, { put: { ...L3, 7: '0w' }, moves: GO, seed: 4 }] },
+  special: { first: 3, title: 'Le bonbon rayé', icon: () => goalIcon('sr'), text: NEWS.special[1], scenes: [{ put: { ...L3, 13: '0' }, moves: GO, make: 1, seed: 2 }, { put: { ...L3, 10: '0h' }, moves: GO, seed: 5 }] },
+  wrapped: { first: 7, title: 'Le bonbon explosif', icon: () => goalIcon('sw'), text: TIPS[7], scenes: [{ put: { 10: '0', 11: '0', 17: '0', 22: '0', 13: '0' }, moves: [[13, 12]], make: 1, seed: 1 }, { put: { ...L3, 7: '0w' }, moves: GO, seed: 4 }] },
   jelly: { first: 4, field: 'jelly', title: 'La gelée', icon: () => goalIcon('jelly'), text: NEWS.jelly[1], scenes: [{ put: L3, moves: GO, jelly: [10, 11, 12], seed: 5 }] },
   bomb: { first: 5, title: 'La boule magique', icon: () => goalIcon('sb'), text: TIPS[5], scenes: [{ put: { ...L3, 13: '0', 14: '0' }, moves: GO, make: 1, seed: 4 }, { put: { 12: 'B', 13: '1', 0: '1', 4: '1', 8: '1', 20: '1', 24: '1' }, moves: [[12, 13]], seed: 5 }] },
   combo: { first: 6, title: 'Mélanger deux spéciaux', icon: () => ICON.gift, text: TIPS[6], scenes: [{ put: { 12: '0h', 13: '1v' }, moves: [[12, 13]], seed: 1 }, { put: { 12: '0w', 13: '2w' }, moves: [[12, 13]], seed: 4 }] },
-  crates: { first: 7, field: 'crates', title: 'Les caramels', icon: () => goalIcon('crates'), text: NEWS.crates[1], scenes: [{ put: { ...L3, 15: 'K', 16: 'K', 17: 'K' }, moves: GO, seed: 3 }] },
+  crates: { first: 2, field: 'crates', title: 'Les caramels', icon: () => goalIcon('crates'), text: NEWS.crates[1], scenes: [{ put: { ...L3, 15: 'K', 16: 'K', 17: 'K' }, moves: GO, seed: 3 }] },
   heli: { first: 8, title: 'Le bonbon-hélice', icon: () => goalIcon('sf'), text: TIPS[8], scenes: [{ put: { 11: '0', 16: '0', 17: '0', 13: '0' }, moves: [[13, 12]], make: 1, seed: 3 }, { put: { ...L3, 10: '0f', 4: 'K' }, moves: GO, seed: 4 }] },
   cherries: { first: 10, field: 'cherries', title: 'Les cerises', icon: () => goalIcon('cherries'), text: NEWS.cherries[1], scenes: [{ put: { 17: 'C', 20: '0', 21: '0', 23: '0' }, moves: [[23, 22]], seed: 3 }] },
   choco: { first: 13, field: 'choco', title: 'Le chocolat', icon: () => goalIcon('choco'), text: NEWS.choco[1], scenes: [{ put: { ...L3, 17: 'X' }, moves: GO, seed: 4 }, { put: { 0: '0', 1: '0', 7: '0', 22: 'X' }, moves: [[7, 2]], seed: 5 }] },

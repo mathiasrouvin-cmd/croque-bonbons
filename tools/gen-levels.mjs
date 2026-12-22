@@ -26,7 +26,7 @@ const AREAS = [
   (a, b) => Math.abs(4 - a) + Math.abs(b - 5) < 5,
 ];
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
-const INTRO = { 1: ['collect'], 2: ['special'], 3: ['collect'], 4: ['jelly'], 5: ['collect'], 6: ['jelly'], 7: ['crates'], 8: ['special'], 9: ['jelly', 'collect'], 10: ['cherries'], 11: ['crates'], 12: ['jelly', 'cherries'], 13: ['choco'] };
+const INTRO = { 1: ['collect'], 2: ['crates'], 3: ['special'], 4: ['jelly'], 5: ['crates'], 6: ['collect'], 7: ['special'], 8: ['special'], 9: ['jelly', 'collect'], 10: ['cherries'], 11: ['crates'], 12: ['jelly', 'cherries'], 13: ['choco'] };
 const POOL = ['jelly', 'crates', 'cherries', 'choco', 'cage', 'eggs', 'cham', 'up', 'timers']; // tout sauf classiques et gardien
 const newAt = Object.fromEntries(Object.entries(NEWS).map(([k, [n]]) => [n, k]));
 
@@ -39,7 +39,8 @@ function recipe(n, r) {
   const bag = [...pool], draw = () => bag.splice((cr() * bag.length) | 0, 1)[0], fresh = newAt[ch * PER + 3];
   if (fresh) bag.splice(bag.indexOf(fresh) >>> 0, 1);
   const B = draw(), A = fresh && n > NEWS[fresh][0] ? fresh : draw() ?? B; // jamais avant son niveau de présentation
-  const classic = () => pick(['collect', 'special']), other = () => pick(pool);
+  // Comme dans les grands match-3, on casse presque toujours quelque chose : récolter une couleur ou créer des spéciaux reste rare
+  const classic = () => (r() < 0.2 ? pick(['collect', 'special']) : pick(['jelly', 'crates', 'crates', other()])), other = () => pick(pool);
   let k;
   if (pos === PER) k = ['boss', ch > 1 ? A : null];
   else if (hardOf(n) === 2) k = [A, B, r() < 0.3 ? other() : null]; // peu de choses différentes à la fois
@@ -51,14 +52,14 @@ function recipe(n, r) {
 function shape(r) { // 58 cases ou plus, colonnes assez hautes
   const pick = a => a[(r() * a.length) | 0];
   for (;;) {
-    const plain = r() < 0.45, top = plain ? CORNERS[0] : pick(CORNERS), low = plain ? CORNERS[0] : pick(CORNERS), mid = r() < 0.65 ? MIDDLES[0] : pick(MIDDLES), cut = plain || r() < 0.4 ? 1 : 0; // cut : plateau plus court, une ligne de moins en haut et en bas
+    const plain = r() < 0.6, top = plain ? CORNERS[0] : pick(CORNERS), low = plain ? CORNERS[0] : pick(CORNERS), mid = r() < 0.65 ? MIDDLES[0] : pick(MIDDLES), cut = plain || r() < 0.4 ? 1 : 0; // cut : plateau plus court, une ligne de moins en haut et en bas
     const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => { const a = Math.min(x, W - 1 - x); return y < cut || y >= H - cut || top(a, y - cut) || low(a, H - 1 - y - cut) || mid(a, y) ? '.' : '#'; }).join(''));
     const n = g.join('').split('#').length - 1; if (n >= 58 && n < 99) return g;
   }
 }
 function draft(n, r) {
   const t = Math.min(1, n / 500), pick = a => a[(r() * a.length) | 0], kinds = recipe(n, r), has = k => kinds.includes(k), hard = hardOf(n);
-  const L = { colors: n >= NEWS.crates[0] && r() < 0.6 ? 4 : 5, goals: {} };
+  const L = { colors: n >= NEWS.crates[0] && n !== 4 && r() < 0.85 ? 4 : 5, goals: {} };
   if (n > 4 && r() < 0.85) L.mask = shape(r);
   if (has('up')) { L.up = 1; if (L.mask) L.mask = [...L.mask].reverse(); }
   const used = new Set(), ok = (x, y) => L.mask?.[y][x] !== '.';
@@ -88,29 +89,32 @@ function draft(n, r) {
     choco: () => { if (lay('choco', amount(3, 9), () => 1)) L.goals.choco = true; },
     eggs: () => { if (lay('eggs', amount(5, 11), two(n < 140 ? 0 : 0.5))) L.goals.eggs = true; },
     cage: () => { if (lay('cages', amount(9, 25), two(n < 120 ? 0 : 0.4))) L.goals.cages = true; },
-    cham: () => { lay('cham', amount(5, 10), () => 1); if (!L.goals.collect) goal.collect(2); },
+    cham: () => { lay('cham', amount(5, 10), () => 1); if (!L.goals.collect) goal.collect(1); },
     timers: () => { L.fuse = 8 + ((r() * 6) | 0); if (lay('timers', amount(3, 8), () => 1)) L.goals.timers = true; },
     up: () => { if (kinds.length === 1) (r() < 0.5 ? goal.jelly : goal.cherries)(); },
     cherries: () => { L.cherries = L.goals.cherries = 1 + Math.min(4, ((t * 3.5 + r()) | 0)); },
     boss: () => { L.boss = L.goals.boss = 10 + Math.round(t * 20 + r() * 5); },
     special: () => {
       const all = { r: 4 + Math.round(t * 6 + r()), f: 5 + Math.round(t * 6 + r()), w: 2 + Math.round(t * 3 + r()), b: 1 + Math.round(t * r()) };
-      const names = n === 2 ? ['r'] : n === 8 ? ['f'] : n < 30 ? ['r', 'f', 'w'] : ['r', 'f', 'w', 'b'];
+      const names = n === 3 ? ['r'] : n === 7 ? ['w'] : n === 8 ? ['f'] : n < 30 ? ['r', 'f', 'w'] : ['r', 'f', 'w', 'b'];
       L.goals.special = {};
       for (let k = n > 14 && kinds.length === 1 ? 2 : 1; k--;) { const s = names.splice((r() * names.length) | 0, 1)[0]; L.goals.special[s] = all[s]; if (!names.length) break; }
     },
     collect: k => {
       const cs = [...Array(L.colors).keys()]; L.goals.collect = {};
-      for (k ??= kinds.length > 1 || n < 8 ? 1 : 2; k--;) L.goals.collect[cs.splice((r() * cs.length) | 0, 1)[0]] = 5 * Math.round((32 + 34 * t + r() * 15) / 5);
+      for (k ??= kinds.length > 1 || n < 2 ? 1 : 2; k--;) L.goals.collect[cs.splice((r() * cs.length) | 0, 1)[0]] = 5 * Math.round((32 + 34 * t + r() * 15) / 5);
     },
   };
   for (const k of kinds) goal[k]();
   if (!Object.keys(L.goals).length) goal.collect(2);
   // Des caramels à casser dans presque tous les niveaux, même quand ils ne sont pas l'objectif
-  if (n > NEWS.crates[0] && !L.crates && r() < (L.choco || L.eggs ? 0.4 : 0.9)) lay('crates', L.colors === 4 ? 32 : amount(10, 22), two(n < 25 ? 0 : 0.1 + 0.4 * t));
+  if (n > NEWS.crates[0] && !L.crates && n !== 4 && r() < (L.colors === 4 ? 1 : L.choco || L.eggs ? 0.4 : 0.9)) {
+    const laid = lay('crates', L.colors === 4 ? 32 : amount(10, 22), two(n < 25 ? 0 : 0.1 + 0.4 * t));
+    if (laid && n > 14 && !L.boss && Object.keys(L.goals).length === 1 && !newAt[n] && r() < 0.5) L.goals.crates = true;
+  }
   // Quatre couleurs seulement si le plateau est bien rempli : sinon tout explose en chaîne sans qu'on joue
   const solid = i => ['crates', 'choco', 'eggs'].some(k => +(L[k]?.[(i / W) | 0][i % W] ?? 0));
-  if (L.colors === 4 && Array.from({ length: W * H }, (_, i) => i).filter(i => ok(i % W, (i / W) | 0) && !solid(i)).length > 48) L.colors = 5;
+  if (L.colors === 4 && Array.from({ length: W * H }, (_, i) => i).filter(i => ok(i % W, (i / W) | 0) && !solid(i)).length > 54) L.colors = 5;
   return L;
 }
 function play(L, seed, cap) {
@@ -122,7 +126,7 @@ function play(L, seed, cap) {
 /** Réussite visée du robot : baisse lentement, plonge sur les niveaux difficiles, remonte juste après. */
 const target = n => {
   const p = n % PER, base = n <= 6 ? 0.98 : 0.94 - 0.24 * (1 - Math.exp(-n / 350));
-  return Math.max(0.3, Math.min(0.98, base - [0, 0.18, 0.32, 0.14][hardOf(n)] + (p === 8 || p === 14 || p === 18 || p === 1 ? 0.12 : 0) + (newAt[n] ? 0.1 : 0)));
+  return Math.max(0.3, Math.min(0.98, base - [0, 0.18, 0.32, 0.14][hardOf(n)] + (p === 8 || p === 14 || p === 18 || p === 1 ? 0.12 : 0) + (newAt[n] ? 0.1 : newAt[n - 1] || newAt[n - 2] ? 0.06 : 0)));
 };
 /** Parties gagnées : score à la victoire, score après le feu d'artifice sans prime, coups restants. */
 function trial(L, n) {
@@ -144,6 +148,16 @@ function starsOf(L, wins) {
 const share = (L, wins) => ({ prime: L.stars[2], e2: +(wins.filter(w => total(L, w) >= L.stars[0]).length / wins.length).toFixed(2), e3: +(wins.filter(w => total(L, w) >= L.stars[1]).length / wins.length).toFixed(2), max: Math.max(...wins.map(w => total(L, w))) });
 /** Mode --etoiles : garde le dessin et les coups, refait seulement les seuils. */
 const restar = (n, L) => { const w = trial(L, n); L.stars = starsOf(L, w); return { L, row: { n, reussite: +(w.length / GAMES).toFixed(2), s3: L.stars[1], ...share(L, w) } }; };
+/** Nombre de coups voulu : généreux au début, plus serré ensuite (relevé sur 100 niveaux d'un grand match-3 : 23 à 35 jusqu'au niveau 20, puis 20 à 33 sans se resserrer). */
+const movesOf = n => n <= 20 ? [25, 36] : n <= 60 ? [23, 33] : [20, 32];
+/** Quantités à récolter, à créer ou à retirer, multipliées pour que le niveau dure le temps voulu. */
+function scale(L, f) {
+  const g = L.goals, up = (v, max, step = 1) => Math.min(max, Math.max(v + step, step * Math.round(v * f / step))); let done = false;
+  for (const k in g.collect) if (g.collect[k] < 80) { g.collect[k] = up(g.collect[k], 80, 5); done = true; }
+  for (const k in g.special) { const max = { r: 18, f: 18, w: 9, b: 3 }[k]; if (g.special[k] < max) { g.special[k] = up(g.special[k], max); done = true; } }
+  if (g.boss && g.boss < 60) { L.boss = g.boss = up(g.boss, 60); done = true; }
+  return done;
+}
 function build(n) {
   let best = null;
   for (let attempt = 0; attempt < 60; attempt++) {
@@ -151,9 +165,10 @@ function build(n) {
     const probe = Array.from({ length: 5 }, (_, k) => play(L, n * 3000 + k, 40)); // tri rapide avant la vraie mesure
     if (probe.filter(g => g.won).length < 2) continue;
     const m = Array.from({ length: GAMES }, (_, k) => { const g = play(L, n * 1000 + k, 40); return g.won ? g.m : 99; });
-    L.moves = q(m, want);
-    if (L.moves > 36 || L.moves < (n > 10 && attempt < 25 ? 14 : 5)) continue; // assez de coups pour avoir le temps de jouer
-    L.moves = Math.max(n <= 3 ? 14 : 9, L.moves);
+    const [few, many] = movesOf(n), mid = (few + many) / 2; L.moves = q(m, want);
+    for (let k = 0; k < 4 && L.moves < few && scale(L, Math.min(2, mid / L.moves)); k++) L.moves = q(Array.from({ length: GAMES }, (_, k) => { const g = play(L, n * 1000 + k, 40); return g.won ? g.m : 99; }), want);
+    if (L.moves > 36 || L.moves < (attempt < 12 ? few - 1 : attempt < 25 ? 15 : 5)) continue; // assez de coups pour avoir le temps de jouer
+    L.moves = Math.max(n <= 20 ? 20 : 12, L.moves);
     const wins = trial(L, n), rate = wins.length / GAMES, // autres graines : la vraie réussite, et les scores qui fixent les étoiles
       miss = Math.abs(rate - want);
     if (rate < 0.2 || (best && miss >= best.miss)) continue;
