@@ -1,6 +1,6 @@
 // Toutes les illustrations sont des SVG dessinés ici.
-export const COLORS = ['#ef2b4f', '#ff8a1e', '#ffd02e', '#2fbf5b', '#2b9cf0', '#a245e0'];
-const DARK = ['#a80d31', '#c4540a', '#d08f00', '#127a37', '#1262b3', '#6a1fa3'];
+export const COLORS = ['#f0203f', '#ff7a0a', '#ffe22e', '#22b34c', '#2492ff', '#a83df0'];
+const DARK = ['#8f0524', '#a83c00', '#b98200', '#085c26', '#0a4796', '#4f0f86'];
 export const NAMES = ['fraise', 'orange', 'citron', 'pomme', 'myrtille', 'raisin'];
 const SHAPE = [
   'M50 88C18 66 9 48 12 32 15 15 38 10 50 28 62 10 85 15 88 32 91 48 82 66 50 88Z',
@@ -9,6 +9,15 @@ const SHAPE = [
   'M28 14H72Q86 14 86 28V72Q86 86 72 86H28Q14 86 14 72V28Q14 14 28 14Z',
   'M50 8C62 28 84 44 84 62A34 29 0 0 1 16 62C16 44 38 28 50 8Z',
   'M50 9 86 30V70L50 91 14 70V30Z',
+];
+/** Un détail propre à chaque bonbon, pour le reconnaître sans se fier à la seule couleur : graines, quartiers, étoile claire, biseau, reflet, facettes. */
+const MARK = [
+  '<path d="M50 30C42 12 30 12 24 18 32 20 36 28 50 30 64 28 68 20 76 18 70 12 58 12 50 30Z" fill="#3fbf4a" stroke="#085c26" stroke-width="3" stroke-linejoin="round"/><g fill="#ffe9a8"><ellipse cx="32" cy="45" rx="3" ry="4.5"/><ellipse cx="50" cy="48" rx="3" ry="4.5"/><ellipse cx="68" cy="45" rx="3" ry="4.5"/><ellipse cx="41" cy="62" rx="3" ry="4.5"/><ellipse cx="59" cy="62" rx="3" ry="4.5"/></g>',
+  '<circle cx="50" cy="50" r="26" fill="#ffc27a"/><g stroke="#ff7a0a" stroke-width="5" stroke-linecap="round"><path d="M50 25V75M28.3 37.5 71.7 62.5M28.3 62.5 71.7 37.5"/></g>',
+  '<path d="M50 28 57 43 73 45 61 56 64 72 50 64 36 72 39 56 27 45 43 43Z" fill="#fffbd0"/>',
+  '<rect x="29" y="29" width="42" height="42" rx="9" fill="#8df09a" stroke="#0f7a35" stroke-width="3"/>',
+  '<path d="M31 60C31 74 42 82 54 81" fill="none" stroke="#d6f0ff" stroke-width="8" stroke-linecap="round"/><circle cx="58" cy="52" r="6" fill="#d6f0ff"/>',
+  '<path d="M50 30 68 40V60L50 70 32 60V40Z" fill="#e2b4ff"/><path d="M50 30V9M68 40 86 30M68 60 86 70M50 70V91M32 60 14 70M32 40 14 30" stroke="#6a1fa3" stroke-width="3"/>',
 ];
 const svg = (inner, box = '0 0 100 100') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${inner}</svg>`;
 let uid = 0;
@@ -21,12 +30,12 @@ export function candy(c, s = null, face = false) {
   if (s === 'w') return explosive(id, c, d);
   let deco = '';
   if (s === 'h' || s === 'v') {
-    const bars = [18, 38, 58, 78].map(p => s === 'h' ? `<rect x="0" y="${p}" width="100" height="9"/>` : `<rect x="${p - 5}" y="0" width="9" height="100"/>`).join('');
+    const bars = [18, 38, 58, 78].map(p => s === 'h' ? `<rect x="0" y="${p}" width="100" height="7.5"/>` : `<rect x="${p - 5}" y="0" width="7.5" height="100"/>`).join('');
     deco = `<g clip-path="url(#c${id})" fill="#fff" opacity=".88">${bars}</g>`;
   }
   const eyes = face ? `<g><circle cx="37" cy="50" r="8" fill="#fff"/><circle cx="63" cy="50" r="8" fill="#fff"/><circle cx="39" cy="51" r="4.5" fill="#3a1024"/><circle cx="61" cy="51" r="4.5" fill="#3a1024"/><path d="M40 65Q50 75 60 65" fill="none" stroke="#3a1024" stroke-width="4" stroke-linecap="round"/></g>` : '';
   const fly = s === 'f' || s === 'g', mast = fly ? `<path d="M50 22V42" stroke="#3a1024" stroke-width="8"/>` : '';
-  return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${mast}<g ${fly ? 'transform="translate(11 22) scale(.78)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="4" stroke-linejoin="round"/>${deco}<ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".75" transform="rotate(-28 36 30)"/>${eyes}</g>${s === 'f' ? ROTOR : ''}`);
+  return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${mast}<g ${fly ? 'transform="translate(11 22) scale(.78)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="5.5" stroke-linejoin="round"/>${s || face ? '' : MARK[c]}${deco}<ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".75" transform="rotate(-28 36 30)"/>${eyes}</g>${s === 'f' ? ROTOR : ''}`);
 }
 const bomb = () => svg(`<circle cx="50" cy="50" r="39" fill="#4a2115" stroke="#2a0f08" stroke-width="4"/>${Array.from({ length: 16 }, (_, i) => {
   const a = i * 2.4, r = 6 + i * 1.85; return `<rect x="-6" y="-2.6" width="12" height="5.2" rx="2.6" fill="${COLORS[i % 6]}" transform="translate(${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}) rotate(${i * 47})"/>`;
