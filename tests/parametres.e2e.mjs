@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const out = process.argv[2], db = await openDb(), srv = serve(db); await new Promise(r => srv.listen(0, r));
 const url = `http://localhost:${srv.address().port}/`, br = await chromium.launch(), errs = [], KEY = 'croque-bonbons';
 const page = async (store, opts = {}) => {
-  const c = await br.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce', hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'], ...opts }), p = await c.newPage();
+  const c = await br.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce', hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'], ...opts }), p = await c.newPage(); await p.addInitScript(() => { navigator.clipboard.writeText = async t => { window.copied = t; }; }); /* le presse-papiers est commun à toutes les pages */
   p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(([k, s]) => { globalThis.missing = new Set(); if (s && !localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); }, [KEY, store]);
   return p;
@@ -26,7 +26,7 @@ async function web() {
   for (const [n, k] of [['Musique', 'music'], ['Vibration', 'vibrate']]) { await sw(p, n).click(); assert.equal((await store(p)).opts[k], true, n); }
   await sw(p, 'Indices').click(); assert.equal((await store(p)).opts.hint, false); await sw(p, 'Son').click(); assert.equal((await store(p)).mute, true);
   assert.ok(await sw(p, 'Notifications').isDisabled());
-  await p.getByRole('button', { name: 'Inviter' }).click(); await toast(p, 'Lien copié'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /Croque-Bonbons : http/);
+  await p.getByRole('button', { name: 'Inviter' }).click(); await toast(p, 'Lien copié'); assert.match(await p.evaluate(() => window.copied), /Croque-Bonbons : http/);
   await p.getByRole('button', { name: 'Assistance' }).click(); await p.getByText('Comment gagner 3 étoiles').click(); await shot(p, 'aide'); await p.getByRole('button', { name: 'Fermer' }).click();
   await p.getByRole('button', { name: 'Enregistrer ma progression' }).click(); await toast(p, 'Connecte-toi pour');
   // Contrôle parental : code, limite atteinte, mauvais code
@@ -42,7 +42,7 @@ async function member() {
   await nav(p, 2); await p.getByRole('tab', { name: 'Membres' }).waitFor(); assert.equal(await p.getByRole('tab', { name: 'Discussion' }).count(), 0, 'discussion masquée');
   await nav(p, 5); await p.getByRole('button', { name: 'Voir ma guilde' }).waitFor(); await shot(p, 'membre'); await p.locator('#view').evaluate(v => (v.scrollTop = 9e9)); await shot(p, 'membre2');
   await p.getByRole('button', { name: 'Enregistrer ma progression' }).click(); await toast(p, 'Progression enregistrée');
-  await p.getByRole('button', { name: 'Inviter' }).click(); await toast(p, 'Lien copié'); assert.match(await p.evaluate(() => navigator.clipboard.readText()), /Code de ma guilde : \w+/);
+  await p.getByRole('button', { name: 'Inviter' }).click(); await toast(p, 'Lien copié'); assert.match(await p.evaluate(() => window.copied), /Code de ma guilde : \w+/);
 }
 async function english() {
   const pr = Object.fromEntries(Array.from({ length: 119 }, (_, i) => [i + 1, { stars: 2, score: 5 }]));

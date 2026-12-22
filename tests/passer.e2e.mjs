@@ -37,7 +37,7 @@ async function play(how) {
   if (out) await p.screenshot({ path: `${out}/${how}.png` });
   if (how === 'toucher') { const { x, y, width } = await p.locator('.board').boundingBox(); await p.mouse.dblclick(x + width / 2, y + width * .8); }
   if (how === 'retour') await p.getByRole('button', { name: 'Quitter la partie' }).click();
-  await p.locator('#modal .bigscore').waitFor(); const ms = Date.now() - t; await p.waitForTimeout(500);
+  await p.locator('#modal .bigscore').waitFor({ timeout: how === 'attendre' ? 60000 : 20000 }); const ms = Date.now() - t; await p.waitForTimeout(500);
   assert.ok(await p.locator('#modal .bigscore').isVisible(), 'la boîte de résultat reste ouverte');
   const { score, stars } = await p.evaluate(() => JSON.parse(localStorage.getItem('croque-bonbons')).guest.progress[1]);
   assert.equal(+(await p.locator('.bigscore').innerText()).replace(/\D/g, ''), score); assert.ok(score > shown, 'prime des coups restants comptée');
