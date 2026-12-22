@@ -52,7 +52,9 @@ export class Fx {
     for (const e of this.items) {
       const p = (now - e.t0) / e.dur; if (p < 0) continue;
       g.setTransform(s, 0, 0, s, ox, oy); g.globalAlpha = 1; g.globalCompositeOperation = e.light ? 'lighter' : 'source-over';
-      e.draw(g, p, (now - e.t0) / 1000);
+      g.save();
+      try { e.draw(g, p, (now - e.t0) / 1000); } catch (err) { e.dur = 0; console.error(err); } // un dessin raté s'arrête seul, sans figer les autres
+      g.restore();
     }
     this.raf = this.items.length ? requestAnimationFrame(t => this.frame(t)) : 0;
   }
@@ -130,15 +132,15 @@ export class Fx {
   }
   /** Bonbon rayé : deux comètes filent vers les bords et sèment des étincelles. pace : ms par case, calé sur la casse. */
   beam(i, dir, color, delay, power = 1, pace = 42) {
-    const hz = dir === 'h', c = hz ? cx(i) : cy(i), l = hz ? cy(i) : cx(i), far = Math.max(c, W - c) + 1.5, run = far * pace, dur = run + 420, xy = (u, v) => hz ? [u, v] : [v, u];
+    const hz = dir === 'h', N = hz ? W : H, c = hz ? cx(i) : cy(i), l = hz ? cy(i) : cx(i), far = Math.max(c, N - c) + 1.5, run = far * pace, dur = run + 420, xy = (u, v) => hz ? [u, v] : [v, u];
     this.add(delay, dur, (g, p, t) => {
       if (!hz) g.transform(0, 1, 1, 0, 0, 0); // même dessin, axes échangés
-      const ms = t * 1000, reach = Math.min(far, ms / pace), fade = 1 - clamp((ms - run * 0.6) / (dur - run * 0.6)), from = Math.max(-1.2, c - reach), to = Math.min(W + 1.2, c + reach), len = to - from;
+      const ms = t * 1000, reach = Math.min(far, ms / pace), fade = 1 - clamp((ms - run * 0.6) / (dur - run * 0.6)), from = Math.max(-1.2, c - reach), to = Math.min(N + 1.2, c + reach), len = to - from;
       for (const [w, a, col] of [[0.56, 0.3, color], [0.36, 0.95, color], [0.14, 1, '#ffffff']]) { const z = w * (0.3 + 0.7 * fade); g.globalAlpha = a * fade * power; g.fillStyle = col; g.beginPath(); g.ellipse(from + len / 2, l, len / 2, z, 0, 0, TAU); g.fill(); }
       if (reach < far) for (const [u, s] of [[from, 1], [to, -1]]) for (let k = 0; k < 6; k++) glow(g, u + s * k * 0.24, l, 0.62 - k * 0.08, k ? color : '#ffffff', (1 - k / 6) * power);
       glow(g, c, l, 1.3 * out(clamp(ms / 260)), color, 0.9 * (1 - clamp(ms / 260)) * power);
     });
-    if (power > 0.45) for (let u = 0; u < W; u++) { const [x, y] = xy(u + 0.5, l); this.embers(x, y, color, delay + Math.abs(u + 0.5 - c) * pace, 4 * power, 3.4, 620, 0.6); }
+    if (power > 0.45) for (let u = 0; u < N; u++) { const [x, y] = xy(u + 0.5, l); this.embers(x, y, color, delay + Math.abs(u + 0.5 - c) * pace, 4 * power, 3.4, 620, 0.6); }
   }
   /** Explosion. r = 0 : simple impact ; 1 et 2 : bonbon explosif ; au-delà : supernova. */
   blast(i, r, color, delay, power = 1) { // power : adouci quand beaucoup explosent ensemble, sinon tout devient blanc
