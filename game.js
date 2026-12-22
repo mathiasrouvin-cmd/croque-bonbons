@@ -1,5 +1,5 @@
-import { Board, W, H, CRATE, CHERRY, CHOCO, isBlock } from './engine.js';
-import { COLORS, ICON, goalIcon, pieceClass } from './art.js';
+import { Board, W, H, CRATE, CHERRY, CHOCO, EGG, isBlock } from './engine.js';
+import { COLORS, ICON, boss, goalIcon, pieceClass } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
 import { S, save, player, spend, COST } from './api.js';
 import { play } from './sound.js';
@@ -9,7 +9,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const pos = (x, y) => `translate(${x * 100}%,${y * 100}%)`;
 const FLY = 460; // durée de vol d'une hélice
-const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : p.c === CHOCO ? '#7d4327' : '#ffd98a');
+const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : p.c === CHOCO ? '#7d4327' : p.c === EGG ? '#fff1c9' : '#ffd98a');
 
 /** Lance une partie. opts : { level, seed, title, boosters, lose(view) }. Résout { won, score } ou null si abandon. */
 export function playGame(opts) { return new Promise(done => new Game(opts, done)); }
@@ -31,9 +31,9 @@ class Game {
     this.sync(this.b.snapshot(), true); this.armHint();
   }
   build() {
-    this.starsEl = h('span.meter', { role: 'img' }, [0, 1, 2].map(() => ico(ICON.starOff)));
+    this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(ICON.starOff)))), h('p')) : '';
     this.movesEl = h('b'); this.scoreEl = h('b'); this.goalsEl = h('.goals');
-    this.board = h('.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
+    this.board = h(this.level.up ? '.board.up' : '.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
     this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas);
     this.jellies = [];
     for (let i = 0; i < W * H; i++) {
@@ -47,9 +47,10 @@ class Game {
     const root = $('#game');
     root.replaceChildren(
       h('.ghead', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('h1', {}, this.title), mute),
-      h('.hud', {}, h('.stat', {}, h('span', {}, 'Coups'), this.movesEl), this.goalsEl, h('.stat', {}, this.stars ? this.starsEl : h('span', {}, 'Score'), this.scoreEl)),
-      h('.bwrap', {}, this.board), this.tools);
+      h('.hud', {}, h('.stat', {}, h('span', {}, 'Coups'), this.movesEl), this.goalsEl, h('.stat', {}, h('span', {}, 'Score'), this.scoreEl)), this.gauge,
+      h('.bwrap', {}, this.level.boss ? (this.bossEl = h('.guard', {}, ico(boss(this.tier ?? 1)), h('.life', {}, h('i')))) : '', this.level.up ? h('p.upnote', {}, 'Monde à l\'envers : tout tombe vers le haut') : '', this.board), this.tools);
     this.board.append(this.canvas);
+    root.style.setProperty('--more', (this.stars ? 46 : 0) + (this.level.boss ? (innerHeight < 700 ? 52 : 84) : 0) + (this.level.up ? 28 : 0) + 'px'); // place prise au-dessus du plateau
     root.hidden = false;
     this.board.addEventListener('pointerdown', e => this.down(e));
     this.board.addEventListener('pointermove', e => this.move(e));
@@ -149,11 +150,11 @@ class Game {
       if (b.moves) await this.run(b.finale(), 0.6);
       await wait(300); if (!this.dead) this.finish({ won: true, score: b.score }); return;
     }
-    if (b.moves > 0) { this.busy = false; return this.armHint(); }
+    if (b.moves > 0 && !b.boom) { this.busy = false; return this.armHint(); }
     if (!b.goals().length) { this.banner('Terminé !'); await wait(1000); if (!this.dead) this.finish({ won: true, score: b.score }); return; }
     play('lose'); await wait(400);
     if (this.dead) return;
-    if (await this.lose(this)) { b.moves += 5; this.sync(b.snapshot()); this.busy = false; return this.armHint(); }
+    if (await this.lose(this)) { b.extend(5); this.sync(b.snapshot()); this.busy = false; return this.armHint(); }
     if (!this.dead) this.finish({ won: false, score: b.score });
   }
 
@@ -163,10 +164,13 @@ class Game {
   async run(steps) {
     for (const s of steps) {
       if (this.dead) return;
-      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 200, shuffle: 620, convert: 480, spread: 380 }[s.type]);
+      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 200, shuffle: 620, convert: 480, spread: 380, flip: 430, attack: 520, tick: s.boom ? 700 : 120 }[s.type]);
       if (s.type === 'shuffle') { this.banner('On mélange !'); play('shuffle'); }
       if (s.type === 'convert') play('make');
       if (s.type === 'spread') play('spread');
+      if (s.type === 'flip') play('shuffle');
+      if (s.type === 'attack') { play('spread'); this.bossEl?.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(22%) scale(1.15)' }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' }); if (!calm.matches) this.fx.bolt(3, s.at, '#d98a35', 0, 260); }
+      if (s.boom) { this.banner('Boum !'); play('wrap', 0); s.cells.forEach((p, i) => { if (p?.t === 0 && !calm.matches) this.fx.blast(i, 2, '#ff8a1e', 0); }); }
       await wait(calm.matches ? ms * 0.6 : ms);
     }
   }
@@ -184,20 +188,20 @@ class Game {
     el.animate([{ transform: f }, { transform: pos(a % W + dx, ((a / W) | 0) + dy), offset: 0.45 }, { transform: f }], { duration: 280, easing: 'ease-in-out' });
   }
   spawn(p, i, y) {
-    const el = h('div.piece', {}, h('i.' + pieceClass(p)));
+    const el = h('div.piece', {}, h('i')); this.skin(el, p);
     el.style.transform = pos(i % W, y); el.dataset.i = i;
     this.els.set(p.id, el); this.board.insertBefore(el, this.canvas);
     return el;
   }
-  skin(el, p) { const c = pieceClass(p); if (el.firstChild.className !== c) { el.firstChild.className = c; return true; } }
+  skin(el, p) { const c = pieceClass(p), i = el.firstChild; if (p.t != null) i.dataset.t = p.t; if (i.className !== c) { i.className = c; return true; } }
   /** Aligne l'affichage sur un état du moteur (échange, mélange, début de partie). */
   sync(s, first) {
     s.cells.forEach((p, i) => {
       if (!p) return;
-      const y = (i / W) | 0, el = this.els.get(p.id) ?? this.spawn(p, i, first ? y - H : y);
+      const y = (i / W) | 0, el = this.els.get(p.id) ?? this.spawn(p, i, first ? (this.level.up ? y + H : y - H) : y);
       el.classList.remove('hinted');
-      if (this.skin(el, p) && (s.type === 'convert' || s.type === 'spread')) this.grow(el);
-      if (first) this.drop(el, i, H, (H - y) * 28 + (i % W) * 14); else this.place(el, i, s.type === 'shuffle' ? 520 : 190);
+      if (this.skin(el, p) && (s.type === 'convert' || s.type === 'spread' || s.type === 'flip' || s.type === 'attack')) this.grow(el);
+      if (first) this.drop(el, i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14); else this.place(el, i, s.type === 'shuffle' ? 520 : 190);
     });
     if (first) s.jelly.forEach((v, i) => this.jelly(i, v));
     this.status(s);
@@ -217,12 +221,14 @@ class Game {
   }
   fall(s) {
     let end = 0;
-    for (let x = 0; x < W; x++) for (let y = H - 1, n = 0; y >= 0; y--) {
+    const up = this.level.up;
+    for (let x = 0; x < W; x++) for (let k = 0, n = 0; k < H; k++) {
+      const y = up ? k : H - 1 - k;
       const i = y * W + x, p = s.cells[i]; if (!p) continue;
       const born = s.spawned[p.id];
-      const el = this.els.get(p.id) ?? this.spawn(p, i, born ? -born : y), from = born ? -born : (el.dataset.i / W) | 0;
+      const el = this.els.get(p.id) ?? this.spawn(p, i, born ? (up ? H - 1 + born : -born) : y), from = born ? (up ? H - 1 + born : -born) : (el.dataset.i / W) | 0;
       this.skin(el, p);
-      if (from !== y) end = Math.max(end, this.drop(el, i, y - from, n++ * 16));
+      if (from !== y) end = Math.max(end, this.drop(el, i, Math.abs(y - from), n++ * 16));
     }
     this.status(s);
     if (end) setTimeout(() => this.dead || play('land'), end);
@@ -335,18 +341,33 @@ class Game {
     this.shownBefore = this.shown; this.shown = s.cells;
     this.movesEl.textContent = s.moves; this.movesEl.parentElement.classList.toggle('low', s.moves <= 5);
     this.scoreEl.textContent = nf(s.score);
-    const won = this.stars ? 1 + this.stars.filter(n => s.score >= n).length : 0;
-    if (won !== this.lit) { // les étoiles dépendent du score, la victoire dépend des objectifs
-      this.lit = won; this.starsEl.setAttribute('aria-label', `Score : ${won} étoile${won > 1 ? 's' : ''} sur 3`);
-      [...this.starsEl.children].forEach((el, i) => { const on = i < won; if (el.classList.contains('on') !== on || !el.innerHTML) { el.classList.toggle('on', on); el.innerHTML = on ? ICON.star : ICON.starOff; } });
-    }
+    if (this.stars) this.fillGauge(s.score, s.goals.every(g => g.have >= g.need));
     if (!this.goalEls) {
-      this.goalEls = s.goals.map(g => this.goalsEl.appendChild(h('.goal', {}, ico(goalIcon(g.k)), h('b'))));
+      this.goalEls = s.goals.map(g => this.goalsEl.appendChild(h('.goal', {}, ico(g.k === 'boss' ? boss(this.tier ?? 1) : goalIcon(g.k)), h('b'))));
       if (!s.goals.length) this.goalsEl.append(h('p', {}, 'Fais le plus gros score !'));
+    }
+    if (this.bossEl) {
+      const g = s.goals.find(x => x.k === 'boss'), left = g.need - g.have, bar = this.bossEl.lastChild.firstChild;
+      if (this.bossLeft > left && !calm.matches) this.bossEl.firstChild.animate([{ transform: 'none', filter: 'brightness(1)' }, { transform: 'translateX(-9%) rotate(-7deg)', filter: 'brightness(1.8)' }, { transform: 'translateX(7%) rotate(5deg)' }, { transform: 'none', filter: 'brightness(1)' }], { duration: 380 });
+      this.bossLeft = left; bar.style.transform = `scaleX(${left / g.need})`; this.bossEl.classList.toggle('ko', !left);
     }
     s.goals.forEach((g, i) => {
       const left = g.need - g.have;
       this.goalEls[i].lastChild.textContent = left ? nf(left) : 'OK'; this.goalEls[i].classList.toggle('ok', !left);
+    });
+  }
+  /** Jauge d'étoiles : la première vient avec la victoire, les deux autres avec le score. */
+  fillGauge(score, won) {
+    const [two, three] = this.stars, lit = score >= three ? 3 : score >= two ? 2 : 1, bar = this.gauge.firstChild;
+    const at = score >= three ? 100 : score >= two ? 55 + 41 * (score - two) / (three - two) : 55 * score / two;
+    bar.firstChild.style.transform = `scaleX(${at / 100})`;
+    const text = lit === 3 ? '3 étoiles atteintes !' : `Encore ${nf((lit === 2 ? three : two) - score)} points pour ${lit + 1} étoiles`;
+    this.gauge.lastChild.textContent = text; this.gauge.setAttribute('aria-label', text);
+    [won, lit > 1, lit > 2].forEach((ok, i) => {
+      const el = bar.children[i + 1];
+      if (!ok || el.classList.contains('on')) return;
+      el.classList.add('on'); el.firstChild.innerHTML = ICON.star; play('star', 0);
+      if (!calm.matches) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.9) rotate(-18deg)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
     });
   }
   banner(t) { const el = h('.banner', {}, t); this.board.append(el); setTimeout(() => el.remove(), 1100); }
