@@ -666,5 +666,1005 @@ Le beffroi enfermé|The locked belfry
 Le lâcher de ballons|The balloon release
 La guirlande de lampions|The lantern garland
 Le Roi Nougat|The Nougat King
+Marée basse|Low Tide
+Le vent de la falaise|The Cliff Wind
+L'escalier des embruns|The Sea Spray Stairs
+L'arche rayée|The Striped Arch
+La cordée des cerises|The Cherry Climbers
+Les trois galets géants|The Three Giant Pebbles
+La cheminée du vertige|The Dizzy Chimney
+Pique-nique sur la corniche|Picnic on the Ledge
+Les nids des macareux|The Puffin Nests
+Le grand berlingot|The Great Humbug
+Les abeilles face au vent|Bees in the Wind
+La grotte à marée haute|The High Tide Cave
+L'aiguille de sucre|The Sugar Needle
+Le goûter du gardien de phare|The Lighthouse Keeper's Snack
+Bouteilles soufflées par la mer|Bottles Blown by the Sea
+Les stalactites de cacao|The Cocoa Stalactites
+La nuit des grandes vagues|The Night of the Big Waves
+Feux de joie sur la grève|Bonfires on the Shore
+Le trésor des contrebandiers|The Smugglers' Treasure
+Le Grand Goéland|The Great Gull
+L'aube sur les dunes|Dawn on the Dunes
+Les lanternes de la caravane|The Caravan Lanterns
+Les ballots du chameau|The Camel's Bundles
+Le puits à sec|The Dry Well
+Les sables mouvants|Quicksand
+Le serpent à sonnette|The Rattlesnake
+Sésame, ouvre-toi !|Open Sesame!
+La sieste à l'oasis|Nap at the Oasis
+La tempête de sable|The Sandstorm
+La grande pyramide|The Great Pyramid
+Le mirage|The Mirage
+Le couloir des torches|The Torch Corridor
+Les jarres du scribe|The Scribe's Jars
+Les tapis volants|The Flying Carpets
+La course des scarabées|The Beetle Race
+Les deux obélisques|The Two Obelisks
+La chambre du pharaon|The Pharaoh's Chamber
+Mille et une étoiles|A Thousand and One Stars
+Le chameau têtu|The Stubborn Camel
+Le Sphinx gourmand|The Greedy Sphinx
+Les manchots frileux|The Chilly Penguins
+La partie cachée de l'iceberg|The Hidden Part of the Iceberg
+Ouvrir le chenal|Opening the Channel
+Le trou de pêche|The Fishing Hole
+Les phoques jongleurs|The Juggling Seals
+La glissade des manchots|The Penguin Slide
+La passe étroite|The Narrow Pass
+Chocolat chaud à bord|Hot Chocolate on Board
+Les clés de la cale|The Keys to the Hold
+L'Empereur de la banquise|The Emperor of the Ice
+Sous la glace|Under the Ice
+La débâcle|The Big Thaw
+Les défenses du morse|The Walrus Tusks
+Les patins à glace|The Ice Skates
+L'igloo fermé|The Closed Igloo
+La fonte du sorbet|The Melting Sorbet
+Au cœur de l'iceberg|At the Heart of the Iceberg
+Bataille de boules de neige|Snowball Fight
+Le chenal du retour|The Channel Home
+Le Roi des Glaces|The King of Ice
+Au pied du vieux pommier|Under the Old Apple Tree
+La clôture du verger|The Orchard Fence
+Les pommes de la plus haute branche|Apples on the Highest Branch
+Trois paniers d'osier|Three Wicker Baskets
+Le jardinier étourdi|The Scatterbrained Gardener
+Des guêpes dans la compote|Wasps in the Applesauce
+Le grand pressoir|The Great Press
+La balançoire du pommier|The Apple Tree Swing
+Le trognon et ses pépins|The Core and Its Pips
+La tarte renversée|The Upside-Down Tart
+Le trousseau du caviste|The Cellar Keeper's Keys
+Trois fûts dans la pénombre|Three Barrels in the Gloom
+Les deux celliers|The Two Cellars
+Des cerises parmi les pommes|Cherries Among the Apples
+Les bouchons sautent|Popping Corks
+Les clayettes du fruitier|The Fruit Racks
+Le caramel déborde|The Caramel Overflows
+Les longues pelures|The Long Peels
+La plus grande bouteille du monde|The Biggest Bottle in the World
+La Reine des reinettes|The Queen of Pippins
+Les ballots oubliés|The Forgotten Bundles
+Le quai roulant|The Rolling Quay
+Les mouettes de la criée|The Fish Market Gulls
+La grue soulève tout|The Crane Lifts It All
+Les trois cales sèches|The Three Dry Docks
+Le tonneau percé|The Leaky Barrel
+Le damier des conteneurs|The Container Checkerboard
+La gamelle des dockers|The Dockers' Lunch
+Les fûts de sirop|The Syrup Barrels
+Le grand cargo|The Great Cargo Ship
+Le chalut trop plein|The Overfull Net
+Le cacao sur les rails|Cocoa on the Rails
+Les hangars de la douane|The Customs Sheds
+L'ancre du musée|The Museum Anchor
+Haut, bas, fragile|This Way Up, Fragile
+Le mur de conteneurs|The Container Wall
+Le sous-marin secret|The Secret Submarine
+Les cornes de brume|The Foghorns
+Les fusées de détresse|The Distress Flares
+Le Baron des quais|The Baron of the Docks
+Le quai du bout du monde|The Platform at the End of the World
+Les lézards au soleil|Lizards in the Sun
+La gorge aux deux falaises|The Gorge Between Two Cliffs
+Les deux trains des pépites|The Two Nugget Trains
+Le grand cactus|The Great Cactus
+Les portes du saloon|The Saloon Doors
+Le défilé des ombres|The Canyon of Shadows
+Feu de camp à la belle étoile|Campfire Under the Stars
+Les nids sous la corniche|The Nests Under the Ledge
+L'aigle aux ailes déployées|The Eagle Spreads Its Wings
+Le tamis des orpailleurs|The Gold Panners' Sieve
+Le château d'eau percé|The Leaky Water Tower
+La mine du vieux Pépin|Old Pip's Mine
+Quadrille au saloon|Square Dance at the Saloon
+Le troupeau de bisons|The Bison Herd
+Les dynamiteurs du tunnel|The Tunnel Blasters
+L'attaque du train|The Train Robbery
+Le wagon-restaurant|The Dining Car
+Le sentier du vertige|The Dizzy Trail
+Le Grand Aigle doré|The Great Golden Eagle
+L'aube sur la colline|Dawn on the Hill
+Le premier panier de violettes|The First Basket of Violets
+La brouette du cueilleur|The Picker's Wheelbarrow
+Les deux haies d'aubépine|The Two Hawthorn Hedges
+La butineuse gourmande|The Greedy Forager
+Le toit de l'atelier|The Workshop Roof
+Le grand alambic|The Great Still
+Un bouquet pour Mamie|A Bouquet for Granny
+L'orgue à parfums|The Perfume Organ
+La grande violette|The Great Violet
+La nappe à carreaux|The Checkered Tablecloth
+Les fourmis déménagent|The Ants Move House
+Le panier d'osier fermé|The Closed Wicker Basket
+Les bulles de savon|The Soap Bubbles
+Les cerfs-volants jumeaux|The Twin Kites
+La ficelle emmêlée|The Tangled String
+L'orage sur la récolte|Storm Over the Harvest
+Des rubans dans le vent|Ribbons in the Wind
+Le dernier char de fleurs|The Last Flower Float
+Le Dragon de papier|The Paper Dragon
+Le palan du gardien|The Keeper's Hoist
+La cave aux tonneaux|The Barrel Cellar
+Le toit du hangar à bateaux|The Boathouse Roof
+La jauge d'huile|The Oil Gauge
+L'escalier en colimaçon|The Spiral Staircase
+Le ramonage du poêle|Sweeping the Stove Pipe
+La trappe des machines|The Machine Hatch
+Le cerf-volant jaune|The Yellow Kite
+Les papillons de la lampe|The Lamp Moths
+Le phare s'allume|The Lighthouse Lights Up
+Le message en morse|The Morse Message
+La corne de brume|The Foghorn
+Les volets battants|The Banging Shutters
+Le chat du phare|The Lighthouse Cat
+Le bateau en bouteille|The Ship in a Bottle
+Fusées rouges au large|Red Flares Offshore
+La nuit sans lumière|The Night Without Light
+L'aube après la tempête|Dawn After the Storm
+Le bateau de la relève|The Relief Boat
+Le kraken amoureux du phare|The Kraken in Love with the Lighthouse
+Le camp des archéologues|The Archaeologists' Camp
+Les dalles piégées|The Trapped Tiles
+Les colonnes tronquées|The Broken Columns
+Le soleil de mosaïque|The Mosaic Sun
+L'aqueduc|The Aqueduct
+Les amphores du cellier|The Cellar Amphorae
+Le labyrinthe|The Labyrinth
+Les thermes|The Baths
+Le fronton du temple|The Temple Pediment
+Le grand temple|The Great Temple
+L'amphithéâtre|The Amphitheatre
+Les œufs du scarabée|The Beetle's Eggs
+Les deux salles scellées|The Two Sealed Rooms
+La vitrine du musée|The Museum Display
+La citerne à l'envers|The Upside-Down Cistern
+Les scarabées dorés|The Golden Beetles
+Au cœur de la pyramide|At the Heart of the Pyramid
+Le carnet de croquis|The Sketchbook
+La boule de pierre|The Stone Ball
+Le Sphinx Spéculoos|The Gingersnap Sphinx
+Le réveil de la petite carpe|The Little Carp Wakes Up
+La doyenne des carpes|The Eldest Carp
+Les pas japonais|The Stepping Stones
+Le jardin de mousse|The Moss Garden
+Les lanternes de pierre|The Stone Lanterns
+Le ruisseau de cacao|The Cocoa Stream
+Le jardin de pierres|The Rock Garden
+La pluie d'érable|Maple Rain
+La boîte à gâteaux|The Cake Box
+Le pont en demi-lune|The Half-Moon Bridge
+La forêt de bambous|The Bamboo Forest
+La glycine en fleur|Wisteria in Bloom
+Le pavillon de thé|The Tea Pavilion
+La lune dans l'étang|The Moon in the Pond
+Les grues en papier|The Paper Cranes
+L'île tortue et l'île grue|Turtle Island and Crane Island
+La Porte du Dragon|The Dragon Gate
+Pique-nique sous les cerisiers|Picnic Under the Cherry Trees
+Le bol de matcha|The Bowl of Matcha
+Le dragon de l'étang|The Pond Dragon
+Le lever de lune|Moonrise
+Toc toc au terrier|Knock Knock at the Burrow
+La cabane dans l'arbre|The Treehouse
+Les ronces emmêlées|The Tangled Brambles
+Faut-il ouvrir ?|Should We Open It?
+Sous les racines du chêne|Under the Oak Roots
+Trois cabanes, deux ruelles|Three Cabins, Two Alleys
+Le bolet de minuit|The Midnight Mushroom
+Les fioles de la fée|The Fairy's Phials
+Le renard aux yeux clos|The Fox with Closed Eyes
+La marmite de mûres|The Blackberry Pot
+Le village des champignons|The Mushroom Village
+Le carrefour des quatre chemins|The Crossroads
+La ronde des fées|The Fairy Ring
+La chouette compte les abeilles|The Owl Counts the Bees
+Les chenilles chapardeuses|The Thieving Caterpillars
+Le garde-manger du Blaireau|The Badger's Pantry
+Les mûres trop mûres|The Overripe Blackberries
+Les feux follets|The Will-o'-the-Wisps
+Le vieux Blaireau grognon|The Grumpy Old Badger
+Le bouquet du hall|The Lobby Bouquet
+Le tapis rouge à valises|The Red Carpet for Suitcases
+La porte à tambour|The Revolving Door
+Les deux ascenseurs|The Two Lifts
+Le passe-plat des sirops|The Syrup Hatch
+Les minuteries du four|The Oven Timers
+Les deux contrepoids|The Two Counterweights
+Le boudoir rose|The Pink Boudoir
+Parfum pour abeilles|Perfume for Bees
+La Tour Macaron|The Macaron Tower
+La princesse aux petits pois|The Princess and the Peas
+Le dressing suspendu|The Hanging Wardrobe
+Les tuyaux à sirop|The Syrup Pipes
+Le présentoir à trois étages|The Three-Tier Stand
+Les étages de travers|The Crooked Floors
+Les coffrets à ruban|The Ribboned Boxes
+Le coffre de l'Architecte|The Architect's Safe
+La tête dans les nuages|Head in the Clouds
+La crème du dernier étage|The Top Floor Cream
+L'Architecte de la démesure|The Architect of Excess
+Des empreintes dans le sable|Footprints in the Sand
+Deux tentes trop calmes|Two Very Quiet Tents
+Les deux palmiers|The Two Palm Trees
+Le seau remonte|The Bucket Comes Up
+Les étals du souk|The Souk Stalls
+Le thé à la menthe|Mint Tea
+La palmeraie|The Palm Grove
+Le panier de dattes|The Date Basket
+Les dromadaires boudeurs|The Sulky Dromedaries
+Le grand palmier de l'oasis|The Great Palm of the Oasis
+L'autruche couve un collier|The Ostrich Hatches a Necklace
+Le sirop renversé|The Spilled Syrup
+Sous le tapis berbère|Under the Berber Rug
+Le luth du musicien|The Musician's Lute
+Les fennecs déguisés|The Foxes in Disguise
+La vieille kasbah|The Old Kasbah
+Le repaire des fennecs|The Fennec Hideout
+La main au henné|The Henna Hand
+La fuite à dos de dromadaire|Escape by Dromedary
+Le Grand Fennec|The Great Fennec
+Un filet de sirop|A Trickle of Syrup
+Les œufs de la rainette|The Tree Frog's Eggs
+Les grandes marches|The Giant Steps
+Le radeau de rondins|The Log Raft
+Le panier de la tyrolienne|The Zip Line Basket
+Le rideau de lianes|The Curtain of Vines
+Les trois vasques|The Three Pools
+La baignade des grenouilles|The Frogs' Bath
+L'échelle de corde|The Rope Ladder
+La Grande Cascade|The Great Waterfall
+Le passage secret|The Secret Passage
+Le geyser de sirop|The Syrup Geyser
+Les deux grenouilles de pierre|The Two Stone Frogs
+Le concours de ricochets|The Stone Skipping Contest
+Le nid embourbé|The Muddy Nest
+Le tourbillon|The Whirlpool
+La salle de l'œuf d'or|The Golden Egg Room
+Le goûter des explorateurs|The Explorers' Snack
+La dernière tyrolienne|The Last Zip Line
+Le Grand Crapaud du bassin|The Great Pool Toad
+Les voyageurs de cinq heures|The Five O'Clock Travellers
+La verrière enfumée|The Smoky Glass Roof
+Le filet à bagages|The Luggage Net
+Les trois guichets|The Three Ticket Windows
+Averse sur le quai|Shower on the Platform
+Le carrousel à bagages|The Luggage Carousel
+La vieille locomotive|The Old Locomotive
+Croissants au buffet|Croissants at the Buffet
+Le tableau des départs|The Departures Board
+La grande horloge|The Great Clock
+Le passage à niveau|The Level Crossing
+Service en première classe|First Class Service
+La consigne automatique|The Luggage Lockers
+Un somme en salle d'attente|A Nap in the Waiting Room
+Dernier appel !|Last Call!
+La suie du tunnel|The Tunnel Soot
+Le grand aiguillage|The Great Junction
+Le petit train électrique|The Little Electric Train
+Les couchettes du train de nuit|The Night Train Bunks
+Le Grand Contrôleur|The Chief Conductor
+Les pirogues du matin|The Morning Canoes
+Les casiers sous les pilotis|The Traps Under the Stilts
+Le collier de grand-mère|Grandma's Necklace
+Le radeau de litchis|The Lychee Raft
+Les raies sous le sable|The Rays Under the Sand
+Le marché flottant|The Floating Market
+Les murènes boudeuses|The Sulky Morays
+À l'ombre du parasol|In the Shade of the Parasol
+Le bénitier têtu|The Stubborn Giant Clam
+L'atoll vu du ciel|The Atoll from Above
+Retenir son souffle|Hold Your Breath
+La pieuvre collectionneuse|The Octopus Collector
+Les trois passes du récif|The Three Reef Passes
+Les colliers de fleurs|The Flower Garlands
+Les poissons-clowns|The Clownfish
+Le volcan ronfle|The Volcano Snores
+La chambre de la perle|The Pearl Chamber
+La grande course de pirogues|The Great Canoe Race
+Le chemin du cratère|The Crater Path
+Le Volcan mal réveillé|The Half-Awake Volcano
+Livraison au village|Delivery to the Village
+Le berger couché dans les blés|The Shepherd Lying in the Wheat
+Petit déjeuner au lit|Breakfast in Bed
+La clé sous les sacs de farine|The Key Under the Flour Sacks
+La pâte monte, monte…|The Dough Rises and Rises…
+Le troupeau traverse la route|The Flock Crosses the Road
+Le géant qui faisait le pont|The Giant Who Was a Bridge
+La brioche à tête|The Topknot Brioche
+Les trois frères ronfleurs|The Three Snoring Brothers
+La colline qui respire|The Hill That Breathes
+Une abeille sur le nez|A Bee on the Nose
+Le clafoutis du centenaire|The Hundred-Year Clafoutis
+Coincé dans la porte du four|Stuck in the Oven Door
+Pétrir à deux mains|Kneading with Both Hands
+Le boulanger s'est endormi|The Baker Fell Asleep
+Un ronflement soulève la grange|A Snore Lifts the Barn
+Le banquet des cent ans|The Hundred-Year Banquet
+Le mouton dans les nuages|The Sheep in the Clouds
+Le chariot de sirops|The Syrup Cart
+L'Ogresse au petit creux|The Peckish Ogress
+La cage de l'ascenseur|The Lift Cage
+Cric, crac, géode !|Crick, Crack, Geode!
+L'armoire aux lampes|The Lamp Cupboard
+La trémie et le tapis de tri|The Hopper and the Sorting Belt
+La herse du premier sous-sol|The Gate of the First Level
+Les canaris en vadrouille|Canaries on the Loose
+La foreuse coincée|The Jammed Drill
+Le casque de Lucie|Lucie's Helmet
+La veine de charbon|The Coal Seam
+Le Grand Cristal endormi|The Great Sleeping Crystal
+La voûte aux améthystes|The Amethyst Vault
+La machine à vapeur|The Steam Engine
+Les quatre galeries|The Four Galleries
+La médaille de la Sainte-Barbe|The Miners' Medal
+L'établi du lapidaire|The Gem Cutter's Bench
+Reculez, ça va sauter !|Stand Back, It's Going to Blow!
+La chambre des cristaux noirs|The Black Crystal Chamber
+Les cristaux changeants|The Changing Crystals
+La grande remontée|The Great Climb
+La Grande Taupe|The Great Mole
+La péniche chocolatière|The Chocolate Barge
+La part de tarte|The Slice of Tart
+La boîte du bouquiniste|The Bookseller's Box
+Les marches du quai|The Quay Steps
+D'une péniche à l'autre|From One Barge to the Next
+L'accordéon grippé|The Jammed Accordion
+Le bateau-mouche|The Riverboat
+La marelle à la craie|The Chalk Hopscotch
+Ça mord !|It's Biting!
+La guinguette s'allume|The Riverside Café Lights Up
+La palette du peintre|The Painter's Palette
+Le soleil et son reflet|The Sun and Its Reflection
+La passerelle relevée|The Raised Footbridge
+La robe qui tourne|The Twirling Dress
+Les canetons en file|Ducklings in a Row
+Les lampions de papier|The Paper Lanterns
+La soute de « La Gourmande »|The Hold of “La Gourmande”
+Des ronds dans l'eau|Ripples in the Water
+Les croisillons de la tarte|The Tart Lattice
+Le Silure gourmand|The Greedy Catfish
+La dernière braise|The Last Ember
+L'ours couché sur son miel|The Bear Asleep on Its Honey
+Cinq chiens et un traîneau|Five Dogs and a Sled
+La corde de bois|The Woodpile
+Des yeux entre les troncs|Eyes Between the Trunks
+Les raquettes du trappeur|The Trapper's Snowshoes
+La meute encercle le camp|The Pack Circles the Camp
+Le samovar siffle|The Samovar Whistles
+Le garde-manger perché|The Raised Pantry
+Le sapin aux cent bougies|The Hundred-Candle Fir
+L'isba aux volets clos|The Shuttered Cabin
+Les poupées gigognes|The Nesting Dolls
+Le blizzard|The Blizzard
+Les moufles au sec|Mittens Out to Dry
+L'hermine change de manteau|The Ermine Changes Its Coat
+La descente aux flambeaux|The Torchlit Descent
+La nuit la plus longue|The Longest Night
+Les poêles se rallument|The Stoves Light Up Again
+Le grand élan aux bougies|The Great Candle Elk
+Le Grand Ours Blanc|The Great White Bear
+La mangue en sucre filé|The Spun Sugar Mango
+Le chaudron des moines|The Monks' Cauldron
+Les bassins sacrés|The Sacred Pools
+Le goûter tombé du toit|The Snack That Fell from the Roof
+Le plateau d'offrandes|The Offering Tray
+Maman éléphant et son petit|Mother Elephant and Her Calf
+Le figuier étrangleur|The Strangler Fig
+Le bol du matin|The Morning Bowl
+Les cinq niches à parfum|The Five Perfume Niches
+L'Éléphant de pierre|The Stone Elephant
+Suspendus par la queue|Hanging by the Tail
+Les bâtons d'encens|The Incense Sticks
+Les trois singes sages|The Three Wise Monkeys
+Le bain de l'éléphanteau|The Baby Elephant's Bath
+La crypte aux deux chapelles|The Crypt with Two Chapels
+La procession du soir|The Evening Procession
+Le sanctuaire du singe d'or|The Golden Monkey Sanctuary
+La bataille de mangues|The Mango Fight
+La cloche retrouve sa voix|The Bell Finds Its Voice
+Le Roi des singes|The Monkey King
+Le nid du rouge-gorge|The Robin's Nest
+La bassine renversée|The Overturned Basin
+Les nids sous la branche|The Nests Under the Branch
+Le chemin creux|The Sunken Lane
+Quatre boules de piquants|Four Prickly Balls
+L'échelle de la cabane perchée|The Perched Cabin Ladder
+La haie qui repousse|The Hedge That Grows Back
+Une tartine au clair de lune|Toast by Moonlight
+Maman chouette couve|Mother Owl on the Nest
+Le vieux chêne têtard|The Old Pollard Oak
+Le bal des vers luisants|The Firefly Ball
+Les quatre prés|The Four Meadows
+La cave aux bocaux|The Jam Jar Cellar
+Les ornières du tracteur|The Tractor Ruts
+Les œufs à la minute|Three-Minute Eggs
+La marmite indécise|The Undecided Pot
+Le laboratoire de cassis|The Blackcurrant Laboratory
+Les cassis s'envolent|The Blackcurrants Fly Away
+Le balai s'emballe|The Runaway Broom
+La Sorcière confiturière|The Jam-Making Witch
+La porte du moulin|The Mill Door
+Les chats dans la farine|Cats in the Flour
+Une empreinte de patte|A Paw Print
+Le monte-sacs|The Sack Hoist
+Chacun son bol|A Bowl Each
+Le grain entre deux meules|Grain Between Two Millstones
+L'escalier de la tour|The Tower Stairs
+Le chat Chouquette|Chouquette the Cat
+Le gruyère de Grignote|Nibbler's Cheese
+La grande roue dentée|The Great Cogwheel
+Le tamis à farine|The Flour Sieve
+Les trappes du grenier|The Attic Trapdoors
+La balance du meunier|The Miller's Scales
+Bataille de farine|Flour Fight
+Cacao dans les rouages|Cocoa in the Gears
+Le vent se lève|The Wind Picks Up
+L'orage sur le moulin|Storm Over the Mill
+La lune à la lucarne|The Moon at the Skylight
+Le nid de Grignote|Nibbler's Nest
+Le Gros Matou du meunier|The Miller's Big Tomcat
+Les tonneaux du départ|The Departure Barrels
+La chaîne du port|The Harbour Chain
+Le trousseau à la dérive|Keys Adrift
+La tablée affamée|The Hungry Table
+La première pierre à runes|The First Rune Stone
+La baleine dit bonjour|The Whale Says Hello
+La cascade prise dans la glace|The Frozen Waterfall
+La gaufre en cœur|The Heart Waffle
+Le drakkar sur les rondins|The Longship on Rollers
+Cap au nord sur La Tartine|Northward on La Tartine
+Le péage du troll|The Troll's Toll
+Les trois pierres levées|The Three Standing Stones
+Le mur de boucliers|The Shield Wall
+Les nattes d'Astrid|Astrid's Braids
+Le casque à marmelade|The Marmalade Helmet
+Le serpent de mer|The Sea Serpent
+Le garde-manger du troll|The Troll's Pantry
+La grande corne à boire|The Great Drinking Horn
+Les bergamotes à la dérive|Bergamots Adrift
+Le Vieux Troll du fjord|The Old Troll of the Fjord
+L'arche aux mille ampoules|The Arch of a Thousand Bulbs
+La pomme d'amour nappée|The Dipped Toffee Apple
+La pêche aux canards|Hook-a-Duck
+La fontaine déborde|The Fountain Overflows
+Le chamboule-tout|The Tin Can Alley
+Le palais des glaces|The Hall of Mirrors
+Les wagonnets dans la descente|The Coaster Drop
+Un nuage sur un bâton|A Cloud on a Stick
+Trois fantômes chatouilleux|Three Ticklish Ghosts
+La grande roue|The Ferris Wheel
+La tombola de Pépé Marcel|Grandpa Marcel's Raffle
+Au galop, chevaux de bois !|Gallop, Wooden Horses!
+Le train fantôme|The Ghost Train
+Les tasses qui tournent|The Spinning Teacups
+Des guêpes au stand de gaufres|Wasps at the Waffle Stand
+Le stand de tir|The Shooting Gallery
+Les coulisses de la fête|Behind the Scenes of the Fair
+Une pluie de confettis|A Rain of Confetti
+Le pompon au bout du fil|The Pompom on a String
+L'Ours que personne n'a gagné|The Bear Nobody Won
+Le premier rayon de soleil|The First Ray of Sunshine
+L'oiseau qui montre le miel|The Bird That Shows the Honey
+Les trois termitières|The Three Termite Mounds
+Le zèbre a perdu ses rayures|The Zebra Lost Its Stripes
+La girafe a la tête en l'air|The Giraffe Has Its Head in the Air
+Trompe, queue, trompe, queue|Trunk, Tail, Trunk, Tail
+Le gué des crocodiles|The Crocodile Ford
+À l'ombre de l'acacia|In the Shade of the Acacia
+Chacun son tour au point d'eau|Taking Turns at the Waterhole
+Le vieux baobab à miel|The Old Honey Baobab
+Les suricates au garde-à-vous|Meerkats at Attention
+Les nids des tisserins|The Weaver Bird Nests
+Cache-cache sur le rocher|Hide-and-Seek on the Rock
+Pause dans la nacelle|A Break in the Basket
+Ça bouge dans les hautes herbes|Something Moves in the Tall Grass
+La traversée des gnous|The Wildebeest Crossing
+Le cœur creux du baobab|The Baobab's Hollow Heart
+Tartines de miel pour tous|Honey Toast for Everyone
+Les grands derrière !|Tall Ones at the Back!
+La Lionne qui ne sourit jamais|The Lioness Who Never Smiles
+La tortue du débarcadère|The Turtle at the Jetty
+Le tonneau qui fuit|The Leaking Barrel
+Trois tortues sur la dune|Three Turtles on the Dune
+La volière aux perroquets|The Parrot Aviary
+Une tartine pour Cacahuète|Toast for Peanut
+La statue du pont de lianes|The Rope Bridge Statue
+Les statues au long nez|The Long-Nosed Statues
+Jus de goyave à la paille|Guava Juice with a Straw
+Le canon bouché|The Blocked Cannon
+La grande bataille de confiture|The Great Jam Battle
+Le rempart aux perroquets|The Parrot Rampart
+Sous le ventre de la tortue|Under the Turtle's Belly
+Le fort de l'Anse Sucrée|The Fort of Sugar Cove
+La trêve des deux équipages|The Two Crews' Truce
+Le totem aux trois têtes|The Three-Headed Totem
+Les feux de la crique|The Fires in the Cove
+Le temple des statues oubliées|The Temple of Forgotten Statues
+La longue-vue de Noa|Noa's Spyglass
+L'île qui marche|The Walking Island
+Le capitaine Barbe-Goyave|Captain Guava-Beard
+Le levier de l'apesanteur|The Zero Gravity Lever
+Les étoiles en bocal|Stars in a Jar
+La Grande Casserole|The Big Dipper
+Le grand télescope|The Great Telescope
+Des bocaux au plafond|Jars on the Ceiling
+La planète aux anneaux|The Ringed Planet
+Les trois lentilles|The Three Lenses
+Le pyjama à étoiles|The Starry Pyjamas
+Les phases de la lune|The Phases of the Moon
+L'éclipse|The Eclipse
+La Voie lactée déborde|The Milky Way Overflows
+Le planétaire mécanique|The Mechanical Planetarium
+La réserve aux constellations|The Constellation Store
+Une pluie d'étoiles filantes|A Shower of Shooting Stars
+La fusée en carton|The Cardboard Rocket
+La comète et sa traîne|The Comet and Its Tail
+La station en panne|The Broken-Down Station
+Trois petits bonds sur la lune|Three Little Hops on the Moon
+Les ballons-sondes|The Weather Balloons
+Le petit Trou noir gourmand|The Hungry Little Black Hole
+Colette a perdu ses œufs|Colette Lost Her Eggs
+Suivez la fourmi !|Follow That Ant!
+Un trou dans le sentier|A Hole in the Path
+Le cœur du coquelicot|The Heart of the Poppy
+La fenêtre qui voyage|The Travelling Window
+Le concours de sauterelles|The Grasshopper Contest
+Trois taupinières fraîches|Three Fresh Molehills
+La balançoire en brin d'herbe|The Blade of Grass Swing
+Les parachutes du pissenlit|Dandelion Parachutes
+La fourmilière en coupe|Inside the Anthill
+La clé fait sa ronde|The Key Does Its Rounds
+Les deux puits de miellat|The Two Honeydew Wells
+De la boue dans les galeries|Mud in the Tunnels
+Sieste dans une corolle|Nap in a Flower
+La tondeuse arrive !|The Mower Is Coming!
+Les points de la coccinelle|The Ladybird's Spots
+La chambre aux provisions|The Food Store
+Bain de rosée|Dew Bath
+Le cortège du retour|The Parade Home
+Sa Majesté la Fourmi|Her Majesty the Ant
+Hic ! fait le pont-levis|Hic! Goes the Drawbridge
+La tunique réversible|The Reversible Tunic
+L'écu à la croix blanche|The White Cross Shield
+L'épée dans le nougat|The Sword in the Nougat
+La herse est tombée|The Gate Has Fallen
+La cotte de mailles|The Chain Mail
+La queue dans l'escalier|The Tail on the Stairs
+La couronne au clou|The Crown on the Hook
+La joute du dimanche|The Sunday Joust
+Le château de Truffe|Truffle's Castle
+La catapulte à choux|The Cabbage Catapult
+Le passage dans la cheminée|The Chimney Passage
+Les douves de framboise|The Raspberry Moat
+Le tour d'honneur|The Lap of Honour
+La bibliothèque qui pivote|The Revolving Bookcase
+Les bougies du banquet|The Banquet Candles
+La montagne d'or du dragon|The Dragon's Mountain of Gold
+Boire la tête en bas|Drinking Upside Down
+Chut, il digère|Shh, He's Digesting
+Truffe, le dragon au hoquet|Truffle, the Hiccuping Dragon
+La serre ouvre ses volets|The Greenhouse Opens Its Shutters
+L'escalier des élixirs|The Elixir Stairs
+Les mangeoires des colibris|The Hummingbird Feeders
+Deux pots pour un baobab|Two Pots for One Baobab
+Le colibri en vol stationnaire|The Hovering Hummingbird
+La plante-cobra a le hoquet|The Cobra Plant Has the Hiccups
+Les jarres du népenthès|The Pitcher Plant's Jars
+Le thé rouge de Capucine|Capucine's Red Tea
+La brume passe en rafales|Gusts of Mist
+Le papillon Atlas se réveille|The Atlas Moth Wakes Up
+La chambre des orchidées|The Orchid Room
+Le caméléon goûte les élixirs|The Chameleon Tastes the Elixirs
+La dionée a la bouche pleine|The Flytrap Has Its Mouth Full
+Un arrosoir et trois arcs-en-ciel|One Watering Can and Three Rainbows
+L'herbier de l'arrière-grand-mère|Great-Grandmother's Herbarium
+Les lianes chatouillent la verrière|The Vines Tickle the Glass Roof
+Les élixirs sous clé|Elixirs Under Lock and Key
+Averse tiède sur les palmes|Warm Rain on the Palms
+Minuit, le bouton s'entrouvre|Midnight, the Bud Opens
+Madame Gobe-Tout a un petit creux|Madam Gulp Is Peckish
+Des miettes sur la serviette|Crumbs on the Towel
+La bouée canard se dandine|The Waddling Duck Ring
+Un trou jusqu'à l'autre bout du monde|A Hole to the Other Side of the World
+À l'ombre du grand parasol|In the Shade of the Big Parasol
+Vite, les glaces fondent !|Quick, the Ice Creams Are Melting!
+Trois cabines à rayures|Three Striped Cabins
+Embouteillage de bouées|Float Traffic Jam
+Une tranche bien fraîche|A Nice Cool Slice
+Le ballon dans le filet|The Ball in the Net
+Midi pile, plage bondée|High Noon, Packed Beach
+La marée emporte les seaux|The Tide Takes the Buckets
+Château contre château|Castle Versus Castle
+Le crocodile gonflable|The Inflatable Crocodile
+Poc, poc, les raquettes|Tick, Tock, the Bats
+Alerte aux mouettes|Seagull Alert
+Papi enterré jusqu'au cou|Grandpa Buried Up to His Neck
+La cachette sous le poste de secours|The Hideout Under the Lifeguard Post
+Un tour de pédalo|A Pedalo Ride
+Trois truffes sous la barque|Three Noses Under the Boat
+Le Grand Flamant prend le large|The Great Flamingo Sets Sail
+Le portail est resté ouvert|The Gate Was Left Open
+L'alouette niche par terre|The Lark Nests on the Ground
+Le muret de pierres sèches|The Dry Stone Wall
+La tonte des brebis|Shearing the Sheep
+Sous la table du dolmen|Under the Dolmen Table
+Des sabots dans l'herbe|Hoofprints in the Grass
+Au fond de l'aven|At the Bottom of the Sinkhole
+L'amandier en fleurs|The Almond Tree in Bloom
+L'ombre du planeur|The Glider's Shadow
+Le cercle de menhirs|The Circle of Standing Stones
+La cave aux tommes|The Cheese Cellar
+La gaule et le panier|The Pole and the Basket
+Versant soleil, versant ombre|Sunny Side, Shady Side
+La cloche à fromage|The Cheese Dome
+Le vent rase le plateau|The Wind Sweeps the Plateau
+Deux planeurs dans les nuages|Two Gliders in the Clouds
+Perdus dans le brouillard|Lost in the Fog
+Pluie de pétales|A Rain of Petals
+Qui dort dans la paille ?|Who Is Sleeping in the Straw?
+Le Vieux Bélier fait la tête|The Sulky Old Ram
+La bouche de métro|The Metro Entrance
+Le confluent à sec|The Dry River Junction
+La rame de 8 h 12|The 8:12 Train
+La champignonnière en étages|The Mushroom Farm Floors
+Rouge, jaune, vert|Red, Yellow, Green
+Deux gros cèpes sur la berge|Two Big Mushrooms on the Bank
+Rentrez le ventre !|Tuck In Your Tummy!
+Vous êtes ici|You Are Here
+La fuite du vieux réservoir|The Old Tank Leaks
+Taupinville sous sa voûte|Moletown Under Its Vault
+Tickets, s'il vous plaît !|Tickets, Please!
+Les taupinières vues d'en dessous|Molehills Seen from Below
+Le grand orgue des égouts|The Great Sewer Organ
+La fanfare du quai numéro 3|The Platform 3 Brass Band
+Après vous, je vous en prie|After You, I Insist
+Le fossile de Gaufrosaure|The Fossil of the Wafflosaurus
+La station fantôme|The Ghost Station
+Le toboggan de ganache|The Ganache Slide
+La pression monte|The Pressure Rises
+Le Crocodile dans son bain|The Crocodile in His Bath
+On déneige la piste|Clearing the Snowy Track
+Les guirlandes clignotent|The Garlands Blink
+Chacun son trottoir|To Each Their Own Pavement
+Les trois piles du chantier|The Three Bridge Piers
+Les noix sous l'auvent|The Nuts Under the Awning
+Le glaçage du tablier|Icing the Bridge
+Embouteillage de traîneaux|Sleigh Traffic Jam
+Le bonhomme sort du four|The Gingerbread Man Leaves the Oven
+La chorale a le trac|The Choir Has Stage Fright
+Le grand pont dans la nuit|The Great Bridge at Night
+La boutique aux casse-noisettes|The Nutcracker Shop
+Le péage aux lanternes|The Lantern Toll
+La clé de voûte|The Keystone
+Le cornet de marrons chauds|The Cone of Hot Chestnuts
+Le pot de miel renversé|The Spilled Honey Pot
+Les lanternes s'envolent|The Lanterns Fly Away
+La panne générale|The Blackout
+Glissades sur le verglas|Sliding on the Ice
+Le grand M de Mille|The Great M for Thousand
+Le Grand Casse-Noisette|The Great Nutcracker
+Le dernier flocon|The Last Snowflake
+Des abeilles trop matinales|Bees Up Too Early
+Le traîneau sans neige|The Sled Without Snow
+La source fume|The Steaming Spring
+Un renne dans la gadoue|A Reindeer in the Mud
+Les saules nains givrés|The Frosted Dwarf Willows
+L'embâcle|The Ice Jam
+Le soleil de minuit|The Midnight Sun
+Deux yourtes, une marmite|Two Yurts, One Pot
+Dix mille ans de sieste|A Ten-Thousand-Year Nap
+Atchoum !|Atchoo!
+Tisane d'eucalyptus|Eucalyptus Tea
+La nuit a tout regelé|The Night Froze Everything Again
+La botte de feutre|The Felt Boot
+La danse en huit|The Figure-Eight Dance
+Les oies reviennent|The Geese Are Back
+Le dernier rameau|The Last Branch
+La toundra en fleurs|The Tundra in Bloom
+Le miel décoince tout|Honey Unsticks Everything
+Le Mammouth enrhumé|The Mammoth with a Cold
+La lampe à deux sous|The Tuppenny Lamp
+Le tapis ondule|The Rippling Carpet
+Des ballots sous les arcades|Bundles Under the Arcades
+Le marchand bavard|The Chatty Merchant
+Le grand lustre|The Great Chandelier
+Embouteillage de tapis volants|Flying Carpet Traffic Jam
+Le café déborde|The Coffee Boils Over
+Quatre loukoums poudrés|Four Powdered Delights
+Le prix change tout le temps|The Price Keeps Changing
+Dans la lampe de Pouf|Inside Pouf's Lamp
+La ronde des parfums|The Perfume Ring
+Le marchand de serrures|The Lock Seller
+La coupole aux mosaïques|The Mosaic Dome
+Le thé versé de très haut|Tea Poured from Up High
+Le sac de safran percé|The Torn Saffron Sack
+Deux parfumeurs fâchés|Two Quarrelling Perfumers
+Le grimoire du parfait génie|The Perfect Genie's Handbook
+Mille lanternes s'envolent|A Thousand Lanterns Take Flight
+Que Pouf soit libre !|Set Pouf Free!
+Grand-père Tonnerre|Grandfather Thunder
+La sacoche percée|The Torn Satchel
+Un œuf sur chaque pupitre|An Egg on Every Desk
+En rang par deux|In Rows of Two
+La photo de classe|The Class Photo
+La poche de papa hippocampe|Daddy Seahorse's Pouch
+Le manège des hippocampes|The Seahorse Carousel
+Les anémones serrent fort|The Anemones Hold Tight
+Bercé par les tentacules|Rocked by the Tentacles
+Les grappes du plafond|Clusters on the Ceiling
+L'épave aux trois locataires|The Wreck with Three Tenants
+Les encriers de la seiche|The Cuttlefish's Inkwells
+Le goûter dans l'escalier|Snack on the Stairs
+La cabine du capitaine Crevette|Captain Shrimp's Cabin
+La mer dans un coquillage|The Sea in a Shell
+Un mot pour la surface|A Note for the Surface
+Les sardines font la flèche|The Sardines Make an Arrow
+Le bureau des colis perdus|The Lost Parcels Office
+Le timbre retrouvé|The Stamp Is Found
+Toc, toc, ça éclot !|Knock, Knock, It's Hatching!
+Le Homard bien timbré|The Stamp-Crazy Lobster
+Qui a neigé devant la porte ?|Who Snowed on the Doorstep?
+Des clés prises pour des os|Keys Mistaken for Bones
+Trois cabines sur un câble|Three Cabins on a Cable
+La boule de neige a trop roulé|The Snowball Rolled Too Far
+Barnabé fait la sourde oreille|Barnaby Turns a Deaf Ear
+Les marmottes jouent à coucou|The Marmots Play Peekaboo
+La meule en quatre quartiers|The Cheese in Four Quarters
+Le bonnet à pompon|The Bobble Hat
+Les cloisons de la cave|The Cellar Partitions
+La plus grande fondue du monde|The Biggest Fondue in the World
+Deux bonshommes se font face|Two Snowmen Face to Face
+Les télésièges à l'arrêt|The Stopped Chairlifts
+Le chasse-neige en panne|The Broken Snowplough
+L'edelweiss du balcon|The Balcony Edelweiss
+Raclette pour six|Raclette for Six
+Quatre sur la luge|Four on a Sledge
+Le refuge sous la neige|The Refuge Under the Snow
+Les aiguilles deviennent roses|The Peaks Turn Pink
+Une table pour toute la vallée|A Table for the Whole Valley
+Barnabé garde la dernière clé|Barnaby Guards the Last Key
+Le château entre en scène|The Castle Takes the Stage
+Une main dans le décor|A Hand in the Scenery
+La jupe de la diva|The Diva's Skirt
+La loge de maquillage|The Dressing Room
+La scène tournante|The Revolving Stage
+La marionnette emmêlée|The Tangled Puppet
+Perchés dans les cintres|Perched in the Rigging
+Esquimaux à l'entracte !|Ice Creams at the Interval!
+Le trou du souffleur|The Prompter's Box
+Le velours rouge s'ouvre|The Red Velvet Opens
+La malle aux moustaches|The Moustache Trunk
+Vite, on change de costume !|Quick, Costume Change!
+Au cinquième dessous|The Fifth Basement
+Bravo, des roses !|Bravo, Roses!
+Les feux de la rampe|The Footlights
+Le vol du bourdon|The Flight of the Bumblebee
+Le lac sous l'Opéra|The Lake Under the Opera
+Le masque tombe|The Mask Falls
+Tartes à la crème, acte trois|Custard Pies, Act Three
+Le Fantôme du troisième balcon|The Phantom of the Third Balcony
+Le pied dans la grappe|Feet in the Grapes
+Trop verts, dit le renard|Too Green, Says the Fox
+Les murets des terrasses|The Terrace Walls
+Le filet aux étourneaux|The Starling Net
+La flaque sous la treille|The Puddle Under the Vine
+Le tracteur et sa remorque|The Tractor and Its Trailer
+La presse est descendue|The Press Comes Down
+Les moustaches violettes|Purple Whiskers
+Le terrier de Goupil|Reynard's Den
+La cave aux trois voûtes|The Three-Vaulted Cellar
+Le petit train des bouteilles|The Little Bottle Train
+Les ronces de la vieille vigne|The Old Vineyard Brambles
+Le jus sous les verrous|Juice Under Lock and Key
+L'épouvantail prend la pose|The Scarecrow Strikes a Pose
+Le chaudron de confiture|The Jam Cauldron
+La vigne grimpe au clocher|The Vine Climbs the Bell Tower
+Minuit au pressoir|Midnight at the Press
+La ronde autour du puits|Dancing Round the Well
+La charrette fleurie|The Flowery Cart
+Goupil goûte enfin|Reynard Tastes at Last
+Huit feux sous la marmite|Eight Fires Under the Pot
+La toque du chef s'envole|The Chef's Hat Flies Off
+La montgolfière de cendre|The Ash Balloon
+Le mortier de grand-mère|Grandmother's Mortar
+Le sablier de braise|The Ember Hourglass
+La coulée arrive en cuisine|The Lava Reaches the Kitchen
+Trois ballons amarrés|Three Moored Balloons
+Un piment pour la photo|A Chilli for the Photo
+Du doux au très fort|From Mild to Very Hot
+La marmite géante|The Giant Cooking Pot
+L'omelette collée au plafond|The Omelette Stuck to the Ceiling
+Le petit train des réchauds|The Little Stove Train
+La douane aux épices|The Spice Customs
+Un grand verre de lait|A Big Glass of Milk
+Deux salamandres au chaud|Two Cosy Salamanders
+Le serpentin de vapeur|The Steam Coil
+La cachette des piments d'or|The Golden Chilli Hideout
+Bouquet final au paprika|Paprika Grand Finale
+Chaud devant !|Hot Stuff Coming Through!
+La Grande Salamandre|The Great Salamander
+La double croche de minuit|The Midnight Quaver
+Des œufs qui boudent|The Sulking Eggs
+Le grand rideau de lianes|The Great Vine Curtain
+Un nid à chaque étage|A Nest on Every Floor
+Ne secouez pas les ruches|Don't Shake the Hives
+Le fromager ne sent pas le fromage|The Kapok Tree
+Une queue dépasse des feuilles|A Tail Sticks Out of the Leaves
+Un kiwi à la petite cuillère|Kiwi with a Teaspoon
+Cette liane a des yeux|That Vine Has Eyes
+Tico le toucan prend la pose|Tico the Toucan Strikes a Pose
+La pirogue file toute seule|The Canoe Drifts Off Alone
+Le nectar goutte de feuille en feuille|Nectar Drips from Leaf to Leaf
+Un œuf sur chaque marche|An Egg on Every Step
+Tam-tam sur le tronc creux|Drums on the Hollow Trunk
+Le monde vu par le paresseux|The World Through a Sloth's Eyes
+Chut, les rainettes !|Hush, Tree Frogs!
+La chambre du sommet|The Chamber at the Top
+Le petit déjeuner de Tico|Tico's Breakfast
+Chacun sa branche au concert|A Branch Each at the Concert
+La Panthère Timide ose enfin|The Shy Panther Dares at Last
+Six moules qui collent|Six Sticky Moulds
+La rosace change d'avis|The Rose Window Changes Its Mind
+Sous les arcades du cloître|Under the Cloister Arches
+Les livres enchaînés|The Chained Books
+Le jardin de simples|The Herb Garden
+Sous les matelas des novices|Under the Novices' Mattresses
+Trois cloches, trois cordes|Three Bells, Three Ropes
+Trempée dans le tilleul|Dipped in Lime Blossom Tea
+La lettrine dorée|The Golden Initial
+Le vitrail de Mère Madeleine|Mother Madeleine's Window
+La tartine fait le tour|The Toast Goes Round
+Le coffre aux trois serrures|The Chest with Three Locks
+La glacière oubliée|The Forgotten Icehouse
+Pétanque dans l'allée|Boules on the Path
+Pas un bruit, la pâte dort|Not a Sound, the Dough Is Asleep
+Coincés dans la porte|Stuck in the Doorway
+Le tout premier moule|The Very First Mould
+Oh, la belle bosse !|Oh, What a Lovely Hump!
+À demi trempées|Half Dipped
+Le vieux Four boude|The Old Oven Sulks
+Des pieds grands comme des tables|Feet as Big as Tables
+Les kilts sèchent au vent|Kilts Drying in the Wind
+Des moutons plein la route|Sheep All Over the Road
+Le cairn du bout du monde|The Cairn at the End of the World
+Suis les feux follets|Follow the Will-o'-the-Wisps
+Au pied de l'arc-en-ciel|At the Foot of the Rainbow
+Le donjon qui penche|The Leaning Keep
+Un chardon à la boutonnière|A Thistle in the Buttonhole
+La clé est sous le paillasson|The Key Is Under the Doormat
+C'était donc toi, Nessine !|So It Was You, Nessine!
+N'ouvre qu'un enclos à la fois|Open One Pen at a Time
+L'écharpe de douze mètres|The Twelve-Metre Scarf
+Le trou le plus profond du lac|The Deepest Hole in the Loch
+Un trèfle à quatre feuilles|A Four-Leaf Clover
+Le train passe sur le viaduc|The Train Crosses the Viaduct
+La vache poilue a tout léché|The Hairy Cow Licked Everything
+Réglisse a invité ses cousins|Liquorice Invited His Cousins
+Le plus long cou de la lande|The Longest Neck on the Moor
+Souffle, Nessine, souffle !|Blow, Nessine, Blow!
+Nessine n'ose pas entrer au bal|Nessine Is Too Shy for the Ball
+Tic à gauche, tac à droite|Tick to the Left, Tock to the Right
+Une goutte sur la roue|A Drop on the Wheel
+Le balancier ne balance plus|The Pendulum Stopped Swinging
+Le chalet du coucou|The Cuckoo's Chalet
+La courroie à dents|The Toothed Belt
+La parade des automates|The Automaton Parade
+Les deux pommes de pin|The Two Pine Cones
+La montre de poche|The Pocket Watch
+Qui a retourné le sablier ?|Who Turned the Hourglass?
+Le cœur de l'horloge|The Heart of the Clock
+Les fioles de l'atelier|The Workshop Phials
+La réserve d'huile|The Oil Store
+De la rouille au cacao|Cocoa Rust
+Le métronome prend son temps|The Metronome Takes Its Time
+Les ressorts font des bonds|The Bouncing Springs
+La machine à billes|The Marble Run
+La mâchoire des grandes roues|The Jaws of the Great Wheels
+Tiens, un petit lit|Look, a Little Bed
+Le secret du coucou|The Cuckoo's Secret
+L'Horloger qui dort debout|The Clockmaker Asleep on His Feet
+Dix heures pile, et rien|Ten O'Clock Sharp, and Nothing
+Le parapluie de Zeste|Zest's Umbrella
+Grosse bulle, petite bulle|Big Bubble, Small Bubble
+La barrière du sentier|The Trail Barrier
+Priorité aux bisons|Bison Have Right of Way
+Deux pailles, un seul verre|Two Straws, One Glass
+Trois évents bouchés|Three Blocked Vents
+Les orteils au chaud|Warm Toes
+Les bouteilles suspendues au rail|Bottles Hanging from the Rail
+Le grand bassin arc-en-ciel|The Great Rainbow Pool
+Le bouchon qui ne saute pas|The Cork That Won't Pop
+Les guêpes aiment aussi la limonade|Wasps Like Lemonade Too
+La salle des vannes|The Valve Room
+Citron ou menthe ?|Lemon or Mint?
+Bain de boue à trente-huit degrés|Mud Bath at Thirty-Eight Degrees
+Les chapeaux envolés|The Flyaway Hats
+Sous la grande dalle|Under the Great Slab
+Un arc-en-ciel dans la brume|A Rainbow in the Mist
+La bulle dans la gorge|A Bubble in the Throat
+Le Vieux Ponctuel se retient|Old Punctual Holds It In
+Frrrt, la porte de papier|Swish, the Paper Door
+Crounch, ça pousse !|Crunch, It's Growing!
+Ploc, un yuzu dans le bain|Plop, a Yuzu in the Bath
+Zzz, assis sur les clés|Zzz, Sitting on the Keys
+Chuuut entre deux chambres|Shhh Between Two Rooms
+Pfff, les lanternes de papier|Pfff, the Paper Lanterns
+Touuu, la flûte de bambou|Tooo, the Bamboo Flute
+Flap flap, le grand éventail|Flap Flap, the Big Fan
+Cri-cri, la cage aux grillons|Chirp Chirp, the Cricket Cage
+Miam, maman panda|Yum, Mother Panda
+Plouf, les carpes koï|Splash, the Koi Carp
+Psst, derrière le paravent|Psst, Behind the Screen
+Bong ! le gong emballé|Bong! The Wrapped Gong
+Clic clic, les baguettes|Click Click, the Chopsticks
+Glouglou, les théières bouchées|Glug Glug, the Blocked Teapots
+Toc ! fait la fontaine|Tock! Goes the Fountain
+… la chambre du silence|… the Chamber of Silence
+Frou-frou dans les feuilles|Rustling in the Leaves
+Crounch, crounch, crounch|Crunch, Crunch, Crunch
+Hi hi ! Le Maître du Silence|Hee Hee! The Master of Silence
+L'écho répond de travers|The Echo Answers Wrong
+Mille marrons en papier doré|A Thousand Chestnuts in Gold Paper
+Ça roule encore|Still Rolling
+Encordés par cinq|Roped Together in Fives
+L'air chaud de la vallée|Warm Air from the Valley
+Le métro des marmottes|The Marmot Metro
+Chut, sous le sérac|Hush, Under the Ice Tower
+La gourde en peau|The Leather Flask
+Les lits superposés|The Bunk Beds
+Le poêle ronfle plus fort que nous|The Stove Snores Louder Than Us
+Le lac répète aussi|The Lake Repeats Too
+La crème de marrons remonte|The Chestnut Cream Rises
+On ne voit plus ses moufles|Can't See Our Mittens
+L'anorak oublié|The Forgotten Parka
+L'aigle a couvé un marron|The Eagle Hatched a Chestnut
+Le garde-manger givré|The Frosty Pantry
+Une nuit accrochés à la paroi|A Night Hanging on the Cliff
+La feuille du châtaignier|The Chestnut Leaf
+Des sabots jusqu'à la porte|Hoofprints to the Door
+Le Bouquetin qui faisait l'écho|The Ibex Who Played the Echo
+Un char encore tout blanc|A Float Still All White
+L'étincelle s'est échappée|The Spark Got Away
+La collerette de la grosse tête|The Big Head's Ruff
+Bataille de confettis !|Confetti Battle!
+La fanfare marche au pas|The Brass Band Marches
+Arlequin a perdu ses losanges|Harlequin Lost His Diamonds
+Le char coincé sous l'arche|The Float Stuck Under the Arch
+Pouêt ! fait le nez rouge|Honk! Goes the Red Nose
+Attrapez les oranges !|Catch the Oranges!
+Le paon fait la roue|The Peacock Fans Its Tail
+Beau masque, qui es-tu ?|Handsome Mask, Who Are You?
+Des œufs pleins de confettis|Eggs Full of Confetti
+Le char en chocolat fond|The Chocolate Float Is Melting
+Bugnes et sucre glace|Fritters and Icing Sugar
+Emmêlés dans les serpentins|Tangled in Streamers
+D'un balcon à l'autre|From Balcony to Balcony
+La réserve de l'artificier|The Firework Maker's Store
+La samba des plumes|The Feather Samba
+Le bouquet de toutes les couleurs|The Bouquet of Every Colour
+Le Roi Carnaval et sa reine|King Carnival and His Queen
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
