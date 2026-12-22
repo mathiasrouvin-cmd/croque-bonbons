@@ -262,6 +262,7 @@ export class Board {
       this.cells.forEach((o, i) => { if (o && o.c === other.c) to.push(i); });
       if (other.s) for (const i of to) if (!this.cells[i].s) {
         this.cells[i].s = other.s === 'w' || other.s === 'f' ? other.s : this.rand() < 0.5 ? 'h' : 'v';
+        this.made[MADE[other.s]]++; // les bonbons transformés par la boule comptent pour l'objectif
       }
       to.forEach(i => hit.add(i));
       fx.push({ t: 'z', i: from, to, as: other.s ? to.map(i => this.cells[i].s) : null });
@@ -339,8 +340,10 @@ export class Board {
     for (const i of crates) {
       this.score += 40 * mult;
       if (this.cells[i].c === CHOCO) this.chocoHit = true;
-      if (--this.cells[i].hp <= 0) this.cells[i] = this.cells[i].c === EGG // l'œuf laisse un bonbon spécial
-        ? this.piece(this.randColor(), ['h', 'v', 'w', 'f'][(this.rand() * 4) | 0]) : null;
+      if (--this.cells[i].hp > 0) continue;
+      if (this.cells[i].c !== EGG) { this.cells[i] = null; continue; }
+      this.cells[i] = this.piece(this.randColor(), ['h', 'v', 'w', 'f'][(this.rand() * 4) | 0]); // l'œuf laisse un bonbon spécial, qui compte aussi
+      this.made[MADE[this.cells[i].s]]++;
     }
     for (const g of creates) { this.made[MADE[g.make]]++; if (this.level.stars) this.score += CREATE[MADE[g.make]] * mult; }
     for (const g of creates) this.cells[g.at] = g.make === 'b' ? this.piece(BOMB) : this.piece(g.c, g.make);

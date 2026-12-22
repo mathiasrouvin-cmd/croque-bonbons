@@ -158,3 +158,13 @@ test('tous les niveaux démarrent, et un sur quatre est joué jusqu\'au bout san
     b.finale(); stable(b);
   });
 });
+
+test('objectif bonbons spéciaux : ceux créés par la boule magique ou par un œuf comptent', () => {
+  for (const [s, k] of [['f', 'f'], ['w', 'w'], ['h', 'r'], ['v', 'r']]) for (const flip of [false, true]) {
+    const b = withGoals({ special: { [k]: 3 } }, [[30, BOMB], [31, 5, s], [0, 5], [4, 5], [60, 5]]);
+    flip ? b.swap(31, 30) : b.swap(30, 31);
+    assert.ok(b.made[k] >= 3, s + ' : ' + b.made[k]); assert.ok(b.won());
+  }
+  const b = withGoals({ eggs: true }, [[0, 5], [1, 5], [11, 5], [9, EGG]]); b.cells[9].hp = 1; const sum = () => b.made.r + b.made.w + b.made.f;
+  const before = sum(); clearOf(b.swap(11, 2)); assert.ok(sum() > before);
+});
