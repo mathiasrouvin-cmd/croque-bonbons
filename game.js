@@ -25,7 +25,7 @@ class Game {
     addEventListener('popstate', this.onpop);
     this.finish = r => {
       clearTimeout(this.hint); this.fx.stop(); this.dead = true;
-      removeEventListener('popstate', this.onpop); history.back();
+      removeEventListener('popstate', this.onpop); $('#game').removeEventListener('click', this.onskip); history.back();
       $('#game').hidden = true; $('#game').replaceChildren(); done(r);
     };
     this.sync(this.b.snapshot(), true); this.armHint();
@@ -139,26 +139,37 @@ class Game {
     this.busy = false;
   }
   async quit() {
+    if (this.ending) return this.skip(); // la partie est finie : on ne peut plus la perdre
     if (this.asking || this.dead) return;
     this.asking = true;
     const ok = await confirmBox('Quitter la partie ?', this.quitText ?? 'Ta progression dans ce niveau sera perdue.', 'Quitter');
     this.asking = false;
     if (ok && !this.dead) this.finish(null);
   }
+  /** Partie terminée : un toucher n'importe où passe les animations. Le score est déjà acquis, il ne change pas. */
+  end() {
+    this.ending = true;
+    this.tools.replaceChildren(h('p.skip', {}, 'Touche l\'écran pour passer'));
+    this.onskip = e => { if (!e.target.closest('.ghead')) this.skip(); };
+    $('#game').addEventListener('click', this.onskip);
+  }
+  skip() { this.skipped = true; this.wake?.(); }
+  /** Attente que skip() interrompt. */
+  pause(ms) { return this.skipped ? Promise.resolve() : new Promise(r => { this.wake = r; setTimeout(r, ms); }); }
   async check() {
     const b = this.b;
     if (this.dead) return;
     if (b.won()) {
-      this.banner('Sucré !'); play('win'); await wait(900);
+      this.end(); this.banner('Sucré !'); play('win'); await this.pause(900);
       if (b.moves) {
         const n = b.saved(), pts = n * b.movePoints();
-        if (n && this.stars) { this.banner(`${n} coup${n > 1 ? 's' : ''} : +${nf(pts)}`); play('coin'); }
+        if (n && this.stars && !this.skipped) { this.banner(`${n} coup${n > 1 ? 's' : ''} : +${nf(pts)}`); play('coin'); }
         await this.run(b.finale(), 0.6);
       }
-      await wait(300); if (!this.dead) this.finish({ won: true, score: b.score }); return;
+      await this.pause(300); if (!this.dead) this.finish({ won: true, score: b.score }); return;
     }
     if (b.moves > 0 && !b.boom) { this.busy = false; return this.armHint(); }
-    if (!b.goals().length) { this.banner('Terminé !'); await wait(1000); if (!this.dead) this.finish({ won: true, score: b.score }); return; }
+    if (!b.goals().length) { this.end(); this.banner('Terminé !'); await this.pause(1000); if (!this.dead) this.finish({ won: true, score: b.score }); return; }
     play('lose'); await wait(400);
     if (this.dead) return;
     if (await this.lose(this)) { b.extend(5); this.sync(b.snapshot()); this.busy = false; return this.armHint(); }
@@ -170,7 +181,7 @@ class Game {
   // Tout passe par transform/opacity, que le navigateur anime sans bloquer.
   async run(steps) {
     for (const s of steps) {
-      if (this.dead) return;
+      if (this.dead || this.skipped) return;
       const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 200, shuffle: 620, convert: 480, spread: 380, flip: 430, attack: 520, tick: s.boom ? 700 : 120 }[s.type]);
       if (s.type === 'shuffle') { this.banner('On mélange !'); play('shuffle'); }
       if (s.type === 'convert') play('make');
@@ -178,7 +189,7 @@ class Game {
       if (s.type === 'flip') play('shuffle');
       if (s.type === 'attack') { play('spread'); this.bossEl?.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(22%) scale(1.15)' }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' }); if (!calm.matches) this.fx.bolt(3, s.at, '#d98a35', 0, 260); }
       if (s.boom) { this.banner('Boum !'); play('wrap', 0); s.cells.forEach((p, i) => { if (p?.t === 0 && !calm.matches) this.fx.blast(i, 2, '#ff8a1e', 0); }); }
-      await wait(calm.matches ? ms * 0.6 : ms);
+      await this.pause(calm.matches ? ms * 0.6 : ms);
     }
   }
   /** Déplace une pièce vers la case i. */

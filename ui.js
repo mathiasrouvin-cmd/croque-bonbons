@@ -33,6 +33,7 @@ export function modal(title, body, buttons = [], { locked = false } = {}) {
       h('.mbody', {}, body), h('.mbtns', {}, buttons.map(b => h('button.btn' + (b.kind ? '.' + b.kind : ''), { onclick: () => end(b.value) }, b.label))));
     d.oncancel = e => { e.preventDefault(); if (!locked) end(null); };
     d.showModal();
+    d.style.pointerEvents = 'none'; setTimeout(() => (d.style.pointerEvents = ''), 250); // un double toucher ne doit pas presser un bouton qui vient d'apparaître
   });
 }
 const SVGX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';

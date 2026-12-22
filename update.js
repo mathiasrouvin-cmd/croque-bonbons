@@ -29,7 +29,12 @@ async function look(asked) {
   if (busy()) { last = 0; return null; } // on ne coupe ni une partie ni une autre boîte
   // L'APK télécharge lui-même les fichiers du jeu ; « apk » (ou 404, vieil APK) : il faut en installer un nouveau.
   let state = 'ready';
-  if (inApp) { const r = await fetch('__update', { cache: 'no-store' }); state = r.ok ? await r.text() : 'apk'; }
+  // Juste après une publication, le site peut servir quelques secondes un mélange d'ancien et de nouveau : on réessaie.
+  for (let k = 0; inApp && k < 3; k++) {
+    if (k) await new Promise(r => setTimeout(r, 3000));
+    const r = await fetch('__update', { cache: 'no-store' }); state = r.ok ? await r.text() : 'apk';
+    if (state !== 'fail') break;
+  }
   if (state !== 'ready' && state !== 'apk') return `La version ${v.name} n'a pas pu être téléchargée. Réessaie dans un moment.`;
   if (busy()) { last = 0; return null; }
   const apk = state === 'apk';
