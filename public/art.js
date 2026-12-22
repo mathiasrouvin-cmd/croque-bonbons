@@ -79,7 +79,7 @@ export const boss = tier => {
 
 /** Une classe CSS par type de pièce : le plateau n'a qu'à changer de classe. */
 export function installPieces() {
-  const css = [], add = (k, s) => css.push(`.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`);
+  const css = [], add = (k, s) => PIECES.set(String(k), s) && css.push(`.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`);
   for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f', 'g']) add(c + s, candy(c, s || null));
   add('rotor', svg(ROTOR)); add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add(12, cherry()); add(13, choco()); add('14-1', egg(1)); add('14-2', egg(2));
   // Calques posés sur un bonbon : sucre filé, pétard, caméléon
@@ -88,4 +88,19 @@ export function installPieces() {
   COLORS.forEach((c, i) => css.push(`.m${i}::after{background:${c}}`));
   document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
 }
+/** Quatre éclats découpés dans l'image d'un bonbon, pour qu'il vole vraiment en morceaux. null tant que l'image n'est pas prête. */
+const sprites = new Map(), pieces = new Map();
+export function shards(cls) {
+  const k = cls.split(' ')[0].slice(2); if (pieces.has(k)) return pieces.get(k);
+  let img = sprites.get(k);
+  if (!img) {
+    const s = PIECES.get(k); if (!s) return null;
+    img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg width="96" height="96" ')); sprites.set(k, img);
+  }
+  if (!img.complete || !img.naturalWidth) return null;
+  const C = [52, 45], E = [[0, 0], [58, 0], [96, 0], [96, 40], [96, 96], [38, 96], [0, 96], [0, 56]]; // cassure irrégulière
+  const cut = [0, 2, 4, 6].map(n => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 96; g.beginPath(); g.moveTo(...C); for (const m of [n + 7, n, n + 1]) g.lineTo(...E[m % 8]); g.closePath(); g.save(); g.clip(); g.drawImage(img, 0, 0, 96, 96); g.restore(); return c; });
+  pieces.set(k, cut); return cut;
+}
+const PIECES = new Map();
 export const pieceClass = p => 'p-' + p.c + (p.c === 11 || p.c === 14 ? '-' + Math.min(p.hp, 2) : p.s ?? '') + (p.k ? ' k' + Math.min(p.k, 2) : p.t != null ? (p.t > 3 ? ' tm' : ' tm hot') : p.m != null ? ' cm m' + p.m : '');

@@ -2,6 +2,7 @@
 // Chaque effet est une fonction du temps écoulé, donc la vitesse ne dépend pas du nombre d'images par seconde.
 // Unité = une case ; (0, 0) = coin haut gauche du plateau. Pas de clignotement rapide : chaque éclair est unique et s'éteint en douceur.
 import { W, H } from './engine.js';
+import { shards } from './art.js';
 const TAU = Math.PI * 2, out = p => 1 - (1 - p) ** 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = v => Math.max(0, Math.min(1, v));
 export const RAINBOW = ['#ff4d6d', '#ff9a3d', '#ffe75a', '#4fe07a', '#4db4ff', '#c07bff'];
 const GOLD = '#ffd45a', FIRE = '#ff8a2a';
@@ -142,24 +143,48 @@ export class Fx {
   /** Explosion. r = 0 : simple impact ; 1 et 2 : bonbon explosif ; au-delà : supernova. */
   blast(i, r, color, delay, power = 1) { // power : adouci quand beaucoup explosent ensemble, sinon tout devient blanc
     const x = cx(i), y = cy(i), R = r + 0.9;
-    if (r > 3) return this.nova(x, y, delay);
-    if (r && power > 0.6) this.shade(x, y, R * 1.7, delay, 620, 0.8);
-    if (!r) {
-      this.add(delay, 480, (g, p) => { const e = out(p); glow(g, x, y, 0.5 + 0.8 * e, color, 0.9 * (1 - p)); ring(g, x, y, 1.05 * e, 0.3 * (1 - p), color, 1 - p); });
-      return this.embers(x, y, color, delay, 6, 4.5, 600);
-    }
-    if (power > 0.6) { this.fire(x, y, R, color, delay); this.rays(x, y, R * 1.7, GOLD, delay, 520, 0.55); }
-    this.add(delay, 820, (g, p) => {
-      const e = out(p); glow(g, x, y, R * (0.6 + 0.9 * e), color, 0.75 * power * (1 - p));
-      glow(g, x, y, R * (0.6 + p), '#fff3c4', 0.95 * power * power * (1 - clamp(p / 0.3)));
-    }, power > 0.6);
-    this.add(delay, 820, (g, p) => { for (const [lag, col, w] of [[0, color, 0.5], [0.06, '#ffffff', 0.22], [0.2, FIRE, 0.2]]) { const q = clamp((p - lag) / (1 - lag)); if (q) ring(g, x, y, R * 1.45 * out(q), w * (1 - q), col, 1 - q); } });
-    this.embers(x, y, GOLD, delay, (16 + r * 8) * power, 7 + r * 3, 1050, 2);
-    const chunks = Array.from({ length: this.many((12 + r * 4) * power) }, () => { const a = rnd(0, TAU), v = R * rnd(2, 5); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: rnd(0.07, 0.18), w: rnd(-8, 8) }; });
-    this.add(delay, 1100, (g, p, t) => {
-      for (const b of chunks) {
-        const drag = (1 - Math.exp(-3 * t)) / 3, z = b.r * (1 - p * p);
-        g.save(); g.translate(x + b.vx * drag, y + b.vy * drag + 6.5 * t * t); g.rotate(b.w * t); g.globalAlpha = 1 - p ** 3; g.fillStyle = b.w > 3 ? '#fff' : color; g.fillRect(-z, -z * 0.7, z * 2, z * 1.4); g.restore();
+    if (r > 4) return this.nova(x, y, delay);
+    if (r) return this.boom(x, y, r, color, delay, power);
+    this.add(delay, 480, (g, p) => { const e = out(p); glow(g, x, y, 0.5 + 0.8 * e, color, 0.9 * (1 - p)); ring(g, x, y, 1.05 * e, 0.3 * (1 - p), color, 1 - p); });
+    this.embers(x, y, color, delay, 6, 4.5, 600);
+  }
+  /** La bombe : cratère fissuré, éclair en étoile, boule de feu épaisse, onde de choc, puis fumée. Dessinée en couleurs pleines pour rester forte sur fond clair. */
+  boom(x, y, r, color, delay, power = 1) {
+    const R = r + 0.7, big = r > 3, full = power > 0.6, puffs = this.many(full ? 12 + r * 6 : 6), life = big ? 1050 : 850;
+    // Cratère : le sol noircit et se fissure, on voit bien le trou avant que les bonbons retombent
+    const cracks = Array.from({ length: full ? 9 + r * 2 : 5 }, (_, k, n = full ? 9 + r * 2 : 5) => { const a = (k + rnd(-0.3, 0.3)) / n * TAU, l = R * rnd(0.75, 1.15); return Array.from({ length: 5 }, (_, m) => { const d = l * m / 4, b = a + (m ? rnd(-0.16, 0.16) : 0); return [x + Math.cos(b) * d, y + Math.sin(b) * d]; }); });
+    this.add(delay, life + 350, (g, p) => {
+      const a = Math.min(1, p * 14) * (1 - p) ** 0.8; stamp(g, 'puff', x, y, R * 1.25, '#3a1430', 0.75 * a * (full ? 1 : 0.5));
+      g.lineJoin = g.lineCap = 'round'; const e = out(Math.min(1, p * 5));
+      for (const [w, c] of [[0.2, '#2a0a22'], [0.07, '#ff9a3d']]) { g.strokeStyle = c; g.globalAlpha = a; g.lineWidth = w * (1 - p * 0.6); for (const c of cracks) { g.beginPath(); c.forEach(([u, v], m) => g[m ? 'lineTo' : 'moveTo'](x + (u - x) * e, y + (v - y) * e)); g.stroke(); } }
+    });
+    // Éclair en étoile, comme dans une bande dessinée
+    const tips = Array.from({ length: 28 }, (_, k) => [k / 28 * TAU, k % 2 ? 0.55 : rnd(0.95, 1.3)]);
+    this.add(delay, 260, (g, p) => { for (const [z, c] of [[1.12, '#ff5a1e'], [0.92, '#ffd23a'], [0.62, '#fffdf0']]) { g.globalAlpha = p < 0.45 ? 1 : (1 - p) / 0.55; g.fillStyle = c; g.beginPath(); for (const [a, l] of tips) { const d = R * l * z * (0.55 + 0.6 * out(p)); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.fill(); } });
+    // Boule de feu : ronds pleins cernés de sombre, du blanc au rouge, puis fumée
+    const balls = Array.from({ length: puffs }, (_, k) => ({ a: rnd(0, TAU), d: R * Math.sqrt((k + 0.5) / puffs) * 0.95, s: rnd(0.42, 0.8) * (big ? 1.35 : 1), l: rnd(0, 0.14) }));
+    const heat = q => q < 0.12 ? '#fffbe0' : q < 0.26 ? '#ffe04a' : q < 0.42 ? '#ff9a1f' : q < 0.56 ? '#ec4a1c' : '#d9bccb';
+    this.add(delay + 100, life, (g, p) => {
+      for (const edge of [true, false]) for (const b of balls) {
+        const q = clamp((p - b.l) / (1 - b.l)); if (!q) continue;
+        const e = out(Math.min(1, q * 1.7)), z = b.s * (0.5 + 0.75 * e) * (q > 0.5 ? 1 - (q - 0.5) * 1.1 : 1); if (z <= 0) continue;
+        g.globalAlpha = q < 0.5 ? 1 : (1 - q) * 1.1; g.fillStyle = edge ? (q < 0.56 ? '#7a1c12' : '#b892a6') : heat(q); g.beginPath(); g.arc(x + Math.cos(b.a) * b.d * e, y + Math.sin(b.a) * b.d * e - q * q * 1.3, z + (edge ? 0.07 : 0), 0, TAU); g.fill();
+        if (!edge && q < 0.5) { g.globalAlpha *= 0.55; g.fillStyle = '#fff6c4'; g.beginPath(); g.arc(x + Math.cos(b.a) * b.d * e - z * 0.25, y + Math.sin(b.a) * b.d * e - q * q * 1.3 - z * 0.25, z * 0.45, 0, TAU); g.fill(); }
+      }
+    });
+    // Ondes de choc qui dépassent largement la zone détruite
+    for (const [lag, w, c] of big ? [[0, 0.7, '#ffffff'], [90, 0.5, '#ff8a1e'], [200, 0.35, color]] : [[0, 0.5, '#ffffff'], [80, 0.32, '#ff8a1e']]) this.add(delay + lag, big ? 720 : 520, (g, p) => { const e = out(p); ring(g, x, y, R * (0.5 + 1.5 * e), (w + 0.16) * (1 - p), '#7a1c12', (1 - p) * 0.55); ring(g, x, y, R * (0.5 + 1.5 * e), w * (1 - p), c, 1 - p); });
+    this.embers(x, y, FIRE, delay, (24 + r * 12) * power, 11 + r * 3, 1150, 3);
+  }
+  /** Un bonbon soufflé par une bombe : ses vrais morceaux sont projetés loin du centre (ox, oy), grossissent vers le joueur puis tombent hors de l'écran. */
+  shatter(i, cls, color, delay, ox, oy, force) {
+    const cut = shards(cls), x = cx(i), y = cy(i), n = quality > 0.7 ? 4 : 2; if (!cut) return this.burst(i, color, delay, 6);
+    const away = Math.atan2(y - oy || rnd(-1, 1), x - ox || rnd(-1, 1)), near = 1.25 - 0.09 * Math.hypot(x - ox, y - oy), Q = [[-0.27, -0.27], [0.25, -0.27], [0.25, 0.25], [-0.27, 0.25]];
+    const bits = Array.from({ length: n }, (_, k) => { const m = n === 4 ? k : k * 2, a = away + rnd(-0.75, 0.75), v = force * near * rnd(0.55, 1.25); return { c: cut[m], q: Q[m], vx: Math.cos(a) * v, vy: Math.sin(a) * v - rnd(3, 7), w: rnd(-13, 13), z: rnd(0.25, 0.8) }; });
+    this.add(delay, 1350, (g, p, t) => {
+      for (const b of bits) {
+        const d = (1 - Math.exp(-1.5 * t)) / 1.5, z = 1 + b.z * Math.min(1, t * 2.5); g.save(); g.translate(x + b.q[0] + b.vx * d, y + b.q[1] + b.vy * d + 9 * t * t); g.rotate(b.w * t); g.scale(z, z);
+        g.globalAlpha = Math.min(1, (1 - p) * 4); g.drawImage(b.c, -0.5 - b.q[0], -0.5 - b.q[1], 1, 1); g.restore();
       }
     });
   }

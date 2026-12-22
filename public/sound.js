@@ -70,6 +70,7 @@ function explode(d, size = 1, power = 1) {
   thud(d, 0.3 + size * 0.08, 2000, 160, 0.75 * v);
   thud(d + 0.03, 0.75 + size * 0.2, 420, 80, 0.5 * v, 0.05);
   to = dry;
+  if (power > 0.6 && !near) for (let i = 0; i < 5 + size * 3; i++) crunch(d + 0.03 + Math.random() * (0.2 + size * 0.05), 0.17); // tous les bonbons brisés d'un coup
   for (let i = 0; i < 7 + size * 3; i++) { const u = Math.random(); grain(d + 0.16 + u * (0.45 + size * 0.12), rnd(450, 1300), 0.16 * (1.1 - u), rnd(0.03, 0.07)); }
 }
 const PENTA = [0, 2, 4, 7, 9];
@@ -98,7 +99,7 @@ export const SOUNDS = {
     thud(d, 0.14, 1500, 200, 0.4); osc(760, 170, at(d), 0.36, 0.11, 0.008, 'triangle', 0.32); osc(764, 255, at(d + 0.02), 0.34, 0.07, 0.01, 'triangle', 0.3);
     breath(d, 0.5, 500, 1900, 0.2, 0.7); for (let i = 0; i < 6; i++) crunch(d + 0.05 + i * 0.05, 0.1);
   },
-  wrap: (d, size = 1) => explode(d, size),
+  wrap: (d, size = 1) => { explode(d, size); if (size > 3) { to = boom; thud(d + 0.12, 1.3, 520, 60, 0.55, 0.03); osc(95, 34, at(d + 0.1), 0.9, 0.5, 0.01, 'triangle', 0.6); to = dry; } }, // la double bombe gronde une seconde fois, plus grave
   /** Le bonbon explosif se gonfle avant de partir. */
   charge: (d, len = 0.2) => { breath(d, len, 220, 900, 0.1, 0.9); osc(120, 330, at(d), len, 0.12, len * 0.45, 'triangle', len * 0.9); },
   /** Vrombissement d'hélice qui monte, puis un impact. */
@@ -137,7 +138,7 @@ export const SOUNDS = {
   coin: () => { bell(note(6), 0, 0.07, 0.35); bell(note(8), 0.08, 0.075, 0.6); grain(0, 1300, 0.06); grain(0.08, 1500, 0.05); },
 };
 // ---------- Vibreur ----------
-const BUZZ = { stripe: 18, wrap: [70, 30, 25], bomb: 45, crate: 10, bad: 12, make: 22, fuse: [20, 60, 20, 60, 40], cherry: 20, win: [30, 60, 40], lose: 60 };
+const BUZZ = { stripe: 18, wrap: [90, 30, 45, 30, 25], bomb: 45, crate: 10, bad: 12, make: 22, fuse: [20, 60, 20, 60, 40], cherry: 20, win: [30, 60, 40], lose: 60 };
 export const buzz = v => { try { navigator.vibrate?.(v); } catch { /* sans vibreur */ } };
 let lastBuzz = 0;
 function shake(name, d) {

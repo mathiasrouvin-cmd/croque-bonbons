@@ -3,6 +3,8 @@
 // Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE, CHERRY, CHOCO ou EGG ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
 export const W = 9, H = 11;
 export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13, EGG = 14;
+/** Portée du bonbon explosif, en cases : 2 donne un carré de 5 x 5 ; deux explosifs ensemble vont deux fois plus loin (9 x 9). */
+const BLAST = 2;
 const isColor = c => c < 10;
 export const isBlock = p => p.c === CRATE || p.c === CHOCO || p.c === EGG; // ne s'échange pas, se casse par à-coups
 const plain = p => isColor(p.c) && !p.s && !p.k && !p.t && p.m == null;
@@ -268,8 +270,8 @@ export class Board {
       const cargo = p.s === 'f' ? q.s : p.s;
       if (cargo === 'f') launch.push({ i: b }, { i: b }, { i: a }); else launch.push({ i: b, as: cargo });
     } else if (p.s === 'w' && q.s === 'w') {
-      fx.push({ t: 'w', i: b, r: 2 });
-      this.around(b, 2).forEach(i => hit.add(i));
+      fx.push({ t: 'w', i: b, r: BLAST * 2 });
+      this.around(b, BLAST * 2).forEach(i => hit.add(i));
     } else if (p.s === 'w' || q.s === 'w') {
       for (let d = -1; d <= 1; d++) { row(y + d); col(x + d); }
     } else { row(y); col(x); }
@@ -291,7 +293,7 @@ export class Board {
     const flights = [...launch];
     const row = i => { fx.push({ t: 'h', i }); for (let k = 0; k < W; k++) add(((i / W) | 0) * W + k); };
     const col = i => { fx.push({ t: 'v', i }); for (let k = 0; k < H; k++) add(k * W + i % W); };
-    const wrap = i => { fx.push({ t: 'w', i, r: 1 }); this.around(i, 1).forEach(add); };
+    const wrap = i => { fx.push({ t: 'w', i, r: BLAST }); this.around(i, BLAST).forEach(add); };
     for (let n = 0; n < queue.length || flights.length;) {
       if (n === queue.length) { // les hélices choisissent leur cible en dernier, parmi ce qui reste
         const f = flights.shift();
@@ -510,4 +512,4 @@ export class Board {
 }
 
 /** Plateau commun aux raids de guilde et aux duels : même graine = même plateau. */
-export const ARENA = { colors: 5, moves: 10, goals: {} }; // 10 coups en 9 × 11 rapportent autant que 20 coups sur l'ancien plateau 8 × 8
+export const ARENA = { colors: 5, moves: 8, goals: {} }; // 8 coups en 9 × 11 rapportent autant que 20 coups sur l'ancien plateau 8 × 8
