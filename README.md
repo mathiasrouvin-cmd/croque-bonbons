@@ -45,6 +45,8 @@ Tests : `node tests/update.e2e.mjs` et `tests/UpdatesTest.java` (commande dans l
 `public/world.js` décrit l'aventure : 100 chapitres de 20 niveaux, un gardien au dernier, des niveaux difficiles aux 7e, 13e et 17e, un niveau de repos juste après.
 **Plateau** : 9 colonnes sur 11 lignes (`W`, `H` dans `engine.js`). Changer cette taille oblige à redessiner les niveaux (`tools/gen-levels.mjs`), à ajouter une migration avec les nouveaux seuils d'étoiles et à régler `ARENA` pour que raids et duels rapportent autant.
 
+**Mini-tutos** (`tuto.js`) : une démo animée par nouveauté, jouée par le vrai moteur. Toute nouveauté ajoutée à `NEWS` doit avoir sa leçon dans `LESSONS` (un test le vérifie) ; `node tools/tuto-graines.mjs` choisit les graines.
+
 **Paramètres** (`settings.js`) : réglages de l'appareil dans `S.opts`. L'interface est écrite en français ; `en.js` contient l'anglais, et `tests/parametres.e2e.mjs` signale les textes oubliés. Vibreur, rappels et partage passent par l'APK (`native.js`, `Reminder.java`), à partir du code 13.
 
 **Boutique et outils** : marteau (300 pièces) et mélange (200) s'achètent à la boutique et sortent du stock en partie. La première réussite du 10e niveau d'un chapitre offre un mélange, celle du gardien un marteau (`toolOf` dans `world.js`, `cb_submit_level` côté serveur).

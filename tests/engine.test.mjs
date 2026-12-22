@@ -168,3 +168,14 @@ test('objectif bonbons spéciaux : ceux créés par la boule magique ou par un �
   const b = withGoals({ eggs: true }, [[0, 5], [1, 5], [11, 5], [9, EGG]]); b.cells[9].hp = 1; const sum = () => b.made.r + b.made.w + b.made.f;
   const before = sum(); clearOf(b.swap(11, 2)); assert.ok(sum() > before);
 });
+
+test('mini-tutos : chaque démo fait exactement ce que dit son texte', async () => {
+  const { LESSONS, stageOf, playMove } = await import('../public/tuto.js'), { check } = await import('../tools/tuto-graines.mjs');
+  for (const [k, [n]] of Object.entries(NEWS)) assert.equal(LESSONS[k].first, n, k); // une leçon par nouveauté
+  for (const [k, l] of Object.entries(LESSONS)) for (const sc of l.scenes) assert.ok(check(sc, sc.seed), k);
+  const end = (k, n = 0) => { const sc = LESSONS[k].scenes[n], b = stageOf(sc); return [b, sc.moves.flatMap(m => playMove(b, m))]; };
+  assert.equal(end('special')[0].made.r, 1); assert.equal(end('wrapped')[0].made.w, 1); assert.equal(end('bomb')[0].made.b, 1); assert.equal(end('heli')[0].made.f, 1);
+  assert.equal(end('cherries')[0].cherriesDone, 1); assert.ok(end('jelly')[0].jelly.every(v => !v)); assert.ok(!end('crates')[0].cells.some(p => p?.c === CRATE)); assert.ok(!end('heli', 1)[0].cells.some(p => p?.c === CRATE));
+  assert.ok(!end('choco')[0].cells.some(p => p?.c === CHOCO)); assert.ok(end('choco', 1)[1].some(s => s.type === 'spread')); assert.ok(end('boss')[0].bossHp < 3); assert.ok(!end('cage')[0].cells.some(p => p?.k));
+  assert.ok(!end('eggs')[0].cells.some(p => p?.c === EGG)); assert.ok(!end('timers')[0].cells.some(p => p?.t)); assert.ok(end('cham')[1].some(s => s.type === 'flip'));
+});

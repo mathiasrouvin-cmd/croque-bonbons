@@ -26,7 +26,7 @@ const none = async (why, ...a) => { const { p, out } = await app(...a); await p.
 const [same] = await Promise.all([none('même version', cur.code), none('hors ligne', next, { offline: true }), none('échec', next, { state: 'fail' }), none('version abandonnée', next, { state: 'bad' })]);
 assert.deepEqual(same, ['ok']);
 let a = await app(next, { state: 'ready' }); await a.p.getByText('Nouvelle version prête').waitFor(); if (process.argv[2]) await a.p.screenshot({ path: process.argv[2] });
-await a.p.getByText('Plus tard').click(); await a.p.locator('.node.now').click(); await a.p.getByText('Jouer', { exact: true }).waitFor(); // le jeu reste utilisable
+await a.p.getByText('Plus tard').click(); await a.p.locator('.node.now').click(); await a.p.getByRole('button', { name: 'J\'ai compris' }).click(); await a.p.getByText('Jouer', { exact: true }).waitFor(); // le jeu reste utilisable
 a = await app(next, { state: 'ready' }); await a.p.getByText('Mettre à jour', { exact: true }).click(); await a.p.waitForTimeout(700);
 assert.equal(a.out.filter(x => x === 'ok').length, 2); assert.ok(!a.out.some(x => x.includes('.apk'))); // rechargé, sans APK
 for (const state of ['apk', undefined]) {

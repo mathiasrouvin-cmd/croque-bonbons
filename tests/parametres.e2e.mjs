@@ -35,7 +35,7 @@ async function web() {
   await p.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.opts.played = { day: new Date().toLocaleDateString('sv'), min: 30 }; localStorage.setItem(k, JSON.stringify(s)); }, KEY); await p.reload();
   await p.click('.node.now'); await p.getByText('Le temps de jeu fixé').waitFor(); await p.locator('.mbtns').getByText('Fermer').click();
   await nav(p, 5); await open(); await code('9999'); await p.getByText('Code incorrect.').waitFor(); await code('1234'); await p.getByText('Désactiver le contrôle').click(); await toast(p, 'désactivé');
-  await nav(p, 0); await p.click('.node.now'); await p.getByRole('button', { name: 'Jouer' }).waitFor();
+  await nav(p, 0); await p.click('.node.now'); await p.getByRole('button', { name: 'J\'ai compris' }).click(); await p.getByRole('button', { name: 'Jouer' }).waitFor();
 }
 async function member() {
   const p = await page({ token: acc.token, me: acc.me, opts: { parent: { pin: '1234', chat: true, limit: 0 } } }); await p.goto(url);
@@ -49,7 +49,7 @@ async function english() {
   const p = await page({ guest: { coins: 100, gift: null, hammer: 1, shuffle: 0, progress: pr } }); await p.goto(url); await nav(p, 5);
   await p.getByRole('button', { name: 'Langue' }).click(); await p.getByRole('button', { name: 'English' }).click(); await p.locator('#nav').getByText('Settings').waitFor(); await nav(p, 5); await shot(p, 'anglais');
   for (const i of [1, 2, 3, 4, 5, 0]) { await nav(p, i); await p.waitForTimeout(250); }
-  await p.click('.node.now'); await shot(p, 'anglais-niveau'); await p.getByRole('button', { name: 'Play' }).click(); await p.waitForTimeout(500); await shot(p, 'anglais-partie'); await p.locator('[data-k=shuffle]').click(); await p.getByRole('button', { name: 'Leave the game' }).click(); await p.locator('.mbtns').getByText('Leave').click();
+  await p.click('.node.now'); await p.getByRole('button', { name: 'Got it' }).click(); await shot(p, 'anglais-niveau'); await p.getByRole('button', { name: 'Play' }).click(); await p.waitForTimeout(500); await shot(p, 'anglais-partie'); await p.locator('[data-k=shuffle]').click(); await p.getByRole('button', { name: 'Leave the game' }).click(); await p.locator('.mbtns').getByText('Leave').click();
   const m = new Set(await p.evaluate(() => [...missing]));
   await p.evaluate(([k, a]) => { const s = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...s, token: a.token, me: a.me })); }, [KEY, acc]); await p.reload();
   await nav(p, 2); for (const t of ['Members', 'Duels', 'Chat', 'Raid']) { await p.getByRole('tab', { name: t }).click(); await p.waitForTimeout(150); if (t === 'Chat') { await p.locator('.msgs').getByText('Boutique', { exact: true }).waitFor(); await shot(p, 'anglais-chat'); } }
@@ -58,7 +58,7 @@ async function english() {
   // Textes de tous les niveaux et de tous les refus du serveur
   const sql = (await Promise.all(['001_init', '003_google', '004_google_direct', '006_progression', '009_boutique'].map(f => readFile(new URL(`../supabase/migrations/${f}.sql`, import.meta.url), 'utf8')))).join();
   const texts = [...sql.matchAll(/(?:exception|'error',) '((?:[^']|'')+)'/g)].map(x => x[1].replaceAll("''", "'")).filter(x => x !== 'SESSION');
-  const late = await p.evaluate(async t => { const { tr } = await import('./i18n.js'), w = await import('./world.js'); missing.clear?.call; [...t, ...Object.values(w.TIPS), ...w.HARD].forEach(tr); return [...missing]; }, texts);
+  const late = await p.evaluate(async t => { const { tr } = await import('./i18n.js'), w = await import('./world.js'); missing.clear?.call; [...t, ...Object.values(w.TIPS), ...w.HARD, ...Object.values((await import('./tuto.js')).LESSONS).map(l => l.title)].forEach(tr); return [...missing]; }, texts);
   late.forEach(x => m.add(x)); const { CHAPTERS } = await import('../public/world.js'), { BOSSES } = await import('../public/art.js');
   return [...m].filter(x => !/^(https:|\w{3} \d\d:\d\d$|[0-9A-F]{8}$)/.test(x) && // adresse, date, code de guilde
     !CHAPTERS.includes(x) && !BOSSES.includes(x) && !['Croque-Bonbons', 'Français', 'English', 'Reglo', 'Ami'].includes(x));

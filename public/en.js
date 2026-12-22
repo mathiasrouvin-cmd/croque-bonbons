@@ -407,5 +407,26 @@ C'est fini pour aujourd'hui|That's all for today
 Le temps de jeu fixé par tes parents est écoulé. À demain !|The play time set by your parents is up. See you tomorrow!
 Ton cadeau du jour t'attend !|Your daily gift is waiting!
 Viens chercher tes 50 pièces.|Come and collect your 50 coins.
+Comment jouer|How to play
+Revoir l'explication|Show me again
+J'ai compris|Got it
+Nouveau|New
+Démonstration animée|Animated demo
+Aligner 3 bonbons|Match 3 candies
+Le bonbon rayé|The striped candy
+Le bonbon explosif|The exploding candy
+La gelée|Jelly
+La boule magique|The magic ball
+Mélanger deux spéciaux|Combine two specials
+Les caramels|Toffees
+Le bonbon-hélice|The propeller candy
+Les cerises|Cherries
+Le chocolat|Chocolate
+Le gardien|The guardian
+Le sucre filé|Spun sugar
+L'œuf surprise|The surprise egg
+Le caméléon|The chameleon
+Le monde à l'envers|The upside-down world
+Le pétard|The firecracker
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

@@ -35,7 +35,7 @@ const register = async (p, name) => { await p.fill('#f-name', name); await p.fil
 
 const a = await open(), b = await open();
 await a.waitForTimeout(300); await shot(a, '1-carte');
-await a.click('.node.now'); await shot(a, '2-objectif'); await a.getByRole('button', { name: 'Jouer' }).click();
+await a.click('.node.now'); await a.getByRole('button', { name: 'J\'ai compris' }).click(); await shot(a, '2-objectif'); await a.getByRole('button', { name: 'Jouer' }).click();
 await finish(a, '3-partie'); await a.waitForTimeout(400); await shot(a, '4-fin');
 console.log('niveau 1 :', await a.locator('#modal h2').innerText());
 assert.match(await a.locator('#modal h2').innerText(), /Bravo|Parfait/);

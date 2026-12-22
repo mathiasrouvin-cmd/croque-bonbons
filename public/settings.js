@@ -1,9 +1,10 @@
 // Onglet Paramètres, et contrôle parental (réglages propres à cet appareil).
 import { $, h, ico, toast, modal, confirmBox, guard } from './ui.js';
 import { ICON } from './art.js';
-import { S, save, call, callMe, sync, inApp } from './api.js';
+import { S, save, call, callMe, sync, inApp, reached } from './api.js';
 import { SITE } from './config.js';
 import { tr, lang } from './i18n.js';
+import { lessonList } from './tuto.js';
 import { buzz, music } from './sound.js';
 import { native, needApp, remind, remindState, nativeShare } from './native.js';
 
@@ -44,7 +45,7 @@ export function settingsView(root, rerender, go) {
         await sync(); if (S.pending.length) return toast('Pas de connexion : ta progression sera envoyée plus tard.');
         await callMe('me'); toast('Progression enregistrée sur ton compte.');
       })),
-      btn(ICON.globe, 'Langue', language), btn(ICON.help, 'Assistance', help), btn(ICON.gift, 'Inviter', e => guard(e.currentTarget, invite))),
+      btn(ICON.globe, 'Langue', language), btn(ICON.help, 'Comment jouer', () => lessonList(reached())), btn(ICON.help, 'Assistance', help), btn(ICON.gift, 'Inviter', e => guard(e.currentTarget, invite))),
     h('.card.pair', {},
       btn(null, inGuild ? 'Voir ma guilde' : 'Chercher une guilde', () => go('guild')),
       inGuild ? btn(null, 'Quitter la guilde', () => leave(rerender), '.danger') : null,

@@ -26,7 +26,7 @@ const step = async p => {
 async function play(how) {
   const p = await (await br.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' })).newPage(); p.setDefaultTimeout(20000);
   p.on('pageerror', e => errs.push(e.message)); await p.goto(`http://localhost:${srv.address().port}/`);
-  await p.click('.node.now'); await p.getByRole('button', { name: 'Jouer' }).click();
+  await p.click('.node.now'); await p.getByRole('button', { name: 'J\'ai compris' }).click(); await p.getByRole('button', { name: 'Jouer' }).click();
   // Un coup, puis on attend que le plateau soit calme : un geste après la victoire passerait déjà les animations
   const open = () => p.locator('#modal').evaluate(d => d.open), calm = () => p.evaluate(() => [...document.querySelectorAll('.piece')].map(e => e.dataset.i + e.firstChild.className).join());
   for (let k = 0; k < 40 && !(await p.locator('.skip').count()) && !(await open()); k++) {
@@ -47,12 +47,25 @@ const r = await Promise.all(['attendre', 'toucher', 'retour'].map(play)); consol
 assert.ok(r[1].ms < 900 && r[2].ms < 900 && r[0].ms > 1500 && r[0].ms < 13000, 'passer est bien plus rapide');
 // Sur le plateau, seul un indice bouge tout seul
 {
-  const p = await br.newPage(); await p.goto(`http://localhost:${srv.address().port}/`); await p.locator('.node.now').dispatchEvent('click'); await p.getByRole('button', { name: 'Jouer' }).click(); await p.locator('.piece').first().waitFor(); await p.waitForTimeout(1500);
+  const p = await br.newPage(); await p.goto(`http://localhost:${srv.address().port}/`); await p.locator('.node.now').dispatchEvent('click'); await p.getByRole('button', { name: 'J\'ai compris' }).click(); await p.getByRole('button', { name: 'Jouer' }).click(); await p.locator('.piece').first().waitFor(); await p.waitForTimeout(1500);
   const moving = await p.evaluate(() => {
     const all = [...document.querySelectorAll('.piece')], run = () => document.querySelector('.board').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length;
     ['0h', '1v', '2w', '3f', '10', '0 tm', '1 tm hot', '2 cm m3', '3 k1', '13', '14-1'].forEach((c, k) => (all[k].firstChild.className = 'p-' + c)); const still = run();
     all[0].classList.add('hinted'); all[1].classList.add('hinted'); return [still, run()];
   });
   assert.deepEqual(moving, [0, 2], 'seuls les indices bougent');
+}
+{ // Mini-tuto : montré une seule fois avant le niveau, puis à revoir depuis le niveau ou les paramètres. Un habitué au niveau 64 ne voit que le caméléon.
+  const p = await (await br.newContext({ viewport: { width: 360, height: 640 } })).newPage(), url = `http://localhost:${srv.address().port}/`; p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
+  const go = () => p.locator('.node.now').dispatchEvent('click'), got = p.getByRole('button', { name: 'J\'ai compris' }), title = () => p.locator('#modal h2').innerText();
+  await p.goto(url); await go(); await p.locator('.demo .piece').first().waitFor(); assert.equal(await title(), 'Aligner 3 bonbons');
+  assert.ok(await p.locator('#modal').evaluate(d => d.scrollHeight <= d.clientHeight + 1), 'le tuto tient sur un petit écran');
+  await p.waitForTimeout(300); await got.click(); await p.getByText('Niveau 1', { exact: true }).waitFor(); await p.waitForTimeout(300); await p.getByRole('button', { name: 'Fermer' }).click();
+  await go(); await p.getByRole('button', { name: 'Jouer', exact: true }).waitFor(); assert.equal(await p.locator('.demo').count(), 0, 'montré une seule fois');
+  await p.waitForTimeout(300); await p.getByRole('button', { name: 'Revoir' }).click(); await p.locator('.demo').waitFor();
+  await p.evaluate(() => { const progress = {}; for (let n = 1; n < 63; n++) progress[n] = { stars: 2, score: 9000 }; localStorage.setItem('croque-bonbons', JSON.stringify({ guest: { coins: 200, hammer: 0, shuffle: 0, gift: null, progress } })); }); await p.reload();
+  await go(); await p.locator('.demo').waitFor(); assert.equal(await title(), 'Le caméléon'); await p.waitForTimeout(300); await got.click(); await p.getByText('Niveau 63', { exact: true }).waitFor();
+  await p.waitForTimeout(300); await p.getByRole('button', { name: 'Fermer' }).click(); await p.locator('#nav button').nth(5).click(); await p.getByRole('button', { name: 'Comment jouer' }).click();
+  assert.equal(await p.locator('.lessons button').count(), 14); await p.waitForTimeout(300); if (out) await p.screenshot({ path: out + '/lecons.png' }); await p.locator('.lessons').getByText('Le chocolat').click(); await p.locator('.demo').waitFor(); assert.equal(await title(), 'Le chocolat');
 }
 assert.deepEqual(errs, []); console.log('passer : ok'); await br.close(); srv.close(); process.exit(0);

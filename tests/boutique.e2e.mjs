@@ -20,7 +20,7 @@ await p.getByRole('button', { name: /Acheter un marteau/ }).click(); await p.get
 let g = await guest(); assert.deepEqual([g.coins, g.hammer, g.shuffle], [250, 2, 1]);
 assert.ok(await p.getByRole('button', { name: /Acheter un marteau/ }).isDisabled());
 // En partie : le stock baisse, pas les pièces
-await p.locator('#nav').getByText('Aventure').click(); await p.click('.node.now'); await p.getByRole('button', { name: 'Jouer' }).click();
+await p.locator('#nav').getByText('Aventure').click(); await p.click('.node.now'); await p.getByRole('button', { name: 'J\'ai compris' }).click(); await p.getByRole('button', { name: 'Jouer' }).click();
 await p.waitForTimeout(1200); await shot('partie');
 await p.locator('.tool[data-k=shuffle]').click(); await p.waitForTimeout(1200);
 assert.equal(await p.locator('.tool[data-k=shuffle] .cost').innerText(), 'Aucun');
