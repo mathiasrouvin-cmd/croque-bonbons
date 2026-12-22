@@ -1,19 +1,20 @@
 // Toutes les illustrations sont des SVG dessinés ici.
-export const COLORS = ['#f0203f', '#ff7a0a', '#ffe22e', '#22b34c', '#2492ff', '#a83df0'];
-const LIGHT = ['#ff5a70', '#ffa04a', '#fff27a', '#4fd673', '#5cb2ff', '#c573ff'];
-const DARK = ['#8f0524', '#a83c00', '#935800', '#085c26', '#0a4796', '#4f0f86'];
-export const NAMES = ['fraise', 'orange', 'citron', 'pomme', 'myrtille', 'raisin'];
-const SHAPE = [
-  'M50 88C18 66 9 48 12 32 15 15 38 10 50 28 62 10 85 15 88 32 91 48 82 66 50 88Z',
-  'M50 12A38 38 0 1 1 49.9 12Z',
-  'M50 8 62 34 90 37 69 57 75 86 50 71 25 86 31 57 10 37 38 34Z',
-  'M28 14H72Q86 14 86 28V72Q86 86 72 86H28Q14 86 14 72V28Q14 14 28 14Z',
-  'M50 8C62 28 84 44 84 62A34 29 0 0 1 16 62C16 44 38 28 50 8Z',
-  'M50 9 86 30V70L50 91 14 70V30Z',
+// Cinq couleurs très éloignées ; l'orange, trop proche du rouge et du jaune, n'est plus tiré par les niveaux.
+export const COLORS = ['#ee1c2e', '#b92be8', '#ffc107', '#17b52b', '#1668ff', '#ff7a0a'];
+const LIGHT = ['#ff6b72', '#e088ff', '#ffe168', '#5fe06a', '#62a4ff', '#ffb067'];
+const DARK = ['#a30718', '#7a0f9e', '#d07a00', '#067518', '#0a3cab', '#b84a00'];
+export const NAMES = ['fraise', 'raisin', 'citron', 'pomme', 'myrtille', 'orange'];
+const SHAPE = [ // formes pleines, de même poids à l'œil
+  'M50 90C20 68 9 50 11 33 14 14 38 9 50 24 62 9 86 14 89 33 91 50 80 68 50 90Z',
+  'M43 11Q50 7 57 11L82 26Q88 30 88 37V63Q88 70 82 74L57 89Q50 93 43 89L18 74Q12 70 12 63V37Q12 30 18 26Z',
+  'M44 13Q50 3 56 13L65 30 84 33Q95 36 87 45L74 59 77 78Q78 90 67 86L50 78 33 86Q22 90 23 78L26 59 13 45Q5 36 16 33L35 30Z',
+  'M29 12H71Q88 12 88 29V71Q88 88 71 88H29Q12 88 12 71V29Q12 12 29 12Z',
+  'M50 8C60 24 87 40 87 61A37 30 0 0 1 13 61C13 40 40 24 50 8Z',
+  'M50 11A39 39 0 1 1 49.9 11Z',
 ];
-/** Dessin volontairement simple : une forme, une couleur, un reflet. Seule la fraise garde ses feuilles. */
-const LEAF = '<path d="M50 31C42 12 29 12 23 18 31 21 36 29 50 31 64 29 69 21 77 18 71 12 58 12 50 31Z" fill="#3fbf4a" stroke="#085c26" stroke-width="3.5" stroke-linejoin="round"/>';
-const SHINE = ['27 38 9 5 -50', '35 29 11 6 -35', '43 30 4.5 10 22', '34 25 13 5 0', '35 52 5 11 28', '35 27 12 5 -30'];
+/** Dessin volontairement simple : une forme pleine, un bord de la même teinte, un reflet. Seule la fraise garde ses feuilles. */
+const LEAF = '<path d="M50 31C42 13 30 13 24 19 32 22 37 29 50 31 63 29 68 22 76 19 70 13 58 13 50 31Z" fill="#2fc23c" stroke="#067518" stroke-width="3" stroke-linejoin="round"/>';
+const SHINE = ['27 38 9 5 -50', '34 27 10 5 -30', '38 38 9 5 -30', '34 25 14 5 0', '33 53 5 11 28', '34 28 12 5 -30'];
 const svg = (inner, box = '0 0 100 100') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${inner}</svg>`;
 let uid = 0;
 const ROTOR = `<path d="M50 20C38 4 12 2 6 12 4 22 30 26 50 20ZM50 20C62 4 88 2 94 12 96 22 70 26 50 20Z" fill="#fff" stroke="#3a1024" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="19" r="7" fill="#ffd02e" stroke="#3a1024" stroke-width="4"/>`;
@@ -31,20 +32,20 @@ export function candy(c, s = null, face = false) {
   const [sx, sy, rx, ry, ra] = SHINE[c].split(' ');
   const eyes = face ? `<g><circle cx="37" cy="50" r="8" fill="#fff"/><circle cx="63" cy="50" r="8" fill="#fff"/><circle cx="39" cy="51" r="4.5" fill="#3a1024"/><circle cx="61" cy="51" r="4.5" fill="#3a1024"/><path d="M40 65Q50 75 60 65" fill="none" stroke="#3a1024" stroke-width="4" stroke-linecap="round"/></g>` : '';
   const fly = s === 'f' || s === 'g', mast = fly ? `<path d="M50 20V36" stroke="#3a1024" stroke-width="8"/>` : '';
-  return svg(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LIGHT[c]}"/><stop offset=".5" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${COLORS[c]}"/></linearGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${mast}<g ${fly ? 'transform="translate(1 13) scale(.98)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="5.5" stroke-linejoin="round"/>${c || s || face ? '' : LEAF}${deco}<ellipse cx="${sx}" cy="${sy}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".85" transform="rotate(${ra} ${sx} ${sy})"/>${eyes}</g>${s === 'f' ? ROTOR : ''}`, fly ? '1 1 99 99' : '7 7 86 86'); // cadrage serré : le bonbon remplit sa case
+  return svg(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LIGHT[c]}"/><stop offset=".5" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${COLORS[c]}"/></linearGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${mast}<g ${fly ? 'transform="translate(1 13) scale(.98)"' : ''}><path d="${d}" fill="${DARK[c]}" stroke="${DARK[c]}" stroke-width="4" stroke-linejoin="round"/><g transform="translate(4.5 2.5) scale(.91)"><path d="${d}" fill="url(#${id})"/></g>${c || s || face ? '' : LEAF}${deco}<ellipse cx="${sx}" cy="${sy}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".85" transform="rotate(${ra} ${sx} ${sy})"/>${eyes}</g>${s === 'f' ? ROTOR : ''}`, fly ? '1 1 99 99' : '7 7 86 86'); // cadrage serré : le bonbon remplit sa case
 }
 const bomb = () => svg(`<circle cx="50" cy="50" r="45" fill="none" stroke="#c03fa0" stroke-width="5"/><circle cx="50" cy="50" r="39" fill="#4a2115" stroke="#2a0f08" stroke-width="4"/>${Array.from({ length: 16 }, (_, i) => {
   const a = i * 2.4, r = 6 + i * 1.85; return `<rect x="-6" y="-2.6" width="12" height="5.2" rx="2.6" fill="${COLORS[i % 6]}" transform="translate(${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}) rotate(${i * 47})"/>`;
 }).join('')}<ellipse cx="36" cy="26" rx="13" ry="6" fill="#fff" opacity=".4" transform="rotate(-25 36 26)"/>`, '2 2 96 96');
-/** Caisse en bois : cerclée de métal tant qu'elle est solide, fendue quand il ne reste qu'un coup. Bois clair, pour ne pas la confondre avec le chocolat. */
-const crate = hp => svg(`<rect x="7" y="7" width="86" height="86" rx="13" fill="#eba24a" stroke="#7a3b0c" stroke-width="6"/><path d="M12 36H88M12 64H88" stroke="#7a3b0c" stroke-width="4" opacity=".5"/>${hp > 1 ? '<path d="M27 9V91M73 9V91" stroke="#4d5f78" stroke-width="19"/><path d="M27 10V90M73 10V90" stroke="#b9cbe0" stroke-width="12"/><g fill="#4d5f78"><circle cx="27" cy="22" r="4"/><circle cx="73" cy="22" r="4"/><circle cx="27" cy="78" r="4"/><circle cx="73" cy="78" r="4"/></g>' : '<path d="M54 9 42 34 60 52 44 91" fill="none" stroke="#7a3b0c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'}`);
+/** Caisse en bois : un cadre clair et un panneau, qui forment un bloc uni quand elles se touchent. Cadre de métal quand il faut deux coups. */
+const crate = hp => svg(`<rect x="2" y="2" width="96" height="96" rx="17" fill="${hp > 1 ? '#5d7290' : '#b8661a'}"/><rect x="4" y="3" width="92" height="90" rx="15" fill="${hp > 1 ? '#b4c6dc' : '#f0a63c'}"/><rect x="19" y="18" width="62" height="62" rx="9" fill="#8f431b"/><rect x="21" y="22" width="58" height="56" rx="8" fill="#c0622a"/><path d="M50 65C38 56 34 49 35 43 37 36 46 35 50 42 54 35 63 36 65 43 66 49 62 56 50 65Z" fill="#96471d"/>${hp > 1 ? '<g fill="#5d7290"><circle cx="12" cy="11" r="4"/><circle cx="88" cy="11" r="4"/><circle cx="12" cy="86" r="4"/><circle cx="88" cy="86" r="4"/></g>' : ''}`);
 const choco = () => svg('<rect x="6" y="6" width="88" height="88" rx="16" fill="#5a2b17" stroke="#2a0f08" stroke-width="5"/><g fill="#7d4327" stroke="#3a1a0c" stroke-width="3"><rect x="16" y="16" width="31" height="31" rx="7"/><rect x="53" y="16" width="31" height="31" rx="7"/><rect x="16" y="53" width="31" height="31" rx="7"/><rect x="53" y="53" width="31" height="31" rx="7"/></g><g fill="#fff" opacity=".4"><rect x="21" y="20" width="17" height="5" rx="2.5"/><rect x="58" y="20" width="17" height="5" rx="2.5"/><rect x="21" y="57" width="17" height="5" rx="2.5"/><rect x="58" y="57" width="17" height="5" rx="2.5"/></g>');
 const egg = hp => svg(`<path d="M50 7C74 7 87 38 87 59A37 34 0 0 1 13 59C13 38 26 7 50 7Z" fill="${hp > 1 ? '#8fd6ff' : '#fff1c9'}" stroke="#5b2140" stroke-width="5"/><path d="M16 50 29 41 41 51 54 41 67 51 80 41 86 50" fill="none" stroke="#d81e5b" stroke-width="7" stroke-linejoin="round"/><circle cx="34" cy="70" r="6" fill="#2fbf5b"/><circle cx="52" cy="75" r="6" fill="#ff8a1e"/><circle cx="69" cy="69" r="6" fill="#a245e0"/><ellipse cx="38" cy="24" rx="9" ry="5" fill="#fff" opacity=".8" transform="rotate(-35 38 24)"/>${hp > 1 ? '' : '<path d="M62 14 55 25 64 31 58 39" fill="none" stroke="#5b2140" stroke-width="4" stroke-linecap="round"/>'}`);
 /** Sucre filé : une petite cage, deux barreaux blancs (dorés s'il faut deux coups), le bonbon reste visible. */
 const net = k => svg(`<rect x="6" y="6" width="88" height="88" rx="16" fill="#ffffff30" stroke="#5b2140" stroke-width="12"/><path d="M33 8V92M67 8V92" stroke="#5b2140" stroke-width="9"/><rect x="6" y="6" width="88" height="88" rx="16" fill="none" stroke="${k > 1 ? '#ffd02e' : '#fff'}" stroke-width="6"/><path d="M33 8V92M67 8V92" stroke="${k > 1 ? '#ffd02e' : '#fff'}" stroke-width="4.5"/>`);
 const fuse = () => svg('<path d="M60 26Q66 8 82 14" fill="none" stroke="#5b2140" stroke-width="6" stroke-linecap="round"/><path d="M84 3 88 11 97 13 90 19 92 28 84 23 76 28 78 19 71 13 80 11Z" fill="#ffd02e" stroke="#c4540a" stroke-width="3"/><circle cx="48" cy="60" r="33" fill="#3a1024" stroke="#fff" stroke-width="5"/>');
 const cherry = () => svg(`<path d="M32 60Q38 26 66 12Q64 38 70 58" fill="none" stroke="#3b7d1d" stroke-width="6" stroke-linecap="round"/><path d="M66 12Q90 6 94 26 74 32 66 12Z" fill="#4eb52a" stroke="#2c6d12" stroke-width="3"/><circle cx="31" cy="70" r="21" fill="#d3103c" stroke="#7d0420" stroke-width="4"/><circle cx="71" cy="70" r="21" fill="#d3103c" stroke="#7d0420" stroke-width="4"/><ellipse cx="24" cy="62" rx="7" ry="4" fill="#fff" opacity=".8" transform="rotate(-30 24 62)"/><ellipse cx="64" cy="62" rx="7" ry="4" fill="#fff" opacity=".8" transform="rotate(-30 64 62)"/>`);
-const jelly = () => svg('<rect x="11" y="11" width="78" height="78" rx="12" fill="#ffc2dc" stroke="#ff2f8b" stroke-width="16"/><path d="M20 12H52" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>');
+const jelly = () => svg('<rect x="6" y="6" width="88" height="88" rx="14" fill="#ff8cc4" stroke="#d6297f" stroke-width="6"/><path d="M20 22H56" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".75"/>');
 const star = on => svg(`<path d="${SHAPE[2]}" fill="${on ? '#ffd02e' : '#00000026'}" stroke="${on ? '#d08f00' : '#00000022'}" stroke-width="6" stroke-linejoin="round"/>`);
 const coin = () => svg('<circle cx="50" cy="50" r="42" fill="#ffc31f" stroke="#b87900" stroke-width="6"/><circle cx="50" cy="50" r="28" fill="none" stroke="#b87900" stroke-width="4" opacity=".6"/><path d="M50 32 56 45 70 46 59 55 63 69 50 61 37 69 41 55 30 46 44 45Z" fill="#fff3b8"/>');
 const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -62,7 +63,7 @@ export const ICON = {
   send: line('<path d="M4 12 20 4l-4 16-5-6ZM11 14l9-10"/>'),
 };
 const GOALS = { choco: ICON.choco, eggs: ICON.egg, cages: svg(`<g>${candy(4)}</g>${ICON.net}`), timers: ICON.fuse };
-const ORDER = { sr: candy(4, 'v'), sw: candy(5, 'w'), sf: candy(0, 'f'), sb: ICON.bomb };
+const ORDER = { sr: candy(4, 'v'), sw: candy(1, 'w'), sf: candy(0, 'f'), sb: ICON.bomb };
 export const goalIcon = k => ORDER[k] ? ORDER[k] : GOALS[k] ? GOALS[k] : k[0] === 'c' && /^c\d$/.test(k) ? candy(+k[1]) : k === 'crates' ? ICON.crate : k === 'cherries' ? ICON.cherry : ICON.jelly;
 
 const EMB = [['#d81e5b', '#ffd02e'], ['#127a57', '#fff3b8'], ['#1262b3', '#ff8a1e'], ['#5b2140', '#ff7ab0'], ['#c4540a', '#fff'], ['#2a7f9e', '#ef2b4f']];

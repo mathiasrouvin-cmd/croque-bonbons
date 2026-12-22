@@ -17,13 +17,13 @@ const MIDDLES = [
 ];
 /** Blocs à casser, posés sur le sol. a : distance au bord le plus proche (0 à 4), b : hauteur depuis le sol. */
 const STACKS = [
-  (a, b) => b < 2, (a, b) => b < 3, (a, b) => a < 2 && b < 4, (a, b) => a > 2 && b < 5, (a, b) => b <= a, (a, b) => b < 5 - a, (a, b) => a % 2 === 0 && b < 5,
+  (a, b) => b < 2, (a, b) => b < 3, (a, b) => b < 3 || (a < 3 && b < 4), (a, b) => b < 4, (a, b) => a < 2 && b < 4, (a, b) => a > 2 && b < 5, (a, b) => b <= a, (a, b) => b < 5 - a, (a, b) => b < 5,
   (a, b) => a === 2 && b < 6, (a, b) => a < 3 && b < 3, (a, b) => a > 1 && b < 3, (a, b) => b === 0 || (a === 0 && b < 7), (a, b) => b < 1 || (a === 4 && b < 6),
 ];
 /** Zones pour ce qui ne gêne pas la chute : gelée, sucre filé, caméléons, pétards. */
 const AREAS = [
-  (a, b) => b < 4, (a, b) => a > 1 && b > 1 && b < 8, (a, b) => a < 2 && b < 8, (a, b) => a > 2 && b < 9, (a, b) => a + b < 6, (a, b) => Math.abs(4 - a) + Math.abs(b - 4) < 5,
-  (a, b) => b < 2 || (b > 4 && b < 7), (a, b) => a === 0 || b === 0 || a === 4, (a, b) => b < 6 && a % 2 === 0, (a, b) => b <= a + 1,
+  (a, b) => b < 4, (a, b) => b < 6, (a, b) => a > 0 && b > 0 && b < 8, (a, b) => a > 1 && b > 1 && b < 9, (a, b) => a < 2 && b < 9, (a, b) => a < 3 && b < 6, (a, b) => a > 2, (a, b) => b > 2 && b < 7,
+  (a, b) => Math.abs(4 - a) + Math.abs(b - 5) < 5,
 ];
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const INTRO = { 1: ['collect'], 2: ['special'], 3: ['collect'], 4: ['jelly'], 5: ['collect'], 6: ['jelly'], 7: ['crates'], 8: ['special'], 9: ['jelly', 'collect'], 10: ['cherries'], 11: ['crates'], 12: ['jelly', 'cherries'], 13: ['choco'] };
@@ -41,24 +41,24 @@ function recipe(n, r) {
   const B = draw(), A = fresh && n > NEWS[fresh][0] ? fresh : draw() ?? B; // jamais avant son niveau de présentation
   const classic = () => pick(['collect', 'special']), other = () => pick(pool);
   let k;
-  if (pos === PER) k = ['boss', ch > 1 ? A : null, ch > 14 && r() < 0.5 ? B : null];
-  else if (hardOf(n) === 2) k = [A, B, other()];
+  if (pos === PER) k = ['boss', ch > 1 ? A : null];
+  else if (hardOf(n) === 2) k = [A, B, r() < 0.3 ? other() : null]; // peu de choses différentes à la fois
   else if (hardOf(n) === 1) k = [A, B];
   else if (pos === 8 || pos === 14 || pos === 18) k = [classic()]; // repos après un niveau difficile
   else k = [[B, classic()], [classic(), other()], [A], [other(), other()], [A, classic()], [B]][(pos + ch) % 6];
   return [...new Set(k.filter(Boolean))];
 }
-function shape(r) { // 62 cases ou plus, colonnes assez hautes
+function shape(r) { // 58 cases ou plus, colonnes assez hautes
   const pick = a => a[(r() * a.length) | 0];
   for (;;) {
-    const top = pick(CORNERS), low = pick(CORNERS), mid = pick(MIDDLES);
-    const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => { const a = Math.min(x, W - 1 - x); return top(a, y) || low(a, H - 1 - y) || mid(a, y) ? '.' : '#'; }).join(''));
-    const n = g.join('').split('#').length - 1; if (n >= 62 && n < 99) return g;
+    const plain = r() < 0.45, top = plain ? CORNERS[0] : pick(CORNERS), low = plain ? CORNERS[0] : pick(CORNERS), mid = r() < 0.65 ? MIDDLES[0] : pick(MIDDLES), cut = plain || r() < 0.4 ? 1 : 0; // cut : plateau plus court, une ligne de moins en haut et en bas
+    const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => { const a = Math.min(x, W - 1 - x); return y < cut || y >= H - cut || top(a, y - cut) || low(a, H - 1 - y - cut) || mid(a, y) ? '.' : '#'; }).join(''));
+    const n = g.join('').split('#').length - 1; if (n >= 58 && n < 99) return g;
   }
 }
 function draft(n, r) {
   const t = Math.min(1, n / 500), pick = a => a[(r() * a.length) | 0], kinds = recipe(n, r), has = k => kinds.includes(k), hard = hardOf(n);
-  const L = { colors: n <= 60 ? 5 : r() < 0.22 && !has('boss') && !has('special') ? 6 : 5, goals: {} };
+  const L = { colors: n >= NEWS.crates[0] && r() < 0.6 ? 4 : 5, goals: {} };
   if (n > 4 && r() < 0.85) L.mask = shape(r);
   if (has('up')) { L.up = 1; if (L.mask) L.mask = [...L.mask].reverse(); }
   const used = new Set(), ok = (x, y) => L.mask?.[y][x] !== '.';
@@ -73,22 +73,22 @@ function draft(n, r) {
     }
     const height = i => { const y = (i / W) | 0; return L.up ? y : H - 1 - y; }, twin = i => i - i % W + W - 1 - i % W;
     while (spots.length > max) { // retire les cases par paires : les plus hautes pour un tas, au hasard pour les objets dispersés
-      const top = Math.max(...spots.map(height)), from = name === 'crates' ? spots.filter(i => height(i) === top) : spots, i = pick(from);
+      const top = Math.max(...spots.map(height)), from = name === 'crates' || name === 'cages' ? spots.filter(i => height(i) === top) : spots, i = pick(from);
       spots = spots.filter(j => j !== i && j !== twin(i));
     }
     if (!spots.length) return false;
-    const on = new Map(); for (const i of spots) { if (solid) used.add(i); on.set(i, on.get(twin(i)) ?? val()); } // même solidité des deux côtés
+    const deep = val() === 2 ? 2 + ((r() * 2) | 0) : 0, on = new Map(); for (const i of spots) { if (solid) used.add(i); on.set(i, deep && height(i) < deep ? 2 : heavy || name === 'jelly' || name === 'cages' ? 1 : val()); } // les cases à deux coups forment un bloc au fond
     L[name] = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => on.get(y * W + x) ?? 0).join(''));
     return true;
   };
   const amount = (a, b) => Math.round(a + (b - a) * t * (0.6 + 0.4 * r())) + (hard === 2 ? 1 : 0), two = p => () => (r() < p ? 2 : 1);
   const goal = {
     jelly: () => { if (lay('jelly', 52, two(n < 25 ? 0.05 : 0.2 + 0.5 * t), false)) L.goals.jelly = true; },
-    crates: () => { if (lay('crates', amount(12, 28), two(n < 25 ? 0 : 0.15 + 0.5 * t))) L.goals.crates = true; },
+    crates: () => { if (lay('crates', L.colors === 4 ? 36 : amount(n < 12 ? 14 : 18, 32), two(n < 25 ? 0 : 0.15 + 0.5 * t))) L.goals.crates = true; },
     choco: () => { if (lay('choco', amount(3, 9), () => 1)) L.goals.choco = true; },
     eggs: () => { if (lay('eggs', amount(5, 11), two(n < 140 ? 0 : 0.5))) L.goals.eggs = true; },
     cage: () => { if (lay('cages', amount(9, 25), two(n < 120 ? 0 : 0.4))) L.goals.cages = true; },
-    cham: () => { lay('cham', amount(9, 22), () => 1); if (!L.goals.collect) goal.collect(2); },
+    cham: () => { lay('cham', amount(5, 10), () => 1); if (!L.goals.collect) goal.collect(2); },
     timers: () => { L.fuse = 8 + ((r() * 6) | 0); if (lay('timers', amount(3, 8), () => 1)) L.goals.timers = true; },
     up: () => { if (kinds.length === 1) (r() < 0.5 ? goal.jelly : goal.cherries)(); },
     cherries: () => { L.cherries = L.goals.cherries = 1 + Math.min(4, ((t * 3.5 + r()) | 0)); },
@@ -107,7 +107,10 @@ function draft(n, r) {
   for (const k of kinds) goal[k]();
   if (!Object.keys(L.goals).length) goal.collect(2);
   // Des caramels à casser dans presque tous les niveaux, même quand ils ne sont pas l'objectif
-  if (n > NEWS.crates[0] && !L.crates && r() < (L.choco || L.eggs ? 0.4 : 0.9)) lay('crates', amount(8, 18), two(n < 25 ? 0 : 0.1 + 0.4 * t));
+  if (n > NEWS.crates[0] && !L.crates && r() < (L.choco || L.eggs ? 0.4 : 0.9)) lay('crates', L.colors === 4 ? 32 : amount(10, 22), two(n < 25 ? 0 : 0.1 + 0.4 * t));
+  // Quatre couleurs seulement si le plateau est bien rempli : sinon tout explose en chaîne sans qu'on joue
+  const solid = i => ['crates', 'choco', 'eggs'].some(k => +(L[k]?.[(i / W) | 0][i % W] ?? 0));
+  if (L.colors === 4 && Array.from({ length: W * H }, (_, i) => i).filter(i => ok(i % W, (i / W) | 0) && !solid(i)).length > 48) L.colors = 5;
   return L;
 }
 function play(L, seed, cap) {
@@ -149,12 +152,12 @@ function build(n) {
     if (probe.filter(g => g.won).length < 2) continue;
     const m = Array.from({ length: GAMES }, (_, k) => { const g = play(L, n * 1000 + k, 40); return g.won ? g.m : 99; });
     L.moves = q(m, want);
-    if (L.moves > 36 || L.moves < 5) continue;
+    if (L.moves > 36 || L.moves < (n > 10 && attempt < 25 ? 14 : 5)) continue; // assez de coups pour avoir le temps de jouer
     L.moves = Math.max(n <= 3 ? 14 : 9, L.moves);
     const wins = trial(L, n), rate = wins.length / GAMES, // autres graines : la vraie réussite, et les scores qui fixent les étoiles
       miss = Math.abs(rate - want);
     if (rate < 0.2 || (best && miss >= best.miss)) continue;
-    L.stars = starsOf(L, wins);
+    L.stars = starsOf(L, wins); if (Math.max(...wins.map(w => total(L, w))) > 300000) continue; // trop d'explosions en chaîne
     best = { miss, L, row: { n, but: Object.keys(L.goals).join('+') + (L.up ? ' ↑' : '') + (L.cham ? ' cham' : ''), coups: L.moves, vise: +want.toFixed(2), reussite: +rate.toFixed(2), ...share(L, wins), essais: attempt } };
     if (miss <= 0.2) break;
   }
