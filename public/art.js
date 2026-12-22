@@ -47,7 +47,7 @@ export const ICON = {
   user: line('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'),
   back: line('<path d="m15 5-7 7 7 7"/>'), lock: line('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   sound: line('<path d="M4 9v6h4l5 4V5L8 9ZM17 9c1 2 1 4 0 6"/>'), mute: line('<path d="M4 9v6h4l5 4V5L8 9ZM17 9l5 6M22 9l-5 6"/>'),
-  hammer: line('<path d="m13 7 5 5M4 20l9-9M11 5l4-2 6 6-2 4Z"/>'), shuffle: line('<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M19 4l3 3-3 3M19 14l3 3-3 3"/>'),
+  shop: line('<path d="M5 8h14l1 13H4ZM8.5 8V7a3.5 3.5 0 0 1 7 0v1"/>'), hammer: line('<path d="m13 7 5 5M4 20l9-9M11 5l4-2 6 6-2 4Z"/>'), shuffle: line('<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M19 4l3 3-3 3M19 14l3 3-3 3"/>'),
   gift: line('<path d="M4 11h16v9H4ZM3 7h18v4H3ZM12 7v13M12 7C8 7 7 3 9 3s3 4 3 4 1-4 3-4 1 4-3 4"/>'), x: line('<path d="M6 6l12 12M18 6 6 18"/>'),
   send: line('<path d="M4 12 20 4l-4 16-5-6ZM11 14l9-10"/>'),
 };

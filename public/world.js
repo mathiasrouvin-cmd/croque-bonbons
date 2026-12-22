@@ -20,6 +20,8 @@ export const hardOf = n => { const p = n % PER; return p === 0 ? 3 : n < PER ? 0
 export const HARD = ['', 'Difficile', 'Super difficile', 'Gardien'];
 /** Pièces offertes à la première réussite. */
 export const bonusOf = n => [0, 10, 20, 100][hardOf(n)];
+/** Outil offert à la première réussite : un mélange au milieu du chapitre, un marteau pour le gardien. Même règle côté serveur. */
+export const toolOf = n => ({ 10: 'shuffle', 0: 'hammer' })[n % PER] ?? null;
 /** Niveau où chaque nouveauté apparaît, avec son conseil. */
 export const NEWS = {
   special: [2, 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.'],

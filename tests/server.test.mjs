@@ -33,7 +33,13 @@ test('progression : verrou, étoiles, pièces, bonus', async () => {
   assert.equal(me.progress[1].stars, 3); assert.equal(me.coins, 260);
   me = await call('submit_level', 'Alice', { p_level: 1, p_score: 10 });
   assert.equal(me.progress[1].stars, 3); assert.equal(me.coins, 260);
-  assert.equal((await call('spend', 'Alice', { p_item: 'hammer' })).coins, 200);
+  await fails(call('spend', 'Alice', { p_item: 'hammer' }), /Plus de marteau/);
+  await fails(call('buy', 'Alice', { p_item: 'hammer' }), /Pas assez/);
+  await fails(call('buy', 'Alice', { p_item: 'moves' }), /inconnu/);
+  me = await call('buy', 'Alice', { p_item: 'shuffle' }); assert.equal(me.coins, 60); assert.equal(me.shuffle, 1);
+  me = await call('spend', 'Alice', { p_item: 'shuffle' }); assert.equal(me.coins, 60); assert.equal(me.shuffle, 0);
+  await fails(call('spend', 'Alice', { p_item: 'shuffle' }), /Plus de mélange/);
+  await db.query('update game.users set coins = 200 where lower(name) = $1', ['alice']);
   assert.equal((await call('gift', 'Alice')).coins, 250);
   await fails(call('gift', 'Alice'), /déjà/);
 });

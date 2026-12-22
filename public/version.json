@@ -1,6 +1,6 @@
 {
-  "code": 8,
+  "code": 9,
   "shell": 5,
-  "name": "2.1.0",
-  "news": ["Finir vite est enfin récompensé : chaque coup économisé rapporte beaucoup de points.", "Les combos et la création de bonbons spéciaux valent plus de points.", "Les seuils d'étoiles des 2000 niveaux sont recalculés."]
+  "name": "2.2.0",
+  "news": ["Nouvelle boutique : achète des marteaux et des mélanges avec tes pièces.", "En partie, tu utilises les outils de ton stock.", "Un mélange offert au 10e niveau de chaque chapitre, un marteau pour chaque gardien battu."]
 }
