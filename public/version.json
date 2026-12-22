@@ -1,6 +1,6 @@
 {
-  "code": 10,
+  "code": 11,
   "shell": 5,
-  "name": "2.2.1",
-  "news": ["Les mises à jour sont proposées dès que tu ouvres le jeu.", "Le Profil affiche ta version et permet de chercher une mise à jour.", "Boutique : achète des marteaux et des mélanges avec tes pièces."]
+  "name": "2.2.2",
+  "news": ["Tous les sons sont refaits : plus graves, plus feutrés et moins forts."]
 }
