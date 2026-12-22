@@ -118,6 +118,6 @@ go('map');
 sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); });
 addEventListener('online', sync);
 addEventListener('click', e => { if (e.target.closest?.('.btn,.node,#nav button,.seg button')) play('tap'); });
-finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; bootOk(); checkUpdate(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && started) checkUpdate(); });
+finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; bootOk(); checkUpdate(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && started) checkUpdate(true); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

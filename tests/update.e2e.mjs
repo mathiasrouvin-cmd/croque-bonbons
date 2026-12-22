@@ -6,15 +6,15 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const { SITE } = await import('../public/config.js'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
 const file = p => readFile(new URL('../public/' + p, import.meta.url)), cur = JSON.parse(await file('version.json'));
 const br = await chromium.launch();
-async function app(code, { offline, state } = {}) {
+async function app(code, o = {}) {
   const c = await br.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await c.newPage(), out = [];
   p.setDefaultTimeout(8000); p.on('pageerror', e => { throw e; });
   await c.route('**/*', async r => {
     const u = new URL(r.request().url());
     if (u.hostname === 'appassets.androidplatform.net') { if (u.pathname === '/__ok') { out.push('ok'); return r.fulfill({ body: 'ok' }); }
-      if (u.pathname === '/__update') { out.push('update'); return r.fulfill(state ? { body: state } : { status: 404 }); }
+      if (u.pathname === '/__update') { out.push('update'); return r.fulfill(o.state ? { body: o.state } : { status: 404 }); }
       const f = u.pathname.slice(1) || 'index.html'; return r.fulfill({ body: await file(f), contentType: T[f.split('.').pop()] ?? 'application/octet-stream' }); }
-    if (u.href.startsWith(SITE + 'version.json') && !offline) return r.fulfill({ json: { ...cur, code, name: '9.9' }, headers: { 'access-control-allow-origin': '*' } });
+    if (u.href.startsWith(SITE + 'version.json') && !o.offline) return r.fulfill({ json: { ...cur, code: o.code ?? code, name: '9.9' }, headers: { 'access-control-allow-origin': '*' } });
     if (u.href.startsWith(SITE)) out.push(u.href);
     return r.abort();
   });
@@ -33,4 +33,17 @@ for (const state of ['apk', undefined]) {
   a = await app(next, { state }); await a.p.getByText('Télécharger', { exact: true }).click(); await a.p.waitForTimeout(400);
   assert.equal(a.out.at(-1), `${SITE}croque-bonbons.apk?v=${next}`);
 }
+// Publiée pendant que l'appli est ouverte : proposée au retour dans l'appli, sans attendre une heure
+const live = {}; a = await app(cur.code, live); live.code = next; live.state = 'ready';
+const back = min => a.p.evaluate(m => { const now = Date.now; Date.now = () => now() + m * 60e3; document.dispatchEvent(new Event('visibilitychange')); }, min);
+await back(0); await a.p.getByText('Nouvelle version prête').waitFor(); await a.p.getByText('Plus tard').click();
+await back(5); await a.p.waitForTimeout(400); assert.equal(await a.p.locator('#modal[open]').count(), 0, 'pas de rappel juste après « Plus tard »');
+// À la demande, depuis le profil : toujours une réponse
+await a.p.locator('#nav').getByText('Profil').click(); await a.p.getByText('Version ' + cur.name).waitFor(); if (process.argv[3]) { await a.p.locator('.version').scrollIntoViewIfNeeded(); await a.p.screenshot({ path: process.argv[3] }); }
+const ask = () => a.p.getByRole('button', { name: 'Chercher une mise à jour' }).click();
+live.state = 'fail'; await ask(); await a.p.getByText(/n'a pas pu être téléchargée/).waitFor();
+live.offline = true; await ask(); await a.p.getByText(/Impossible de vérifier/).waitFor(); live.offline = false;
+live.code = cur.code; await ask(); await a.p.getByText('Tu as déjà la dernière version.').waitFor();
+live.code = next; live.state = 'ready'; await ask(); await a.p.getByText('Nouvelle version prête').waitFor(); await a.p.getByText('Plus tard').click();
+live.code = next + 1; await back(0); await a.p.getByText('Nouvelle version prête').waitFor(); // reportée, puis une autre sort : proposée aussitôt
 console.log('mise à jour : ok'); await br.close();

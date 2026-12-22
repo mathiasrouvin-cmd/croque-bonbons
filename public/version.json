@@ -1,6 +1,6 @@
 {
-  "code": 9,
+  "code": 10,
   "shell": 5,
-  "name": "2.2.0",
-  "news": ["Nouvelle boutique : achète des marteaux et des mélanges avec tes pièces.", "En partie, tu utilises les outils de ton stock.", "Un mélange offert au 10e niveau de chaque chapitre, un marteau pour chaque gardien battu."]
+  "name": "2.2.1",
+  "news": ["Les mises à jour sont proposées dès que tu ouvres le jeu.", "Le Profil affiche ta version et permet de chercher une mise à jour.", "Boutique : achète des marteaux et des mélanges avec tes pièces."]
 }
