@@ -53,6 +53,14 @@ Casse les {} œufs surprise|Break the {} surprise eggs
 Libère les {} bonbons du sucre filé|Free the {} candies from the spun sugar
 Désamorce les {} pétards|Defuse the {} firecrackers
 Désamorce le pétard|Defuse the firecracker
+Attrape les {} abeilles|Catch the {} bees
+Détruis les {} géants|Destroy the {} giants
+Détruis le géant|Destroy the giant
+Trouve les {} trésors sous la gelée|Find the {} treasures under the jelly
+Trouve le trésor sous la gelée|Find the treasure under the jelly
+Étale la confiture sur {} cases|Spread the jam over {} squares
+Casse les {} clés|Break the {} keys
+Casse les {} flacons|Break the {} bottles
 Retire les {} cœurs du gardien|Take away the guardian's {} hearts
 Récolte {} bonbons {}|Collect {} {} candies
 Efface toute la gelée|Clear all the jelly
@@ -80,6 +88,7 @@ Réessayer|Try again
 Parfait !|Perfect!
 Bravo !|Well done!
 Chapitre {} terminé !|Chapter {} complete!
+Chapitre {}|Chapter {}
 Tu gagnes {} !|You win {}!
 {} étoiles à {} points|{} stars at {} points
 Tu as terminé toute l'aventure !|You have finished the whole adventure!
@@ -428,5 +437,234 @@ L'œuf surprise|The surprise egg
 Le caméléon|The chameleon
 Le monde à l'envers|The upside-down world
 Le pétard|The firecracker
+Les trésors cachés|Hidden treasures
+Les géants|Giants
+Les abeilles|Bees
+La confiture|Jam
+Le tapis roulant|The conveyor belt
+Les clés et les portes|Keys and gates
+Les flacons|Bottles
+Trésors cachés|Hidden treasures
+Géants|Giants
+Abeilles|Bees
+Confiture|Jam
+Tapis roulants|Conveyor belts
+Clés et portes|Keys and gates
+Flacons|Bottles
+Pétards|Firecrackers
+Prisons de sucre|Sugar cages
+Œufs surprise|Surprise eggs
+Caméléons|Chameleons
+Chocolat|Chocolate
+Monde à l'envers|Upside-down world
+En route !|Let's go!
+Ouvert !|Open!
+Un trésor est caché sous la gelée. Efface toute la gelée qui le recouvre pour le trouver !|A treasure is hidden under the jelly. Clear all the jelly covering it to find it!
+Ce géant prend plusieurs cases. Fais des alignements à côté pour l'user : le chiffre montre les coups qui restent.|This giant fills several squares. Make matches next to it to wear it down: the number shows the hits left.
+L'abeille change de bonbon à chaque coup. Aligne le bonbon où elle s'est posée pour l'attraper !|The bee moves to another candy every turn. Match the candy it is sitting on to catch it!
+Fais un alignement qui touche la confiture : elle s'étale sur toutes les cases du coup.|Make a match that touches the jam: it spreads to every square of the match.
+Le tapis roulant avance d'une case après chaque coup. Prévois où iront les bonbons !|The belt moves one square after each turn. Plan where the candies will go!
+Casse les clés avec des alignements à côté. La dernière ouvre toutes les portes !|Break the keys with matches next to them. The last one opens every gate!
+Un flacon ne se casse qu'avec un alignement de sa couleur, juste à côté. Les bonbons spéciaux le cassent aussi.|A bottle only breaks with a match of its own colour right next to it. Special candies break it too.
+Le coffre de la plage|The chest on the beach
+Les filets du port|The harbour nets
+La barque à la dérive|The drifting boat
+Le nid des tortues|The turtle nest
+Les marches de la falaise|The cliff steps
+Les poulpes farceurs|The prankster octopuses
+L'épave brisée|The broken wreck
+L'étoile de mer|The starfish
+Le château de sable|The sandcastle
+Le galion de Myrtille|The Blueberry galleon
+La marée noire|The black tide
+La cloche de plongée|The diving bell
+La grande digue|The great sea wall
+La pêche miraculeuse|The miraculous catch
+Le parc à huîtres|The oyster beds
+Le vieux phare|The old lighthouse
+La grotte engloutie|The sunken cave
+Les fusées de la jetée|Fireworks on the pier
+Le grand X de la carte|The big X on the map
+Le Grand Crabe|The Great Crab
+Le premier glaçon|The first ice block
+Trois nids au camp|Three nests at camp
+Les deux tentes|The two tents
+L'escalier de la moraine|The moraine staircase
+Le nid du gypaète|The vulture's nest
+Les deux crevasses|The two crevasses
+Le mur de séracs|The wall of ice
+Soupe chaude au refuge|Hot soup at the hut
+Le téléphérique|The cable car
+Le Mont Meringue|Mount Meringue
+La thermos renversée|The spilled thermos
+Les stalactites|The icicles
+L'avalanche|The avalanche
+La piste de luge|The sledge run
+L'aurore boréale|The northern lights
+L'expédition perdue|The lost expedition
+La face nord|The north face
+Le bonhomme de neige|The snowman
+La dernière cordée|The last climb
+Le Yéti du sommet|The Summit Yeti
+Bzzz sur le ponton|Buzzing on the jetty
+Le nénuphar aux caméléons|The chameleon lily pad
+Le pont vermoulu|The rotten bridge
+Deux îlots, deux essaims|Two islands, two swarms
+Le gué du sablier|Hourglass ford
+La vase monte|The mud is rising
+Le rideau de roseaux|The curtain of reeds
+La barque du passeur|The ferryman's boat
+La toile de l'araignée|The spider's web
+Le vieux moulin|The old mill
+Les lanternes de l'écluse|The lock lanterns
+Le nid du héron|The heron's nest
+Maman tortue et ses petits|Mother turtle and her babies
+Autour de l'étang|Around the pond
+Les trois criques|The three creeks
+La ruche fermée|The closed hive
+La nuit de la brume noire|The night of black mist
+Le vol des libellules|The flight of the dragonflies
+Le ponton en zigzag|The zigzag jetty
+La reine du marais|The Queen of the Marsh
+Le premier pot|The first jar
+La terre de cacao|Cocoa soil
+Les trois sillons|The three furrows
+L'allée étroite|The narrow path
+L'arche aux rosiers|The rose arch
+Le vieux cerisier|The old cherry tree
+Le labyrinthe de haies|The hedge maze
+Le bal des abeilles|The dance of the bees
+Sous la tonnelle|Under the arbour
+La grande fraise|The giant strawberry
+Les trois citrouilles|The three pumpkins
+Les carottes cachées|The hidden carrots
+La serre aux caméléons|The chameleon greenhouse
+La sieste au hamac|A nap in the hammock
+L'échelle du poulailler|The henhouse ladder
+Le filet à fraises|The strawberry net
+Le pont des deux potagers|The bridge between two gardens
+Le panier du soir|The evening basket
+La grande bassine|The big jam pan
+La limace de minuit|The Midnight Slug
+Le premier courant|The first current
+Le plafond de corail|The coral ceiling
+Cerises à la dérive|Cherries adrift
+La passe du récif|The reef passage
+Noix de coco flottantes|Floating coconuts
+La méduse endormie|The sleeping jellyfish
+La marée au chocolat|The chocolate tide
+La sieste du hamac|The hammock nap
+Les trois cheminées|The three chimneys
+L'archipel aux cinq trésors|The five-treasure islands
+La marée de confiture|The jam tide
+Le grand poisson pris|The big fish is caught
+La baleine et ses petits|The whale and her calves
+Caméléons en pirogue|Chameleons in a canoe
+L'œil du tourbillon|The eye of the whirlpool
+Le miel de la mangrove|Mangrove honey
+Au cœur de la tempête|In the heart of the storm
+L'arc-en-ciel après l'orage|The rainbow after the storm
+La malle du capitaine|The captain's trunk
+Le gardien des courants|The Keeper of the Currents
+La première porte|The first gate
+Les deux cachots|The two cells
+Le puits aux cerises|The cherry well
+Le lac souterrain|The underground lake
+La clé des prisonniers|The prisoners' key
+Le coffre-fort|The strongroom
+Les geôles étroites|The narrow jails
+Les wagonnets|The mine carts
+Les deux trolls|The two trolls
+La salle des cristaux|The crystal hall
+Les lucioles|The fireflies
+Le grenier scellé|The sealed attic
+Les oubliettes|The dungeons
+La source de confiture|The jam spring
+Les chauves-souris endormies|The sleeping bats
+La rivière de chocolat|The chocolate river
+La banque des nains|The dwarves' bank
+Le nid des caméléons|The chameleon nest
+Les galeries jumelles|The twin tunnels
+Le geôlier de la grotte|The Cave Jailer
+Cinq flacons de lait|Five bottles of milk
+Le réveil du poulailler|The henhouse wakes up
+La boîte à huit œufs|The box of eight eggs
+Rouge ici, bleu là-bas|Red here, blue there
+L'omelette arc-en-ciel|The rainbow omelette
+Tartines du matin|Morning toast
+La laiterie aux trois couloirs|The three-aisle dairy
+Sieste dans le foin|A nap in the hay
+Marguerite et sa sœur|Daisy and her sister
+Arc-en-ciel sur la plaine|Rainbow over the plain
+Le tri des œufs|Sorting the eggs
+Les clapiers à lapins|The rabbit hutches
+La grange fermée|The locked barn
+Les ruches au soleil|Hives in the sun
+Le grenier à l'envers|The upside-down attic
+Les carottes du potager|Carrots from the garden
+La foire aux flacons|The bottle fair
+La cueillette des cerises|Cherry picking
+Le comptoir qui défile|The moving counter
+Le taureau de la foire|The Bull of the Fair
+Au pied du volcan|At the foot of the volcano
+Le sentier en lacet|The winding path
+La palette du caméléon|The chameleon's palette
+La première coulée|The first lava flow
+Les quatre foyers|The four hearths
+Le pont de basalte|The basalt bridge
+Le golem de lave|The lava golem
+Les sources chaudes|The hot springs
+Étincelles et mèches|Sparks and fuses
+Le grand cratère|The great crater
+Dans la cheminée|Inside the chimney
+Les rails de la forge|The forge rails
+La porte de la fonderie|The foundry gate
+La veine de cristal|The crystal vein
+La couronne de cendres|The crown of ashes
+Les nids de dragon|The dragon nests
+L'éruption|The eruption
+Le nuage de cendre|The ash cloud
+Les deux marteaux-pilons|The two power hammers
+Le cœur du volcan|The Heart of the Volcano
+La source aux abeilles|The spring of bees
+Le coffre du ruisseau|The stream chest
+Derrière la cascade|Behind the waterfall
+Les roseaux|The reeds
+Les grands nénuphars|The big lily pads
+Les ruches de la berge|The riverbank hives
+L'écluse|The lock
+Sieste sous le saule|A nap under the willow
+Les méandres|The meanders
+Le grand moulin|The great mill
+Le bac aux cerises|The cherry ferry
+Le barrage des castors|The beaver dam
+L'épave engloutie|The sunken wreck
+Sirop de grenadine|Pomegranate syrup
+Les saumons remontent|The salmon swim upstream
+Le vieux pont|The old bridge
+Le marécage de chocolat|The chocolate swamp
+Le goûter des abeilles|The bees' snack
+Les trois bras du delta|The three arms of the delta
+La reine de l'estuaire|The Queen of the Estuary
+Les portes de la ville|The city gates
+Le premier tramway|The first tram
+Le marché aux flacons|The bottle market
+La statue du fondateur|The founder's statue
+La chaîne d'emballage|The packing line
+Les escalators du magasin|The store escalators
+La chocolaterie déborde|The overflowing chocolate factory
+Le kiosque à musique|The bandstand
+La couveuse automatique|The automatic incubator
+Le rideau du Grand Théâtre|The Grand Theatre curtain
+Le bal masqué|The masked ball
+La montgolfière du maire|The mayor's hot-air balloon
+Les artificiers pressés|The hurried firework makers
+Une tasse au salon de thé|A cup at the tea room
+Les abeilles du fleuriste|The florist's bees
+Le grand défilé des chars|The grand float parade
+Le beffroi enfermé|The locked belfry
+Le lâcher de ballons|The balloon release
+La guirlande de lampions|The lantern garland
+Le Roi Nougat|The Nougat King
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

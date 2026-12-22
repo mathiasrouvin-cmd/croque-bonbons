@@ -1,5 +1,5 @@
-import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, isBlock } from './engine.js';
-import { COLORS, ICON, boss, goalIcon, pieceClass, shards } from './art.js';
+import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE, KEY, isBlock } from './engine.js';
+import { COLORS, ICON, boss, goalIcon, pieceClass, shards, setPlace, giantArt, lootArt, PLACES } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
 import { S, save, spend, stock } from './api.js';
 import { play } from './sound.js';
@@ -17,15 +17,15 @@ const ZAP = 380; // la boule magique se charge avant de foudroyer
 const MERGE = 300; // les bonbons alignés tourbillonnent jusqu'au bonbon spécial
 const FUSE = 460; // deux bonbons spéciaux échangés fusionnent
 const special = p => p && (p.s || p.c === BOMB), charging = f => f.r > 4 ? NOVA : f.r > 2 ? MEGA : CHARGE;
-const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : p.c === CHOCO ? '#7d4327' : p.c === EGG ? '#fff1c9' : '#ffd98a');
+const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : p.c === CHOCO ? '#7d4327' : p.c === EGG ? '#fff1c9' : p.c === VASE ? COLORS[p.v] : p.c === KEY ? '#ffcf2e' : '#ffd98a');
 
 /** Lance une partie. opts : { level, seed, title, boosters, lose(view) }. Résout { won, score } ou null si abandon. */
-export function playGame(opts) { return new Promise(done => new Game(opts, done)); }
+export function playGame(opts) { return new Promise(done => { const g = new Game(opts, done); opts.onstart?.(g); }); }
 
 class Game {
   constructor(o, done) {
     Object.assign(this, o);
-    this.b = new Board(o.level, o.seed ?? (Math.random() * 2 ** 32) >>> 0);
+    setPlace(this.scene); this.b = new Board(o.level, o.seed ?? (Math.random() * 2 ** 32) >>> 0);
     this.els = new Map(); this.busy = false; this.sel = null; this.tool = null; this.cur = null;
     this.build();
     // Glisser depuis le bord de l'écran ou presser « retour » ne fait rien pendant un niveau : seule la flèche en haut fait quitter.
@@ -48,17 +48,25 @@ class Game {
     this.board = h(this.level.up ? '.board.up' : '.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
     this.stage = h('.stage', {}, this.board); this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas, this.stage);
     this.jellies = [];
-    for (let i = 0; i < W * H; i++) if (!this.b.hole[i]) this.board.append(h('.rim', { style: `--x:${i % W};--y:${(i / W) | 0}` })); // contour du plateau, sous toutes les cases
+    for (let i = 0; i < W * H; i++) if (!this.b.wall[i]) this.board.append(h('.rim', { style: `--x:${i % W};--y:${(i / W) | 0}` })); // contour du plateau, sous toutes les cases
+    for (let i = 0; i < W * H; i++) if (!this.b.wall[i]) this.board.append(h('.cell', { style: `--x:${i % W};--y:${(i / W) | 0}` }));
     for (let i = 0; i < W * H; i++) {
       const at = `--x:${i % W};--y:${(i / W) | 0}`;
-      if (!this.b.hole[i]) this.board.append(h('.cell', { style: at }));
       this.jellies.push(this.board.appendChild(h('.jelly', { style: at })));
     }
+    // Sous les bonbons : tapis, trésors, confiture. Par-dessus : portes et géants, qui prennent plusieurs cases.
+    const box = (cls, i, w = 1, t = 1, html = '') => this.board.appendChild(h(cls, { style: `--x:${i % W};--y:${(i / W) | 0};--w:${w};--h:${t}`, html }));
+    for (const [y, d] of this.level.belts ?? []) for (let x = 0; x < W; x++) this.board.insertBefore(h('.belt' + (d < 0 ? '.left' : ''), { style: `--x:${x};--y:${y}` }), this.jellies[0]);
+    this.loot = this.b.treasures.map((t, n) => { const el = box('.loot', t.i, t.w, t.h, lootArt(n, t.w, t.h)); this.board.insertBefore(el, this.jellies[0]); return el; });
+    for (const [y, d] of this.level.belts ?? []) this.board.append(h('.rail' + (d < 0 ? '.left' : ''), { style: `--y:${y}` }));
+    this.jams = this.b.jam?.map((v, i) => box('.jam' + (v ? '.on' : ''), i));
+    this.gateEls = this.b.gates.map(i => [i, box('.gate', i)]);
+    this.giantEls = this.b.giants.map(g => { const el = box('.giant', g.i, g.w, g.h, giantArt(this.scene || 'm', g.w, g.h, 0)); el.append(h('b', {}, g.hp)); return el; });
     const mute = h('button.round', { 'aria-label': 'Son', html: S.mute ? ICON.mute : ICON.sound, onclick: () => { S.mute = !S.mute; save(); mute.innerHTML = S.mute ? ICON.mute : ICON.sound; play('tap'); } });
     const tool = (k, label) => h('button.tool', { 'data-k': k, onclick: e => this.useTool(k, e.currentTarget) }, ico(ICON[k]), h('span', {}, label), h('span.cost'));
     this.tools = h('.tools', {}, this.boosters ? [tool('hammer', 'Marteau'), tool('shuffle', 'Mélange')] : h('p', {}, this.note));
     this.count();
-    const root = $('#game');
+    const root = $('#game'), P = PLACES[this.scene]; root.classList.toggle('themed', !!P); if (P) ['--sky', '--sky2', '--land', '--rim'].forEach((v, k) => root.style.setProperty(v, P[4 + k])); else root.removeAttribute('style');
     root.replaceChildren(
       h('.hud', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('.card', {}, this.goalsEl, h('.stat.moves', {}, this.movesEl, h('span', {}, 'Coups'))), mute),
       h('.bar', {}, h('h1', {}, this.title), this.gauge, h('.stat.points', { 'aria-label': 'Score', role: 'img' }, this.scoreEl)),
@@ -79,7 +87,7 @@ class Game {
   }
   down(e) {
     const i = this.cellAt(e);
-    if (this.busy || i == null || !this.b.cells[i]) return;
+    if (this.busy || i == null || (!this.b.cells[i] && !(this.tool === 'hammer' && this.b.giants.some(g => g.hp > 0 && g.cells.includes(i))))) return;
     this.board.setPointerCapture(e.pointerId);
     this.pick(i);
     if (!this.busy && this.sel === i) this.drag = { i, x: e.clientX, y: e.clientY };
@@ -198,14 +206,49 @@ class Game {
     for (const s of steps) {
       if (this.dead || this.skipped) return;
       if (this.duo && s.type === 'clear') { await this.merge(this.duo); this.duo = null; if (this.dead || this.skipped) return; }
-      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 230, shuffle: 660, convert: 480, spread: 380, flip: 430, attack: 520, tick: s.boom ? 700 : 120 }[s.type]);
+      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 230, shuffle: 660, convert: 480, spread: 380, flip: 430, attack: 520, belt: 380, hop: 430, tick: s.boom ? 700 : 120 }[s.type]);
       if (s.type === 'shuffle') { this.banner('On mélange !'); play('shuffle'); }
       if (s.type === 'convert') play('make');
       if (s.type === 'spread') play('spread');
       if (s.type === 'flip') play('shuffle');
+      if (s.type === 'belt') play('swap');
+      if (s.type === 'hop') this.buzz(s);
       if (s.type === 'attack') { play('spread'); this.bossEl?.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(22%) scale(1.15)' }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' }); if (!calm.matches) this.fx.bolt(3, s.at, '#d98a35', 0, 260); }
       if (s.boom) { this.banner('Boum !'); play('wrap', 0); s.cells.forEach((p, i) => { if (p?.t === 0 && !calm.matches) this.fx.blast(i, 2, '#ff8a1e', 0, 1); }); }
       await this.pause(calm.matches ? ms * 0.6 : ms);
+    }
+  }
+  /** Les abeilles volent d'un bonbon à l'autre. */
+  buzz(s) {
+    if (calm.matches) return;
+    for (const [a, z] of s.jumps) {
+      const x0 = a % W, y0 = (a / W) | 0, x1 = z % W, y1 = (z / W) | 0, el = h('.flyer.bee', { html: ICON.fly }), dest = this.els.get(s.cells[z].id)?.firstChild;
+      this.stage.append(el); dest?.classList.add('soon'); setTimeout(() => { el.remove(); dest?.classList.remove('soon'); }, 400);
+      el.animate([{ transform: pos(x0 + .2, y0 - .2) }, { transform: `${pos((x0 + x1) / 2 + .2, (y0 + y1) / 2 - .75)} scale(1.25)`, offset: 0.5 }, { transform: pos(x1 + .2, y1 - .2) }], { duration: 400, easing: 'ease-in-out', fill: 'both' });
+    }
+  }
+  /** Ce qui n'est pas un bonbon : confiture étalée, géants usés, portes ouvertes, trésors trouvés. */
+  scenery(s, when) {
+    s.jam?.forEach((v, i) => { const el = this.jams[i]; if (!v || el.classList.contains('on')) return; setTimeout(() => el.classList.add('on'), when(i)); if (!calm.matches) el.animate([{ scale: 0 }, { scale: 1.2, offset: 0.6 }, { scale: 1 }], { duration: 380, delay: when(i), easing: 'ease-out', fill: 'backwards' }); });
+    s.giants?.forEach((g, n) => {
+      const el = this.giantEls[n], was = this.giantHp?.[n] ?? this.b.level.giants[n][3], o = this.b.giants[n]; if (g.hp >= was) return;
+      const t = Math.min(...o.cells.flatMap(i => [i, ...this.b.sides(i)]).map(when)), mid = [o.i % W + o.w / 2, ((o.i / W) | 0) + o.h / 2];
+      setTimeout(() => {
+        if (this.dead) return; play('crate', 0);
+        if (g.hp) { el.lastChild.textContent = g.hp; el.firstChild.outerHTML = giantArt(this.scene || 'm', o.w, o.h, g.hp / this.b.level.giants[n][3] > 0.6 ? 0 : g.hp / this.b.level.giants[n][3] > 0.3 ? 1 : 2); if (!calm.matches) el.firstChild.animate([{ transform: 'none' }, { transform: 'translateX(-5%) rotate(-3deg)' }, { transform: 'translateX(5%) rotate(3deg)' }, { transform: 'none' }], { duration: 300 }); return; }
+        if (calm.matches) return el.remove();
+        el.animate([{ opacity: 1, filter: 'brightness(1)', scale: 1 }, { opacity: 1, filter: 'brightness(1.8)', scale: 1.12, offset: 0.4 }, { opacity: 0, filter: 'brightness(2)', scale: 1.25 }], { duration: 300, fill: 'forwards' }); setTimeout(() => el.remove(), 300); play('wrap', 0);
+        o.cells.forEach(i => this.fx.burst(i, PLACES[this.scene || 'm'][0], 60, 9)); this.fx.rays(...mid, Math.max(o.w, o.h) + 1, '#ffd45a', 40, 700);
+      }, t);
+    });
+    if (s.giants) this.giantHp = s.giants.map(g => g.hp);
+    if (s.open && this.gateEls.length && s.open.includes(this.gateEls[0][0])) { this.gateEls.forEach(([i, el], n) => { if (!calm.matches) { el.firstChild; el.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: '1 0' }], { duration: 360, delay: 160 + n * 12, easing: 'ease-in', fill: 'forwards' }); } setTimeout(() => el.remove(), 540 + n * 12); }); this.gateEls = []; this.banner('Ouvert !'); play('make', 0.15, 2); }
+    for (const n of s.found ?? []) if (this.loot[n]) {
+      const el = this.loot[n]; this.loot[n] = null; el.classList.add('won'); play('coin');
+      const goal = this.goalEls?.[s.goals.findIndex(g => g.k === 'treasures')]?.firstChild, a = el.getBoundingClientRect(), z = goal?.getBoundingClientRect();
+      setTimeout(() => el.remove(), 1000); if (calm.matches || !z) continue;
+      const base = getComputedStyle(el).transform, to = `translate(${z.left + z.width / 2 - a.left - a.width / 2}px,${z.top + z.height / 2 - a.top - a.height / 2}px)`; this.stage.append(el);
+      el.animate([{ transform: base }, { transform: `${base} scale(1.35) rotate(-5deg)`, offset: 0.3 }, { transform: `${base} scale(1.25) rotate(4deg)`, offset: 0.5 }, { transform: `${to} ${base} scale(.2)` }], { duration: 1000, easing: 'ease-in-out', fill: 'forwards' });
     }
   }
   /** Deux bonbons spéciaux : ils tournent l'un autour de l'autre avant de libérer leur effet. */
@@ -240,7 +283,7 @@ class Game {
     s.goals.forEach((g, n) => {
       if (g.have <= (this.haves?.[n] ?? 0)) return;
       const gone = i => this.shown[i] && this.shown[i].id !== s.cells[i]?.id, made = s.made.map(m => m.at);
-      const ok = g.k === 'boss' ? s.fx.map(f => f.i) : g.k[0] === 's' ? made : this.shown.flatMap((p, i) => p && (g.k === 'jelly' ? s.jelly[i] < this.jellyShown[i] : g.k === 'cages' ? p.k && (gone(i) || !s.cells[i].k) : gone(i) && (/^c\d$/.test(g.k) ? p.c === +g.k[1] : p.c === { crates: CRATE, choco: CHOCO, eggs: EGG, cherries: CHERRY }[g.k])) ? [i] : []);
+      const ok = g.k === 'boss' ? s.fx.map(f => f.i) : g.k[0] === 's' ? made : this.shown.flatMap((p, i) => p && (g.k === 'jelly' ? s.jelly[i] < this.jellyShown[i] : g.k === 'cages' ? p.k && (gone(i) || !s.cells[i].k) : g.k === 'jam' ? s.jam[i] && !this.jams[i].classList.contains('on') : g.k === 'flies' ? p.b && gone(i) : gone(i) && (/^c\d$/.test(g.k) ? p.c === +g.k[1] : p.c === { crates: CRATE, choco: CHOCO, eggs: EGG, cherries: CHERRY, vases: VASE, keys: KEY }[g.k])) ? [i] : []);
       const el = g.k === 'boss' ? this.bossEl.firstChild : this.goalEls[n].firstChild;
       ok.slice(0, 6).forEach((i, m) => {
         const t = when(i) + 120 + m * 55, p = this.shown[i]; this.fx.orb(i, el, g.k === 'jelly' ? '#ff9cc3' : p ? colorOf(p) : '#ffd45a', t, 620);
@@ -275,6 +318,7 @@ class Game {
       const y = (i / W) | 0, el = this.els.get(p.id) ?? this.spawn(p, i, first ? (this.level.up ? y + H : y - H) : y);
       el.classList.remove('hinted');
       if (this.skin(el, p) && (s.type === 'convert' || s.type === 'spread' || s.type === 'flip' || s.type === 'attack')) this.grow(el);
+      if (s.type === 'belt' && Math.abs(el.dataset.i % W - i % W) > 1) el.style.transform = pos(i % W ? W : -1, y); // sort d'un côté, revient de l'autre
       if (first) this.drop(el, i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14); else this.place(el, i, s.type === 'shuffle' ? 560 : 220);
     });
     if (first) s.jelly.forEach((v, i) => this.jelly(i, v));
@@ -374,7 +418,7 @@ class Game {
       }
     }
     s.jelly.forEach((v, i) => { const t = when(i); if (this.jellies[i].className !== 'jelly j' + v) { setTimeout(() => this.jelly(i, v), t); if (jellies++ < 4) play('jelly', t / 1000 + 0.05); } });
-    this.collect(s, when);
+    this.collect(s, when); this.scenery(s, when);
     const shake = this.effects(s, starts, k);
     this.fused?.forEach(([el, anim]) => { if (el.isConnected && !el.classList.contains('gone')) anim.cancel(); }); this.fused = null;
     if (s.cherry) play('cherry'); else if (s.removed) play('pop', s.mult, s.removed);
@@ -440,7 +484,7 @@ class Game {
     this.scoreEl.textContent = nf(s.score);
     if (this.stars) this.fillGauge(s.score, s.goals.every(g => g.have >= g.need));
     if (!this.goalEls) {
-      this.goalEls = s.goals.map(g => this.goalsEl.appendChild(h('.goal', {}, ico(g.k === 'boss' ? boss(this.tier ?? 1) : goalIcon(g.k)), h('b'))));
+      this.goalEls = s.goals.map(g => this.goalsEl.appendChild(h('.goal', {}, ico(g.k === 'boss' ? boss(this.tier ?? 1) : goalIcon(g.k, this.scene)), h('b'))));
       if (!s.goals.length) this.goalsEl.append(h('p', {}, 'Fais le plus gros score !'));
     }
     if (this.bossEl) {
@@ -482,6 +526,7 @@ class Game {
   }
   /** Plateau au repos : retire toute image ou animation qui serait restée accrochée. */
   tidy() {
+    this.stage.querySelectorAll('.soon').forEach(el => el.classList.remove('soon'));
     const live = new Set(this.els.values());
     this.stage.querySelectorAll('.piece,.flyer').forEach(el => {
       if (!live.has(el)) return el.remove();
