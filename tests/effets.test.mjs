@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 let queue = [], clock = 0, drawn = 0;
 const size = (...r) => { for (const v of r) if (!(v >= 0)) throw new RangeError('rayon négatif : ' + v); drawn++; };
 const context = () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : k === 'arc' ? (x, y, r) => size(r) : k === 'ellipse' ? (x, y, a, b) => size(a, b) : () => {}, set: (o, k, v) => { o[k] = v; return true; } });
-const canvas = () => ({ width: 0, height: 0, clientWidth: 390, clientHeight: 800, getContext: context, getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 800 }) });
+const canvas = () => ({ style: {}, width: 0, height: 0, clientWidth: 390, clientHeight: 800, getContext: context, getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 800 }) });
 Object.assign(globalThis, { devicePixelRatio: 2, document: { createElement: canvas }, Path2D: class { moveTo() {} lineTo() {} }, requestAnimationFrame: f => queue.push(f), cancelAnimationFrame() {} });
 performance.now = () => clock;
 const { Fx } = await import('../public/fx.js'), { W, H } = await import('../public/engine.js');
@@ -28,4 +28,11 @@ test('effets : une erreur de dessin ne fige pas les autres', () => {
   const fx = new Fx(canvas(), home), errors = console.error; let ok = 0; console.error = () => {};
   fx.add(0, 100, () => { throw new Error('dessin'); }); fx.add(0, 300, () => ok++);
   assert.ok(run(fx)); console.error = errors; assert.ok(ok > 5);
+});
+test('effets : si le téléphone cesse d\'afficher, la toile est quand même vidée et cachée', () => {
+  const fx = new Fx(canvas(), home), start = clock; queue = [];
+  fx.beam(40, 'v', '#1668ff', 0); fx.boom(4, 4, 2, '#1668ff', 0); queue.splice(0).forEach(f => f()); assert.equal(fx.c.style.visibility, 'visible');
+  queue = []; clock = start + 700; fx.burst(3, '#1668ff', 0, 5); assert.equal(queue.length, 1, 'affichage relancé');
+  queue = []; fx.watch(); assert.ok(fx.items.length, 'pas de coupure avant la fin');
+  clock = start + 6000; fx.watch(); assert.equal(fx.items.length, 0); assert.equal(fx.c.style.visibility, 'hidden'); assert.equal(fx.dog, 0);
 });

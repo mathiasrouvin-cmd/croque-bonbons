@@ -1,8 +1,8 @@
 {
-  "code": 19,
+  "code": 20,
   "shell": 5,
-  "name": "2.6.1",
+  "name": "2.6.2",
   "news": [
-    "Correction : les animations des bonbons spéciaux ne restent plus figées à l'écran."
+    "Animations des bonbons spéciaux : un nettoyage automatique retire tout ce qui resterait figé à l'écran."
   ]
 }
