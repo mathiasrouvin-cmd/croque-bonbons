@@ -6,6 +6,9 @@ export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13, EGG = 14;
 const isColor = c => c < 10;
 export const isBlock = p => p.c === CRATE || p.c === CHOCO || p.c === EGG; // ne s'échange pas, se casse par à-coups
 const plain = p => isColor(p.c) && !p.s && !p.k && !p.t && p.m == null;
+/** Points en plus dans l'aventure : bonbon spécial créé, et combinaison de deux bonbons. */
+const CREATE = { r: 200, f: 200, w: 400, b: 1000 };
+const comboPoints = (p, q) => (p.c === BOMB && q.c === BOMB ? 6000 : p.c === BOMB || q.c === BOMB ? (p.s || q.s ? 3000 : 1000) : p.s === 'w' && q.s === 'w' ? 2000 : 1200);
 const MADE = { h: 'r', v: 'r', w: 'w', f: 'f', b: 'b' }; // bonbon créé -> commande : rayé, emballé, hélice, bombe
 
 export function rng(seed) {
@@ -28,7 +31,7 @@ export class Board {
     this.nextId = 1;
     this.score = 0;
     this.moves = level.moves;
-    this.turn = 0; this.boom = false; this.bossHp = level.boss ?? 0;
+    this.turn = 0; this.boom = false; this.bought = 0; this.extra = 0; this.bossHp = level.boss ?? 0;
     this.collected = Array(6).fill(0);
     this.cherriesDone = 0;
     this.made = { r: 0, w: 0, f: 0, b: 0 };
@@ -222,7 +225,7 @@ export class Board {
     if (!this.findMoves(true).length) this.shuffle(steps);
   }
   /** Coups achetés après une défaite : les pétards sont rallongés aussi. */
-  extend(n) { this.moves += n; this.boom = false; for (const p of this.cells) if (p?.t != null) p.t = Math.max(p.t, 0) + n; }
+  extend(n) { this.moves += n; this.bought += n; this.boom = false; for (const p of this.cells) if (p?.t != null) p.t = Math.max(p.t, 0) + n; }
   /** Chocolat : si aucun carré n'a été cassé pendant le coup, il recouvre un bonbon voisin. */
   spread(steps) {
     const to = new Set();
@@ -244,6 +247,7 @@ export class Board {
   combo(a, b, steps) {
     const q = this.cells[a], p = this.cells[b]; // p vient d'arriver en b
     const x = b % W, y = (b / W) | 0, fx = [], hit = new Set([a, b]);
+    if (this.level.stars) this.extra = comboPoints(p, q);
     const spent = new Set([a, b]), launch = [];
     const row = r => { if (r >= 0 && r < H) { fx.push({ t: 'h', i: r * W + x }); for (let k = 0; k < W; k++) hit.add(r * W + k); } };
     const col = c => { if (c >= 0 && c < W) { fx.push({ t: 'v', i: y * W + c }); for (let k = 0; k < H; k++) hit.add(k * W + c); } };
@@ -313,6 +317,7 @@ export class Board {
     }
     const crates = new Set(), before = this.score;
     let removed = 0;
+    this.score += this.extra; this.extra = 0;
     if (this.bossHp > 0) this.bossHp = Math.max(0, this.bossHp - fx.filter(f => f.t !== 'w' || f.r).length);
     for (const i of seen) {
       const p = this.cells[i];
@@ -335,7 +340,7 @@ export class Board {
       if (--this.cells[i].hp <= 0) this.cells[i] = this.cells[i].c === EGG // l'œuf laisse un bonbon spécial
         ? this.piece(this.randColor(), ['h', 'v', 'w', 'f'][(this.rand() * 4) | 0]) : null;
     }
-    for (const g of creates) this.made[MADE[g.make]]++;
+    for (const g of creates) { this.made[MADE[g.make]]++; if (this.level.stars) this.score += CREATE[MADE[g.make]] * mult; }
     for (const g of creates) this.cells[g.at] = g.make === 'b' ? this.piece(BOMB) : this.piece(g.c, g.make);
     // direct : cases touchées d'emblée (les autres le sont par un effet) ; made : fusions en bonbon spécial
     steps.push(this.snapshot({ type: 'clear', fx, gain: this.score - before, removed, mult, at: [...hit][0],
@@ -466,18 +471,20 @@ export class Board {
   }
   won() { const g = this.goals(); return g.length > 0 && g.every(x => x.have >= x.need); }
 
+  /** Valeur d'un coup économisé, réglée par niveau : finir avec 60 % des coups restants suffit toujours pour 3 étoiles. Les coups achetés ne comptent pas. */
+  movePoints() { return this.level.stars?.[2] ?? 200; }
+  saved() { return Math.max(0, this.moves - this.bought); }
   /** Feu d'artifice final : chaque coup restant devient une rayure, puis tout explose. */
   finale() {
     const steps = [];
     let n = Math.min(this.moves, 15);
-    this.score += (this.moves - n) * 200;
+    this.score += this.saved() * this.movePoints();
     this.moves = 0;
     const plain = [];
     this.cells.forEach((p, i) => { if (p && p.c < 6 && !p.s) plain.push(i); });
     while (n-- > 0 && plain.length) {
       const i = plain.splice((this.rand() * plain.length) | 0, 1)[0];
       this.cells[i].s = this.rand() < 0.5 ? 'h' : 'v';
-      this.score += 200;
     }
     steps.push(this.snapshot({ type: 'convert' }));
     for (let guard = 0; guard < 12; guard++) {

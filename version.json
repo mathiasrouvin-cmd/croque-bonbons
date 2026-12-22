@@ -1,6 +1,6 @@
 {
-  "code": 7,
+  "code": 8,
   "shell": 5,
-  "name": "2.0.0",
-  "news": ["2000 niveaux répartis en 100 chapitres, avec un gardien à battre au bout de chacun.", "Nouveautés : sucre filé, œufs surprise, caméléons, monde à l'envers et pétards.", "Enchaîne les victoires pour commencer avec des bonbons spéciaux offerts.", "Une jauge montre où tu en es pour les 3 étoiles."]
+  "name": "2.1.0",
+  "news": ["Finir vite est enfin récompensé : chaque coup économisé rapporte beaucoup de points.", "Les combos et la création de bonbons spéciaux valent plus de points.", "Les seuils d'étoiles des 2000 niveaux sont recalculés."]
 }

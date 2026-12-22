@@ -122,6 +122,7 @@ async function doSync() {
   } catch { /* nouvelle tentative au retour du réseau */ }
 }
 export async function finishLevel(level, score) {
+  score = Math.min(score, 400000); // plafond accepté par le serveur
   if (!S.token) record(S.guest, level, score);
   else { S.pending.push({ level, score }); record(S.me, level, score); sync(); }
   changed();
