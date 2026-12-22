@@ -1,13 +1,13 @@
 // Réseau d'abord, cache en secours : toujours à jour en ligne, jouable hors ligne.
-const CACHE = 'croque-bonbons-v4';
-const FILES = ['./', 'index.html', 'confidentialite.html', 'style.css', 'app.js', 'api.js', 'art.js', 'config.js', 'engine.js', 'game.js', 'fx.js', 'sound.js', 'levels.js', 'ui.js', 'social.js',
+const CACHE = 'croque-bonbons-v5';
+const FILES = ['./', 'index.html', 'confidentialite.html', 'style.css', 'app.js', 'api.js', 'art.js', 'config.js', 'engine.js', 'game.js', 'fx.js', 'sound.js', 'levels.js', 'ui.js', 'social.js', 'update.js', 'version.json',
   'manifest.webmanifest', 'fonts/lilita.woff2', 'fonts/nunito-700.woff2', 'fonts/nunito-900.woff2', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('croque-bonbons-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/rest/')) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/rest/') || e.request.cache === 'no-store') return;
   e.respondWith(fetch(e.request).then(r => {
     if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }
     return r;

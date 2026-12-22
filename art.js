@@ -12,6 +12,8 @@ const SHAPE = [
 ];
 const svg = (inner, box = '0 0 100 100') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${inner}</svg>`;
 let uid = 0;
+const ROTOR = `<path d="M50 20C38 4 12 2 6 12 4 22 30 26 50 20ZM50 20C62 4 88 2 94 12 96 22 70 26 50 20Z" fill="#fff" stroke="#3a1024" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="19" r="7" fill="#ffd02e" stroke="#3a1024" stroke-width="4"/>`;
+/** s : 'h'/'v' rayé, 'w' emballé, 'f' hélice, 'g' corps de l'hélice en vol (l'hélice tourne à part). */
 export function candy(c, s = null, face = false) {
   const id = 'g' + ++uid, d = SHAPE[c];
   let deco = '';
@@ -21,7 +23,8 @@ export function candy(c, s = null, face = false) {
   }
   const wrap = s === 'w' ? `<path d="M4 20 24 26 26 6 50 14 74 6 76 26 96 20 88 50 96 80 76 74 74 94 50 86 26 94 24 74 4 80 12 50Z" fill="#fff" stroke="${DARK[c]}" stroke-width="3" stroke-linejoin="round"/>` : '';
   const eyes = face ? `<g><circle cx="37" cy="50" r="8" fill="#fff"/><circle cx="63" cy="50" r="8" fill="#fff"/><circle cx="39" cy="51" r="4.5" fill="#3a1024"/><circle cx="61" cy="51" r="4.5" fill="#3a1024"/><path d="M40 65Q50 75 60 65" fill="none" stroke="#3a1024" stroke-width="4" stroke-linecap="round"/></g>` : '';
-  return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${wrap}<g ${s === 'w' ? 'transform="translate(17 17) scale(.66)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="4" stroke-linejoin="round"/>${deco}<ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".75" transform="rotate(-28 36 30)"/>${eyes}</g>`);
+  const fly = s === 'f' || s === 'g', mast = fly ? `<path d="M50 22V42" stroke="#3a1024" stroke-width="8"/>` : '';
+  return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${wrap}${mast}<g ${s === 'w' ? 'transform="translate(17 17) scale(.66)"' : fly ? 'transform="translate(11 22) scale(.78)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="4" stroke-linejoin="round"/>${deco}<ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".75" transform="rotate(-28 36 30)"/>${eyes}</g>${s === 'f' ? ROTOR : ''}`);
 }
 const bomb = () => svg(`<circle cx="50" cy="50" r="39" fill="#4a2115" stroke="#2a0f08" stroke-width="4"/>${Array.from({ length: 16 }, (_, i) => {
   const a = i * 2.4, r = 6 + i * 1.85; return `<rect x="-6" y="-2.6" width="12" height="5.2" rx="2.6" fill="${COLORS[i % 6]}" transform="translate(${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}) rotate(${i * 47})"/>`;
@@ -59,8 +62,8 @@ export const boss = tier => {
 /** Une classe CSS par type de pièce : le plateau n'a qu'à changer de classe. */
 export function installPieces() {
   const css = [], add = (k, s) => css.push(`.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`);
-  for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w']) add(c + s, candy(c, s || null));
-  add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add(12, cherry());
+  for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f', 'g']) add(c + s, candy(c, s || null));
+  add('rotor', svg(ROTOR)); add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add(12, cherry());
   document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
 }
 export const pieceClass = p => 'p-' + p.c + (p.c === 11 ? '-' + Math.min(p.hp, 2) : p.s ?? '');

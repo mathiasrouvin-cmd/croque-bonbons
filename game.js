@@ -8,6 +8,7 @@ import { Fx } from './fx.js';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const pos = (x, y) => `translate(${x * 100}%,${y * 100}%)`;
+const FLY = 460; // durée de vol d'une hélice
 const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : '#ffd98a');
 
 /** Lance une partie. opts : { level, seed, title, boosters, lose(view) }. Résout { won, score } ou null si abandon. */
@@ -234,10 +235,14 @@ class Game {
       if (f.t === 'h') for (let k = 0; k < W; k++) hit(y * W + k, t0 + Math.abs(k - x) * 30);
       if (f.t === 'v') for (let k = 0; k < H; k++) hit(k * W + x, t0 + Math.abs(k - y) * 30);
       if (f.t === 'w') for (let i = 0; i < W * H; i++) { const d = Math.max(Math.abs(i % W - x), Math.abs(((i / W) | 0) - y)); if (d <= f.r) hit(i, t0 + d * 55); }
+      if (f.t === 'f') {
+        for (const j of [f.i - W, f.i + W, x ? f.i - 1 : -1, x < W - 1 ? f.i + 1 : -1]) if (j >= 0 && j < W * H) hit(j, t0 + 40);
+        if (f.to >= 0) hit(f.to, t0 + FLY);
+      }
       if (f.t === 'z') f.to.forEach((i, n) => hit(i, t0 + 190 + n * 24));
       return t0;
     });
-    const max = Math.max(0, ...at.values()), k = max > 750 ? 750 / max : 1; // les grosses chaînes restent rythmées
+    const max = Math.max(0, ...at.values()), k = max > 850 ? 850 / max : 1; // les grosses chaînes restent rythmées
     return { when: i => (at.get(i) ?? 0) * k, starts: starts.map(t => t * k), k };
   }
   clear(s) {
@@ -286,13 +291,14 @@ class Game {
     return end + 20;
   }
   effects(s, starts, k) {
-    const heard = { stripe: 0, wrap: 0, bomb: 0 }, sound = (n, t, x) => { if (heard[n]++ < 3) play(n, t / 1000, x); };
+    const heard = { stripe: 0, wrap: 0, bomb: 0, fly: 0 }, sound = (n, t, x) => { if (heard[n]++ < 3) play(n, t / 1000, x); };
     let shake = 0;
     const power = Math.min(1, 1.6 / Math.sqrt(s.fx.length || 1)); // beaucoup de rayons à la fois : chacun est adouci
     s.fx.forEach((f, n) => {
       const t = starts[n], p = this.shown?.[f.i], color = colorOf(p ?? { c: 9 });
       if (f.t === 'h' || f.t === 'v') { sound('stripe', t); if (!calm.matches && n < 30) this.fx.beam(f.i, f.t, color, t, power); }
       else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t); if (f.r) shake = Math.max(shake, Math.min(f.r, 3)); if (!calm.matches && n < 30) this.fx.blast(f.i, f.r, color, t); }
+      else if (f.t === 'f') { if (f.to >= 0) { sound('fly', t); this.fly(f, p?.c < 6 ? p.c : 0, t, FLY * k); } }
       else {
         sound('bomb', t, f.to.length); shake = Math.max(shake, 1);
         f.to.forEach((j, m) => {
@@ -304,6 +310,23 @@ class Game {
       }
     });
     if (shake && !calm.matches) this.board.animate([0, 1, -0.8, 0.5, -0.25, 0].map(v => ({ transform: `translate(${v * shake * 2.5}px,${-v * shake * 1.8}px)` })), { duration: 320, delay: Math.min(...starts) + 40, easing: 'ease-out' });
+  }
+  /** Hélice : décolle, prend de la hauteur, puis plonge sur sa cible avec son éventuel chargement. */
+  fly(f, c, delay, dur) {
+    const x0 = f.i % W, y0 = (f.i / W) | 0, x1 = f.to % W, y1 = (f.to / W) | 0, color = COLORS[c];
+    if (calm.matches) return this.fx.burst(f.to, color, delay + dur, 5);
+    const cx = (x0 + x1) / 2 + (x1 >= x0 ? -0.6 : 0.6), cy = Math.max(-0.4, Math.min(y0, y1) - 1.6);
+    const el = h('.flyer', {}, h('i.p-' + c + (f.as ?? 'g')), h('i.p-rotor')), tilt = Math.max(-16, Math.min(16, (x1 - x0) * 5));
+    const frames = Array.from({ length: 13 }, (_, n) => {
+      const u = n / 12, p = u * u * (1.6 - 0.6 * u), a = (1 - p) ** 2, b = 2 * p * (1 - p);
+      return { transform: `${pos(a * x0 + b * cx + p * p * x1, a * y0 + b * cy + p * p * y1)} scale(${1 + 0.45 * Math.sin(Math.PI * u ** 0.7)}) rotate(${tilt * Math.sin(Math.PI * u)}deg)` };
+    });
+    this.board.append(el);
+    el.animate(frames, { duration: dur, delay, fill: 'both' });
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay, fill: 'both' });
+    setTimeout(() => el.remove(), delay + dur);
+    this.fx.blast(f.i, 0, color, delay);
+    this.fx.blast(f.to, 0, color, delay + dur - 30);
   }
   /** Compteurs ; mémorise aussi l'état affiché, utile à l'étape suivante. */
   status(s) {

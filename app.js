@@ -5,6 +5,7 @@ import { Board } from './engine.js';
 import { S, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, COST, gift, giftReady, online, finishGoogle } from './api.js';
 import { playGame } from './game.js';
 import { play } from './sound.js';
+import { checkUpdate } from './update.js';
 import { guildView, rankView, profileView, stopGuild, rename } from './social.js';
 
 const WORLDS = [
@@ -13,7 +14,7 @@ const WORLDS = [
 ];
 const PER = 12, STEP = 92;
 const TABS = [['map', 'Aventure', ICON.map], ['guild', 'Guilde', ICON.shield], ['rank', 'Classement', ICON.cup], ['me', 'Profil', ICON.user]];
-let tab = 'map';
+let tab = 'map', started = false;
 
 function header() {
   const p = player();
@@ -22,7 +23,7 @@ function header() {
     h('span.coins', { 'aria-label': p.coins + ' pièces' }, ico(ICON.coin), nf(p.coins)));
 }
 function go(t) {
-  tab = t; stopGuild(); header();
+  tab = t; stopGuild(); header(); if (started) checkUpdate();
   $('#nav').replaceChildren(...TABS.map(([k, l, i]) => h('button', { 'aria-current': k === t ? 'page' : null, onclick: () => go(k) }, ico(i), l)));
   const v = $('#view'), again = () => go(tab);
   v.scrollTop = 0;
@@ -54,7 +55,7 @@ const lolly = c => { const col = ['#ef2b4f', '#2b9cf0', '#a245e0', '#2fbf5b', '#
   return `<svg viewBox="0 0 100 170"><rect x="46" y="70" width="8" height="98" rx="4" fill="#fff"/><circle cx="50" cy="46" r="42" fill="${col}"/><path d="M50 46c0-10 16-8 14 4S42 66 34 52 44 22 62 26 86 52 74 68" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>`; };
 
 const goalText = g => g.k === 'score' ? `Atteins ${nf(g.need)} points` : /^c\d$/.test(g.k) ? `Récolte ${g.need} bonbons ${NAMES[+g.k[1]]}` : g.k === 'jelly' ? 'Efface toute la gelée' : g.k === 'crates' ? `Casse les ${g.need} caramels` : g.need > 1 ? `Fais descendre ${g.need} cerises` : 'Fais descendre la cerise';
-const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 2: 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.', 3: 'Un L ou un T donne un bonbon emballé, qui explose autour de lui.', 4: 'La gelée rose disparaît quand tu détruis le bonbon posé dessus.', 5: '5 alignés donnent une bombe : échange-la avec une couleur pour tout retirer.', 6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 7: 'Les caramels se cassent quand tu fais un alignement juste à côté.', 10: 'Vide les cases sous la cerise pour la faire tomber tout en bas.' };
+const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 2: 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.', 3: 'Un L ou un T donne un bonbon emballé, qui explose autour de lui.', 4: 'La gelée rose disparaît quand tu détruis le bonbon posé dessus.', 5: '5 alignés donnent une bombe : échange-la avec une couleur pour tout retirer.', 6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 7: 'Les caramels se cassent quand tu fais un alignement juste à côté.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un emballé pour qu\'il l\'emporte !', 10: 'Vide les cases sous la cerise pour la faire tomber tout en bas.' };
 
 async function start(n) {
   const L = LEVELS[n - 1];
@@ -91,5 +92,6 @@ go('map');
 sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); });
 addEventListener('online', sync);
 addEventListener('click', e => { if (e.target.closest?.('.btn,.node,#nav button,.seg button')) play('tap'); });
-finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message));
+finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; checkUpdate(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && started) checkUpdate(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

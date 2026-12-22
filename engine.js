@@ -1,5 +1,5 @@
 // Moteur match-3 pur (sans DOM) : partagé par le jeu, le générateur de niveaux et les tests.
-// Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE ou CHERRY ; s : null | 'h' | 'v' | 'w'
+// Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE ou CHERRY ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
 export const W = 8, H = 8;
 export const BOMB = 10, CRATE = 11, CHERRY = 12;
 const isColor = c => c < 10;
@@ -66,7 +66,8 @@ export class Board {
   makesRun(i, c) {
     const x = i % W, y = (i / W) | 0, eq = (dx, dy) => this.colorAt(x + dx, y + dy) === c;
     const count = (dx, dy) => { let n = 0; while (eq(dx * (n + 1), dy * (n + 1))) n++; return n; };
-    return count(-1, 0) + count(1, 0) >= 2 || count(0, -1) + count(0, 1) >= 2;
+    if (count(-1, 0) + count(1, 0) >= 2 || count(0, -1) + count(0, 1) >= 2) return true;
+    return [-1, 1].some(dx => [-1, 1].some(dy => eq(dx, 0) && eq(0, dy) && eq(dx, dy))); // carré de 4
   }
 
   /** Groupes alignés : [{ cells, c, make, at }] */
@@ -84,6 +85,11 @@ export class Board {
     };
     scan(H, W, (y, x) => y * W + x, 'h');
     scan(W, H, (x, y) => y * W + x, 'v');
+    for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
+      const c = this.colorAt(x, y), i = y * W + x;
+      if (c >= 0 && this.colorAt(x + 1, y) === c && this.colorAt(x, y + 1) === c && this.colorAt(x + 1, y + 1) === c)
+        runs.push({ c, dir: 'sq', cells: [i, i + 1, i + W, i + W + 1] });
+    }
     const out = [];
     const used = new Set();
     runs.forEach((r, i) => {
@@ -98,13 +104,16 @@ export class Board {
           }
         });
       }
-      const longest = members.reduce((a, b) => (b.cells.length > a.cells.length ? b : a));
+      const lines = members.filter(m => m.dir !== 'sq'), square = lines.length < members.length;
+      const longest = (lines.length ? lines : members).reduce((a, b) => (b.cells.length > a.cells.length ? b : a));
       let make = null, at = longest.cells[longest.cells.length >> 1];
-      if (longest.cells.length >= 5) make = 'b';
-      else if (members.length > 1) {
+      if (!lines.length) make = 'f';
+      else if (longest.cells.length >= 5) make = 'b';
+      else if (lines.some(m => m.dir !== longest.dir)) {
         make = 'w';
-        at = longest.cells.find(k => members.some(m => m !== longest && m.cells.includes(k))) ?? at;
+        at = longest.cells.find(k => lines.some(m => m !== longest && m.cells.includes(k))) ?? at;
       } else if (longest.cells.length === 4) make = longest.dir === 'h' ? 'v' : 'h';
+      else if (square) make = 'f';
       const pref = prefer.find(k => set.has(k));
       if (pref !== undefined) at = pref;
       out.push({ cells: [...set], c: r.c, make, at });
@@ -161,7 +170,7 @@ export class Board {
   combo(a, b, steps) {
     const q = this.cells[a], p = this.cells[b]; // p vient d'arriver en b
     const x = b % W, y = (b / W) | 0, fx = [], hit = new Set([a, b]);
-    const spent = new Set([a, b]);
+    const spent = new Set([a, b]), launch = [];
     const row = r => { if (r >= 0 && r < H) { fx.push({ t: 'h', i: r * W + x }); for (let k = 0; k < W; k++) hit.add(r * W + k); } };
     const col = c => { if (c >= 0 && c < W) { fx.push({ t: 'v', i: y * W + c }); for (let k = 0; k < H; k++) hit.add(k * W + c); } };
     if (p.c === BOMB && q.c === BOMB) {
@@ -172,18 +181,21 @@ export class Board {
       const to = [];
       this.cells.forEach((o, i) => { if (o && o.c === other.c) to.push(i); });
       if (other.s) for (const i of to) if (!this.cells[i].s) {
-        this.cells[i].s = other.s === 'w' ? 'w' : this.rand() < 0.5 ? 'h' : 'v';
+        this.cells[i].s = other.s === 'w' || other.s === 'f' ? other.s : this.rand() < 0.5 ? 'h' : 'v';
       }
       to.forEach(i => hit.add(i));
       fx.push({ t: 'z', i: from, to, as: other.s ? to.map(i => this.cells[i].s) : null });
       spent.clear(); spent.add(from);
+    } else if (p.s === 'f' || q.s === 'f') { // deux hélices : trois envols ; sinon l'hélice emporte l'autre bonbon
+      const cargo = p.s === 'f' ? q.s : p.s;
+      if (cargo === 'f') launch.push({ i: b }, { i: b }, { i: a }); else launch.push({ i: b, as: cargo });
     } else if (p.s === 'w' && q.s === 'w') {
       fx.push({ t: 'w', i: b, r: 2 });
       this.around(b, 2).forEach(i => hit.add(i));
     } else if (p.s === 'w' || q.s === 'w') {
       for (let d = -1; d <= 1; d++) { row(y + d); col(x + d); }
     } else { row(y); col(x); }
-    this.destroy(hit, [], 2, fx, steps, spent);
+    this.destroy(hit, [], 2, fx, steps, spent, null, launch);
     this.fall(steps);
   }
 
@@ -195,16 +207,30 @@ export class Board {
   }
 
   /** Détruit un ensemble de cases, déclenche les spéciaux en chaîne, abîme les caramels voisins. */
-  destroy(hit, creates, mult, fx, steps, spent = new Set(), splash = null) {
+  destroy(hit, creates, mult, fx, steps, spent = new Set(), splash = null, launch = []) {
     const queue = [...hit], seen = new Set(hit);
     const add = i => { if (!seen.has(i)) { seen.add(i); queue.push(i); } };
-    for (let n = 0; n < queue.length; n++) {
-      const i = queue[n], p = this.cells[i];
+    const flights = [...launch];
+    const row = i => { fx.push({ t: 'h', i }); for (let k = 0; k < W; k++) add(((i / W) | 0) * W + k); };
+    const col = i => { fx.push({ t: 'v', i }); for (let k = 0; k < H; k++) add(k * W + i % W); };
+    const wrap = i => { fx.push({ t: 'w', i, r: 1 }); this.around(i, 1).forEach(add); };
+    for (let n = 0; n < queue.length || flights.length;) {
+      if (n === queue.length) { // les hélices choisissent leur cible en dernier, parmi ce qui reste
+        const f = flights.shift(), x = f.i % W;
+        for (const j of [x ? f.i - 1 : -1, x < W - 1 ? f.i + 1 : -1, f.i - W, f.i + W]) if (j >= 0 && j < W * H) add(j);
+        const to = this.target(seen);
+        fx.push({ t: 'f', i: f.i, to, as: f.as ?? null });
+        if (to < 0) continue;
+        add(to);
+        if (f.as === 'h') row(to); else if (f.as === 'v') col(to); else if (f.as === 'w') wrap(to);
+        continue;
+      }
+      const i = queue[n++], p = this.cells[i];
       if (!p || spent.has(i)) continue;
-      const x = i % W, y = (i / W) | 0;
-      if (p.s === 'h') { fx.push({ t: 'h', i }); for (let k = 0; k < W; k++) add(y * W + k); }
-      if (p.s === 'v') { fx.push({ t: 'v', i }); for (let k = 0; k < H; k++) add(k * W + x); }
-      if (p.s === 'w') { fx.push({ t: 'w', i, r: 1 }); this.around(i, 1).forEach(add); }
+      if (p.s === 'h') row(i);
+      if (p.s === 'v') col(i);
+      if (p.s === 'w') wrap(i);
+      if (p.s === 'f') flights.push({ i });
       if (p.c === BOMB) {
         const c = this.commonColor(), to = [];
         this.cells.forEach((o, k) => { if (o && o.c === c) { to.push(k); add(k); } });
@@ -237,6 +263,23 @@ export class Board {
     // direct : cases touchées d'emblée (les autres le sont par un effet) ; made : fusions en bonbon spécial
     steps.push(this.snapshot({ type: 'clear', fx, gain: this.score - before, removed, mult, at: [...hit][0],
       direct: spent.size ? [...spent] : [...hit], made: creates.map(g => ({ at: g.at, cells: g.cells })) }));
+  }
+  /** Case la plus utile pour une hélice : objectif d'abord, sinon un bonbon au hasard. -1 si tout est déjà touché. */
+  target(seen) {
+    const g = this.level.goals || {};
+    let best = [], top = 0;
+    this.cells.forEach((p, i) => {
+      if (!p || seen.has(i) || p.c === CHERRY) return;
+      let v = 1, up = i - W;
+      while (up >= 0 && this.hole[up]) up -= W;
+      if (p.c === CRATE) v = g.crates ? 8 : 3;
+      else if (this.jelly[i]) v = g.jelly ? 7 : 2;
+      else if ((g.collect?.[p.c] ?? 0) > this.collected[p.c]) v = 5;
+      if (up >= 0 && this.cells[up]?.c === CHERRY) v += 6;
+      if (v > top) { top = v; best = []; }
+      if (v === top) best.push(i);
+    });
+    return best.length ? best[(this.rand() * best.length) | 0] : -1;
   }
   commonColor() {
     const n = Array(6).fill(0);

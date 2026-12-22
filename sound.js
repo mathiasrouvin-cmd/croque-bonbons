@@ -54,6 +54,8 @@ export const SOUNDS = {
   },
   stripe: d => { breath(d, 0.34, 600, 4200, 0.16, 0.9); for (let i = 0; i < 6; i++) mallet(note(3 + i), d + i * 0.032, 0.075, 0.22); },
   wrap: d => { osc(170, 52, at(d), 0.34, 0.36, 0.006); breath(d, 0.26, 900, 220, 0.16, 0.6); [6, 8, 10].forEach((n, i) => bell(note(n), d + 0.06 + i * 0.05, 0.05, 0.5)); },
+  /** Petit vrombissement qui monte, puis un tintement à l'arrivée. */
+  fly: d => { breath(d, 0.42, 500, 2600, 0.1, 1.6); for (let i = 0; i < 7; i++) bubble(330 + i * 45, d + i * 0.055, 0.055); bell(note(9), d + 0.45, 0.07, 0.4); },
   bomb: (d, count = 8) => { osc(130, 390, at(d), 0.45, 0.13, 0.08); for (let i = 0; i < Math.min(count, 14); i++) bell(note(i % 12), d + 0.05 + i * 0.03, 0.07, 0.45); },
   make: () => { bell(note(8), 0.1, 0.09, 0.6); bell(note(10), 0.19, 0.1, 0.8); },
   crate: d => { breath(d, 0.09, 1500, 500, 0.22, 0.8); mallet(196, d, 0.16, 0.12); breath(d + 0.05, 0.07, 2100, 900, 0.1, 0.8); },
