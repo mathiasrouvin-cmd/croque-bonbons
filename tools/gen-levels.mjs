@@ -1,5 +1,5 @@
 // Génère public/levels.js : chaque niveau est dessiné selon le rythme du chapitre, puis calibré par des parties simulées.
-// `node tools/gen-levels.mjs` : tout (10 à 20 min). `… 1 2 40-60` : seulement ces niveaux. `… --essai 1 2` : mesure sans écrire.
+// `node tools/gen-levels.mjs` : tout (10 à 20 min). `… 1 2 40-60` : seulement ces niveaux. `… --essai 1 2` : mesure sans écrire. `… --etoiles` : refait seulement les seuils d'étoiles.
 import { writeFileSync } from 'node:fs';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
@@ -111,6 +111,26 @@ const target = n => {
   const p = n % PER, base = n <= 6 ? 0.98 : 0.94 - 0.24 * (1 - Math.exp(-n / 350));
   return Math.max(0.3, Math.min(0.98, base - [0, 0.18, 0.32, 0.14][hardOf(n)] + (p === 8 || p === 14 || p === 18 || p === 1 ? 0.12 : 0) + (newAt[n] ? 0.1 : 0)));
 };
+/** Parties gagnées : score à la victoire, score après le feu d'artifice sans prime, coups restants. */
+function trial(L, n) {
+  const wins = [];
+  for (let k = 0; k < GAMES; k++) { const g = play({ ...L, stars: [1, 1, 0] }, n * 5000 + k, L.moves); if (g.won) { const w = [g.b.score, 0, g.b.moves]; g.b.finale(); w[1] = g.b.score; wins.push(w); } }
+  return wins;
+}
+const total = (L, w) => w[1] + w[2] * L.stars[2];
+/** 3 étoiles : victoire rapide, ou riche en combos ; environ 45 % des victoires du robot (plus sur les niveaux très faciles).
+    Économiser `need` coups, au plus 60 % des coups, suffit à lui seul. */
+function starsOf(L, wins) {
+  const need = Math.max(2, Math.min(Math.floor(L.moves * 0.6), Math.max(Math.ceil(L.moves / 4), q(wins.map(w => w[2]), 0.8))));
+  const limit = wins.map(w => (w[2] >= need ? Infinity : w[1] / (1 - w[2] / need))); // plus haut seuil que cette partie atteindrait
+  const s3 = Math.max(2000, Math.round(Math.min(q(limit, 0.55), q(wins.map(w => w[0]), 0.95) * 1.25) / 500) * 500);
+  L.stars = [0, s3, Math.ceil(s3 / need / 50) * 50];
+  const s2 = Math.min(0.7 * s3, Math.max(0.4 * s3, q(wins.map(w => total(L, w)), 0.2)));
+  return [Math.round(s2 / 500) * 500, s3, L.stars[2]];
+}
+const share = (L, wins) => ({ prime: L.stars[2], e2: +(wins.filter(w => total(L, w) >= L.stars[0]).length / wins.length).toFixed(2), e3: +(wins.filter(w => total(L, w) >= L.stars[1]).length / wins.length).toFixed(2), max: Math.max(...wins.map(w => total(L, w))) });
+/** Mode --etoiles : garde le dessin et les coups, refait seulement les seuils. */
+const restar = (n, L) => { const w = trial(L, n); L.stars = starsOf(L, w); return { L, row: { n, reussite: +(w.length / GAMES).toFixed(2), s3: L.stars[1], ...share(L, w) } }; };
 function build(n) {
   let best = null;
   for (let attempt = 0; attempt < 60; attempt++) {
@@ -121,25 +141,23 @@ function build(n) {
     L.moves = q(m, want);
     if (L.moves > 36 || L.moves < 5) continue;
     L.moves = Math.max(n <= 3 ? 14 : 9, L.moves);
-    const wins = []; // autres graines : la vraie réussite, et les scores qui fixent les étoiles
-    for (let k = 0; k < GAMES; k++) { const g = play(L, n * 5000 + k, L.moves); if (g.won) { g.b.finale(); wins.push(g.b.score); } }
-    const rate = wins.length / GAMES, miss = Math.abs(rate - want);
+    const wins = trial(L, n), rate = wins.length / GAMES, // autres graines : la vraie réussite, et les scores qui fixent les étoiles
+      miss = Math.abs(rate - want);
     if (rate < 0.2 || (best && miss >= best.miss)) continue;
-    L.stars = [Math.max(1000, Math.round(q(wins, 0.35) / 500) * 500), Math.round(q(wins, 0.75) / 500) * 500];
-    if (L.stars[1] <= L.stars[0]) L.stars[1] = L.stars[0] + 1000;
-    best = { miss, L, row: { n, but: Object.keys(L.goals).join('+') + (L.up ? ' ↑' : '') + (L.cham ? ' cham' : ''), coups: L.moves, vise: +want.toFixed(2), reussite: +rate.toFixed(2), max: Math.max(...wins), essais: attempt } };
+    L.stars = starsOf(L, wins);
+    best = { miss, L, row: { n, but: Object.keys(L.goals).join('+') + (L.up ? ' ↑' : '') + (L.cham ? ' cham' : ''), coups: L.moves, vise: +want.toFixed(2), reussite: +rate.toFixed(2), ...share(L, wins), essais: attempt } };
     if (miss <= 0.2) break;
   }
   if (!best) throw new Error('Niveau impossible à calibrer : ' + n);
   return best;
 }
-if (!isMainThread) { parentPort.on('message', n => { const { L, row } = build(n); parentPort.postMessage({ n, L, row }); }); await new Promise(() => {}); }
+if (!isMainThread) { parentPort.on('message', ({ n, keep }) => { const { L, row } = keep ? restar(n, keep) : build(n); parentPort.postMessage({ n, L, row }); }); await new Promise(() => {}); }
 
-const args = process.argv.slice(2), dry = args[0] === '--essai';
-const only = args.slice(+dry).flatMap(a => { const [x, y = x] = a.split('-').map(Number); return Array.from({ length: y - x + 1 }, (_, i) => x + i); });
-const levels = only.length && !dry ? [...(await import('../public/levels.js')).LEVELS] : [], report = [], todo = only.length ? [...only] : Array.from({ length: TOTAL }, (_, i) => i + 1);
+const args = process.argv.slice(2), dry = args[0] === '--essai', restars = args[0] === '--etoiles';
+const only = args.slice(+(dry || restars)).flatMap(a => { const [x, y = x] = a.split('-').map(Number); return Array.from({ length: y - x + 1 }, (_, i) => x + i); });
+const levels = restars || (only.length && !dry) ? [...(await import('../public/levels.js')).LEVELS] : [], report = [], todo = only.length ? [...only] : Array.from({ length: TOTAL }, (_, i) => i + 1);
 await Promise.all(Array.from({ length: Math.min(availableParallelism(), todo.length) }, () => new Promise((done, fail) => {
-  const w = new Worker(new URL(import.meta.url)), next = () => (todo.length ? w.postMessage(todo.shift()) : w.terminate().then(done));
+  const w = new Worker(new URL(import.meta.url)), next = () => (todo.length ? w.postMessage((n => ({ n, keep: restars && levels[n - 1] }))(todo.shift())) : w.terminate().then(done));
   w.on('error', fail); w.on('message', ({ n, L, row }) => { levels[n - 1] = L; report.push(row); if (report.length % 100 === 0) console.log(report.length, 'niveaux'); next(); }); next();
 })));
 report.sort((a, b) => a.n - b.n);
@@ -148,8 +166,8 @@ writeFileSync(new URL('../data/rapport-niveaux.json', import.meta.url), JSON.str
 if (!dry) {
   writeFileSync(new URL('../public/levels.js', import.meta.url),
     '// Fichier généré par tools/gen-levels.mjs — ne pas modifier à la main. Format : voir encode() dans world.js.\nimport { decode } from \'./world.js\';\nexport const LEVELS = [\n' + levels.map(l => JSON.stringify(encode(l))).join(',\n') + ',\n].map(decode);\n');
-  // Seuils d'étoiles lus par le serveur (supabase/migrations/007_levels.sql)
-  writeFileSync(new URL('../supabase/migrations/007_levels.sql', import.meta.url),
+  // Seuils d'étoiles lus par le serveur (supabase/migrations/008_levels.sql)
+  writeFileSync(new URL('../supabase/migrations/008_levels.sql', import.meta.url),
     '-- Fichier généré par tools/gen-levels.mjs\ninsert into game.levels (id, star2, star3) values\n' + levels.map((l, i) => `(${i + 1},${l.stars[0]},${l.stars[1]})`).join(',\n') +
     '\non conflict (id) do update set star2 = excluded.star2, star3 = excluded.star3;\n');
 }

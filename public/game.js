@@ -147,7 +147,11 @@ class Game {
     if (this.dead) return;
     if (b.won()) {
       this.banner('Sucré !'); play('win'); await wait(900);
-      if (b.moves) await this.run(b.finale(), 0.6);
+      if (b.moves) {
+        const n = b.saved(), pts = n * b.movePoints();
+        if (n && this.stars) { this.banner(`${n} coup${n > 1 ? 's' : ''} : +${nf(pts)}`); play('coin'); }
+        await this.run(b.finale(), 0.6);
+      }
       await wait(300); if (!this.dead) this.finish({ won: true, score: b.score }); return;
     }
     if (b.moves > 0 && !b.boom) { this.busy = false; return this.armHint(); }
@@ -361,7 +365,7 @@ class Game {
     const [two, three] = this.stars, lit = score >= three ? 3 : score >= two ? 2 : 1, bar = this.gauge.firstChild;
     const at = score >= three ? 100 : score >= two ? 55 + 41 * (score - two) / (three - two) : 55 * score / two;
     bar.firstChild.style.transform = `scaleX(${at / 100})`;
-    const text = lit === 3 ? '3 étoiles atteintes !' : `Encore ${nf((lit === 2 ? three : two) - score)} points pour ${lit + 1} étoiles`;
+    const text = lit === 3 ? '3 étoiles atteintes !' : `Encore ${nf((lit === 2 ? three : two) - score)} pour ${lit + 1} étoiles · +${nf(this.b.movePoints())} par coup restant`;
     this.gauge.lastChild.textContent = text; this.gauge.setAttribute('aria-label', text);
     [won, lit > 1, lit > 2].forEach((ok, i) => {
       const el = bar.children[i + 1];

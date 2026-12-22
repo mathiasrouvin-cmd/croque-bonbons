@@ -122,6 +122,19 @@ test('gardien : chaque effet spécial retire un cœur, il attaque tous les 3 cou
   for (let k = 0; k < 2 && !b.won(); k++) hit += b.swap(...b.findMoves()[0]).filter(x => x.type === 'attack').length;
   assert.ok(b.won() || hit === 1);
 });
+test('finir vite donne toujours 3 étoiles, sur les 2000 niveaux', () => {
+  LEVELS.forEach((lv, i) => {
+    const b = new Board(lv, 1), left = Math.floor(lv.moves * 0.6);
+    assert.ok(Math.max(2, left) * b.movePoints() >= lv.stars[1], 'niveau ' + (i + 1)); assert.ok(lv.stars[1] < 200000);
+  });
+  const b = new Board(LEVELS[4], 7); b.moves -= 3; const before = b.score, n = b.saved(); b.finale(); assert.ok(b.score >= before + n * b.movePoints());
+  assert.ok(b.score >= LEVELS[4].stars[1], 'niveau 5 en 3 coups');
+  const c = new Board(LEVELS[4], 7); c.moves = 0; c.extend(5); assert.equal(c.saved(), 0); // les coups achetés ne rapportent pas
+});
+test('combos : bonus dans l\'aventure, rien de changé en raid et en duel', () => {
+  const go = stars => { const b = setup([[0, BOMB], [1, BOMB]]); if (stars) b.level = { ...L, stars: [1, 2, 0] }; const s = b.swap(0, 1); return clearOf(s).score; };
+  assert.equal(go(true) - go(false), 6000);
+});
 test('série de victoires : bonbons spéciaux offerts au départ', () => {
   assert.equal(new Board({ ...L, gift: 3 }, 8).cells.filter(p => p.s).length, 3);
 });

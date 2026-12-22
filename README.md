@@ -44,7 +44,7 @@ Tests : `node tests/update.e2e.mjs` et `tests/UpdatesTest.java` (commande dans l
 
 `public/world.js` décrit l'aventure : 100 chapitres de 20 niveaux, un gardien au dernier, des niveaux difficiles aux 7e, 13e et 17e, un niveau de repos juste après.
 Chaque nouveauté (`NEWS`) arrive seule sur un niveau facile, puis se mélange aux autres. `tools/gen-levels.mjs` dessine les niveaux et règle les coups
-pour qu'un robot atteigne la réussite visée. Pour ajouter des chapitres : compléter `CHAPTERS`, puis `node tools/gen-levels.mjs 2001-2200`, et appliquer `007_levels.sql` au serveur.
+pour qu'un robot atteigne la réussite visée. Pour ajouter des chapitres : compléter `CHAPTERS`, puis `node tools/gen-levels.mjs 2001-2200`, et appliquer `008_levels.sql` au serveur.
 
 ## Structure
 
