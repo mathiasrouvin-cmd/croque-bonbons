@@ -44,9 +44,10 @@ class Game {
     this.board = h(this.level.up ? '.board.up' : '.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
     this.stage = h('.stage', {}, this.board); this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas, this.stage);
     this.jellies = [];
+    for (let i = 0; i < W * H; i++) if (!this.b.hole[i]) this.board.append(h('.rim', { style: `--x:${i % W};--y:${(i / W) | 0}` })); // contour du plateau, sous toutes les cases
     for (let i = 0; i < W * H; i++) {
       const at = `--x:${i % W};--y:${(i / W) | 0}`;
-      if (!this.b.hole[i]) this.board.append(h('.cell' + ((i % W + ((i / W) | 0)) % 2 ? '.odd' : ''), { style: at }));
+      if (!this.b.hole[i]) this.board.append(h('.cell', { style: at }));
       this.jellies.push(this.board.appendChild(h('.jelly', { style: at })));
     }
     const mute = h('button.round', { 'aria-label': 'Son', html: S.mute ? ICON.mute : ICON.sound, onclick: () => { S.mute = !S.mute; save(); mute.innerHTML = S.mute ? ICON.mute : ICON.sound; play('tap'); } });

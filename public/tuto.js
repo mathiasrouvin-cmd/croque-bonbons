@@ -59,7 +59,7 @@ async function demo(box, lesson) {
   try {
     for (;;) for (const sc of lesson.scenes) {
       const b = stageOf(sc), els = new Map(), pad = h('.dpad'), grid = [];
-      for (let k = 0; k < N * N; k++) { const st = `--x:${k % N};--y:${(k / N) | 0}`; pad.append(h('.cell' + (k % 2 ? '.odd' : ''), { style: st })); grid[k] = h('.jelly' + (b.jelly[at(k)] ? '.j1' : ''), { style: st }); }
+      for (let k = 0; k < N * N; k++) { const st = `--x:${k % N};--y:${(k / N) | 0}`; pad.append(h('.cell', { style: st })); grid[k] = h('.jelly' + (b.jelly[at(k)] ? '.j1' : ''), { style: st }); }
       pad.append(...grid);
       const life = sc.boss ? h('i') : null, hand = h('.hand', { html: HAND });
       const skin = (el, p) => { const i = el.firstChild; i.className = pieceClass(p); if (p.t != null) i.dataset.t = p.t; };

@@ -224,3 +224,9 @@ dialog h2{font-size:30px;margin-inline:34px}.close{position:absolute;right:8px;t
 .dfly{z-index:5}@keyframes dfade{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:none}100%{opacity:0}}
 .lessons{display:grid;gap:8px}.lessons button{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 12px;border:0;border-radius:16px;background:#fff;color:var(--ink);font:800 18px Nunito,sans-serif;text-align:left;box-shadow:0 2px 0 #0002}.lessons .ico{width:42px;height:42px;flex:none;position:relative;--s:42px}
 .piece .cm::before{inset:0;border:3px dashed #7b3fc4;opacity:1}.piece .cm::after{width:42%;height:42%;border:3px solid #7b3fc4;right:-3%;bottom:-3%}
+
+/* Lisibilité : plateau uni, trous à travers lesquels on voit le décor, gelée bien marquée */
+.cell,.cell.odd{background:#f3efff;box-shadow:0 0 0 .6px #f3efff}
+.rim{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)));border-radius:3px;background:#8d74d6;box-shadow:0 0 0 3px #8d74d6}
+#game .stage{background:none;box-shadow:none}#game .board{clip-path:inset(-3px -10px -10px)}#game .board.aim{clip-path:none}
+.jelly.j1{background:#ffc2dc;box-shadow:inset 0 0 0 calc(var(--s)*.11) #ff2f8b}.jelly.j2{background:#ff8fbd;box-shadow:inset 0 0 0 calc(var(--s)*.09) #a3004f,inset 0 0 0 calc(var(--s)*.18) #ff2f8b}

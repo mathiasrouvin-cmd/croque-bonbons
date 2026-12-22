@@ -8,24 +8,22 @@ import { PER, TOTAL, NEWS, hardOf, chapterOf, encode, decode } from '../public/w
 import { botMove } from './bot.mjs';
 
 const GAMES = 36;
-const MASKS = [
-  ['.#######.', '#########', '#########', '#########', '#########', '#########', '#########', '#########', '#########', '#########', '.#######.'],
-  ['..#####..', '.#######.', '#########', '#########', '#########', '#########', '#########', '#########', '#########', '.#######.', '..#####..'],
-  ['#########', '#########', '#########', '#########', '###...###', '###...###', '###...###', '#########', '#########', '#########', '#########'],
-  ['###...###', '#########', '#########', '#########', '#########', '#########', '#########', '#########', '#########', '#########', '###...###'],
-  ['.###.###.', '#########', '#########', '#########', '#########', '#########', '#########', '.#######.', '.#######.', '..#####..', '...###...'],
-  ['#########', '#########', '#########', '.#######.', '.#######.', '..#####..', '.#######.', '.#######.', '#########', '#########', '#########'],
-  ['#########', '#.#####.#', '#########', '#########', '#########', '####.####', '#########', '#########', '#########', '#.#####.#', '#########'],
-  ['#####....', '######...', '#######..', '########.', '#########', '#########', '#########', '#########', '#########', '#########', '#########'],
-  ['#########', '#########', '##.###.##', '##.###.##', '#########', '#########', '#########', '##.###.##', '##.###.##', '#########', '#########'],
-  ['#########', '#########', '#########', '####.####', '####.####', '##.....##', '####.####', '####.####', '#########', '#########', '#########'],
+/** Formes de plateau : des coins retirés et un trou au centre, toujours symétriques et en gros blocs pour rester faciles à lire. */
+const CORNERS = [() => false, (a, b) => a + b < 1, (a, b) => a + b < 2, (a, b) => a < 2 && b < 2, (a, b) => a < 1 && b < 3, (a, b) => a < 2 && b < 1, (a, b) => a + b < 3];
+const MIDDLES = [
+  () => false, () => false, (a, y) => a > 2 && (y === 4 || y === 5), (a, y) => a === 4 && y > 2 && y < 7, (a, y) => a === 2 && y > 2 && y < 6,
+  (a, y) => (a === 4 && y > 2 && y < 8) || (a === 3 && y === 5), (a, y) => a > 1 && y === 5, (a, y) => a < 2 && (y === 5 || y === 4), (a, y) => a === 0 && y > 2 && y < 8,
+  (a, y) => a < 3 && y === 5, (a, y) => a > 2 && y > 3 && y < 7, (a, y) => a === 2 && (y === 2 || y === 3 || y === 6 || y === 7), (a, y) => a === 4 && y !== 4 && y !== 5 && y !== 6 && y > 0 && y < 10,
 ];
-const PATTERNS = [
-  (x, y) => y >= 7, (x, y) => (x + y) % 2 === 0 && y > 3, (x, y) => x > 1 && x < 7 && y > 2 && y < 9,
-  (x, y) => (x === y - 1 || x + y === 9) && y > 0, (x, y) => y === 4 || y === 8, (x, y) => (x < 2 || x > 6) && y > 3,
-  (x, y) => y > 8 || (y > 5 && x % 4 === 0), (x, y) => x % 2 === 0 && y >= 4,
-  (x, y) => Math.abs(x - 4) + Math.abs(y - 6) < 4.5, (x, y) => y >= 9 - Math.min(x, 8 - x), (x, y) => x > 2 && x < 6 && y > 2,
-  (x, y) => y > 2 && (x + 2 * y) % 5 === 0, (x, y) => (x === 0 || x === 8 || y === 10) && y > 2, (x, y) => (((x / 3) | 0) + ((y / 2) | 0)) % 2 === 0 && y > 1,
+/** Blocs à casser, posés sur le sol. a : distance au bord le plus proche (0 à 4), b : hauteur depuis le sol. */
+const STACKS = [
+  (a, b) => b < 2, (a, b) => b < 3, (a, b) => a < 2 && b < 4, (a, b) => a > 2 && b < 5, (a, b) => b <= a, (a, b) => b < 5 - a, (a, b) => a % 2 === 0 && b < 5,
+  (a, b) => a === 2 && b < 6, (a, b) => a < 3 && b < 3, (a, b) => a > 1 && b < 3, (a, b) => b === 0 || (a === 0 && b < 7), (a, b) => b < 1 || (a === 4 && b < 6),
+];
+/** Zones pour ce qui ne gêne pas la chute : gelée, sucre filé, caméléons, pétards. */
+const AREAS = [
+  (a, b) => b < 4, (a, b) => a > 1 && b > 1 && b < 8, (a, b) => a < 2 && b < 8, (a, b) => a > 2 && b < 9, (a, b) => a + b < 6, (a, b) => Math.abs(4 - a) + Math.abs(b - 4) < 5,
+  (a, b) => b < 2 || (b > 4 && b < 7), (a, b) => a === 0 || b === 0 || a === 4, (a, b) => b < 6 && a % 2 === 0, (a, b) => b <= a + 1,
 ];
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const INTRO = { 1: ['collect'], 2: ['special'], 3: ['collect'], 4: ['jelly'], 5: ['collect'], 6: ['jelly'], 7: ['crates'], 8: ['special'], 9: ['jelly', 'collect'], 10: ['cherries'], 11: ['crates'], 12: ['jelly', 'cherries'], 13: ['choco'] };
@@ -50,28 +48,36 @@ function recipe(n, r) {
   else k = [[B, classic()], [classic(), other()], [A], [other(), other()], [A, classic()], [B]][(pos + ch) % 6];
   return [...new Set(k.filter(Boolean))];
 }
-const flipX = m => m.map(r => [...r].reverse().join(''));
-function randomMask(r) { // symétrique, 74 cases ou plus, sans colonne vide
+function shape(r) { // 62 cases ou plus, colonnes assez hautes
+  const pick = a => a[(r() * a.length) | 0];
   for (;;) {
-    const cut = new Set(), k = 1 + ((r() * 8) | 0);
-    for (let i = 0; i < k; i++) cut.add(((r() * 5) | 0) + 5 * ((r() * H) | 0));
-    const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (cut.has(Math.min(x, W - 1 - x) + 5 * y) ? '.' : '#')).join(''));
-    if (g.join('').split('#').length - 1 >= 74) return g;
+    const top = pick(CORNERS), low = pick(CORNERS), mid = pick(MIDDLES);
+    const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => { const a = Math.min(x, W - 1 - x); return top(a, y) || low(a, H - 1 - y) || mid(a, y) ? '.' : '#'; }).join(''));
+    const n = g.join('').split('#').length - 1; if (n >= 62 && n < 99) return g;
   }
 }
 function draft(n, r) {
   const t = Math.min(1, n / 500), pick = a => a[(r() * a.length) | 0], kinds = recipe(n, r), has = k => kinds.includes(k), hard = hardOf(n);
   const L = { colors: n <= 60 ? 5 : r() < 0.22 && !has('boss') && !has('special') ? 6 : 5, goals: {} };
-  if (n > 4 && r() < 0.8) { L.mask = r() < 0.45 ? pick(MASKS) : randomMask(r); if (r() < 0.5) L.mask = flipX(L.mask); }
+  if (n > 4 && r() < 0.85) L.mask = shape(r);
   if (has('up')) { L.up = 1; if (L.mask) L.mask = [...L.mask].reverse(); }
   const used = new Set(), ok = (x, y) => L.mask?.[y][x] !== '.';
-  /** Place au plus `max` cases d'un motif, du côté où les bonbons s'accumulent. */
+  /** Place au plus `max` cases d'un motif, en gardant la symétrie. solid : bloc posé sur le sol, retiré par le haut. */
   const lay = (name, max, val, solid = true) => {
-    const f = pick(PATTERNS), mir = r() < 0.5, spots = [];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const yy = L.up ? H - 1 - y : y; if (f(mir ? W - 1 - x : x, yy) && (yy > 0 || !solid) && ok(x, y) && !(solid && used.has(y * W + x))) spots.push(y * W + x); }
-    while (spots.length > max) spots.splice((r() * spots.length) | 0, 1);
+    const heavy = name === 'crates' || name === 'choco' || name === 'eggs', floor = x => { for (let b = 0; b < H; b++) if (ok(x, L.up ? b : H - 1 - b)) return b; return H; };
+    let spots = [];
+    for (let t = 0; t < 12; t++) { // un motif assez grand
+      const f = pick(heavy ? STACKS : AREAS), now = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const h = L.up ? y : H - 1 - y, a = Math.min(x, W - 1 - x); if (ok(x, y) && h < H - 2 && f(a, heavy ? h - floor(x) : h) && !(solid && used.has(y * W + x))) now.push(y * W + x); }
+      if (now.length > spots.length) spots = now; if (spots.length >= max * 0.7 && r() < 0.6) break;
+    }
+    const height = i => { const y = (i / W) | 0; return L.up ? y : H - 1 - y; }, twin = i => i - i % W + W - 1 - i % W;
+    while (spots.length > max) { // retire les cases par paires : les plus hautes pour un tas, au hasard pour les objets dispersés
+      const top = Math.max(...spots.map(height)), from = name === 'crates' ? spots.filter(i => height(i) === top) : spots, i = pick(from);
+      spots = spots.filter(j => j !== i && j !== twin(i));
+    }
     if (!spots.length) return false;
-    const on = new Map(spots.map(i => { if (solid) used.add(i); return [i, val()]; }));
+    const on = new Map(); for (const i of spots) { if (solid) used.add(i); on.set(i, on.get(twin(i)) ?? val()); } // même solidité des deux côtés
     L[name] = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => on.get(y * W + x) ?? 0).join(''));
     return true;
   };
@@ -100,6 +106,8 @@ function draft(n, r) {
   };
   for (const k of kinds) goal[k]();
   if (!Object.keys(L.goals).length) goal.collect(2);
+  // Des caramels à casser dans presque tous les niveaux, même quand ils ne sont pas l'objectif
+  if (n > NEWS.crates[0] && !L.crates && r() < (L.choco || L.eggs ? 0.4 : 0.9)) lay('crates', amount(8, 18), two(n < 25 ? 0 : 0.1 + 0.4 * t));
   return L;
 }
 function play(L, seed, cap) {
@@ -165,11 +173,12 @@ await Promise.all(Array.from({ length: Math.min(availableParallelism(), todo.len
 report.sort((a, b) => a.n - b.n);
 if (report.length <= 80) console.table(report);
 writeFileSync(new URL('../data/rapport-niveaux.json', import.meta.url), JSON.stringify(report));
+if (dry) writeFileSync(new URL('../data/essai-niveaux.json', import.meta.url), JSON.stringify(todo.concat(only).map(n => [n, encode(levels[n - 1])])));
 if (!dry) {
   writeFileSync(new URL('../public/levels.js', import.meta.url),
     '// Fichier généré par tools/gen-levels.mjs — ne pas modifier à la main. Format : voir encode() dans world.js.\nimport { decode } from \'./world.js\';\nexport const LEVELS = [\n' + levels.map(l => JSON.stringify(encode(l))).join(',\n') + ',\n].map(decode);\n');
-  // Seuils d'étoiles lus par le serveur (supabase/migrations/010_grille.sql)
-  writeFileSync(new URL('../supabase/migrations/010_grille.sql', import.meta.url),
+  // Seuils d'étoiles lus par le serveur (supabase/migrations/011_obstacles.sql)
+  writeFileSync(new URL('../supabase/migrations/011_obstacles.sql', import.meta.url),
     '-- Fichier généré par tools/gen-levels.mjs\ninsert into game.levels (id, star2, star3) values\n' + levels.map((l, i) => `(${i + 1},${l.stars[0]},${l.stars[1]})`).join(',\n') +
     '\non conflict (id) do update set star2 = excluded.star2, star3 = excluded.star3;\n');
 }

@@ -1,11 +1,10 @@
 {
-  "code": 18,
+  "code": 19,
   "shell": 5,
-  "name": "2.6.0",
+  "name": "2.7.0",
   "news": [
-    "Grand plateau : 9 colonnes sur 11 lignes, avec des bonbons plus gros. Les 2000 niveaux sont redessinés, ta progression est gardée.",
-    "Bombes bien plus puissantes : 5 x 5 cases, et 9 x 9 pour une double bombe.",
-    "Mini-tutos animés à chaque nouveauté, à revoir dans Paramètres, Comment jouer.",
-    "Objectif bonbons spéciaux : ceux créés par la boule magique comptent enfin."
+    "Plateau plus facile à lire : fond uni, bonbons simplifiés, gelée bien visible.",
+    "Bombes et hélices plus grosses sur le plateau, caisses solides bien différentes du chocolat.",
+    "De vrais trous et des caramels à casser dans presque tous les niveaux. Les 2000 niveaux sont redessinés, ta progression est gardée."
   ]
 }
