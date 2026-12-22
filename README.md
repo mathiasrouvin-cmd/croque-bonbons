@@ -43,6 +43,8 @@ Tests : `node tests/update.e2e.mjs` et `tests/UpdatesTest.java` (commande dans l
 ## Progression
 
 `public/world.js` décrit l'aventure : 100 chapitres de 20 niveaux, un gardien au dernier, des niveaux difficiles aux 7e, 13e et 17e, un niveau de repos juste après.
+**Paramètres** (`settings.js`) : réglages de l'appareil dans `S.opts`. L'interface est écrite en français ; `en.js` contient l'anglais, et `tests/parametres.e2e.mjs` signale les textes oubliés. Vibreur, rappels et partage passent par l'APK (`native.js`, `Reminder.java`), à partir du code 13.
+
 **Boutique et outils** : marteau (300 pièces) et mélange (200) s'achètent à la boutique et sortent du stock en partie. La première réussite du 10e niveau d'un chapitre offre un mélange, celle du gardien un marteau (`toolOf` dans `world.js`, `cb_submit_level` côté serveur).
 
 Chaque nouveauté (`NEWS`) arrive seule sur un niveau facile, puis se mélange aux autres. `tools/gen-levels.mjs` dessine les niveaux et règle les coups

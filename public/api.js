@@ -8,6 +8,8 @@ let mem = null;
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 /** État local : { token, me (cache du compte), guest, pending (résultats à synchroniser), mute, server } */
 export const S = (mem = { token: null, me: null, guest: blank(), pending: [], mute: false, server: '', ...load() });
+/** Réglages de l'appareil (onglet Paramètres). */
+S.opts = { music: false, vibrate: false, hint: true, notif: false, lang: 'fr', parent: null, ...S.opts };
 if (S.guest.hammer == null) { // partie d'invité d'avant la boutique : outils des niveaux déjà réussis
   S.guest.hammer = S.guest.shuffle = 0;
   for (const n in S.guest.progress) if (toolOf(+n)) S.guest[toolOf(+n)]++;

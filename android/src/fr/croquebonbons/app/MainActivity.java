@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     s.setMediaPlaybackRequiresUserGesture(false);
     // Permet un serveur maison en http:// sur le réseau local, si le joueur saisit lui-même son adresse.
     s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-    web.setWebViewClient(new Client(getAssets(), new Updates(new File(getFilesDir(), "www"), SITE, version())));
+    web.setWebViewClient(new Client(this, new Updates(new File(getFilesDir(), "www"), SITE, version())));
     setContentView(web);
     open(getIntent());
   }
@@ -58,16 +58,20 @@ public class MainActivity extends Activity {
 
   // Classe nommée : le d8 de build-tools 34 échoue sur les classes anonymes compilées par le JDK 21.
   private static final class Client extends WebViewClient {
+    private final MainActivity app;
     private final AssetManager assets;
     private final Updates updates;
-    Client(AssetManager assets, Updates updates) { this.assets = assets; this.updates = updates; }
+    Client(MainActivity app, Updates updates) { this.app = app; this.assets = app.getAssets(); this.updates = updates; }
     @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
       Uri u = r.getUrl();
       if (!HOST.equals(u.getHost())) return null;
       String p = u.getPath() == null || u.getPath().equals("/") ? "/index.html" : u.getPath();
-      // Deux adresses réservées, appelées par update.js. Cette méthode tourne hors du fil d'affichage.
+      // Adresses réservées, appelées par update.js et native.js. Cette méthode tourne hors du fil d'affichage.
       if (p.equals("/__update")) return text(updates.install());
       if (p.equals("/__ok")) { updates.confirm(); return text("ok"); }
+      if (p.equals("/__shell")) return text(String.valueOf(app.version()));
+      if (p.equals("/__notify")) return text(Reminder.set(app, u));
+      if (p.equals("/__share")) { app.runOnUiThread(new Share(app, u.getQueryParameter("text"))); return text("ok"); }
       if (r.isForMainFrame() && p.equals("/index.html")) updates.pick();
       try {
         InputStream in = updates.open(p.substring(1));
@@ -86,7 +90,19 @@ public class MainActivity extends Activity {
       if ("https".equals(u.getScheme())) {
         try { v.getContext().startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { /* aucun navigateur */ }
       }
+      if ("mailto".equals(u.getScheme())) {
+        try { v.getContext().startActivity(new Intent(Intent.ACTION_SENDTO, u)); } catch (ActivityNotFoundException e) { /* aucune messagerie */ }
+      }
       return true;
+    }
+  }
+
+  private static final class Share implements Runnable {
+    private final Activity app;
+    private final String text;
+    Share(Activity app, String text) { this.app = app; this.text = text; }
+    @Override public void run() {
+      try { app.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)); } catch (ActivityNotFoundException e) { /* rien pour partager */ }
     }
   }
 
@@ -101,6 +117,6 @@ public class MainActivity extends Activity {
 
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
   @Override protected void onPause() { super.onPause(); web.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); Reminder.seen(this); }
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 }

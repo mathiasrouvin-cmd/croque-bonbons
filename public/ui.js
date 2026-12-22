@@ -1,3 +1,4 @@
+import { tr, locale } from './i18n.js';
 export const $ = s => document.querySelector(s);
 /** Crée un élément. Le texte passe toujours par textContent ; `html` est réservé à nos propres SVG. */
 export function h(tag, props = {}, ...kids) {
@@ -9,18 +10,18 @@ export function h(tag, props = {}, ...kids) {
     if (k === 'html') el.innerHTML = v;
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'style') el.style.cssText = v;
-    else el.setAttribute(k, v === true ? '' : v);
+    else el.setAttribute(k, v === true ? '' : k === 'aria-label' || k === 'placeholder' ? tr(v) : v);
   }
-  el.append(...kids.flat(9).filter(k => k != null && k !== false));
+  el.append(...kids.flat(9).filter(k => k != null && k !== false).map(tr));
   return el;
 }
 export const ico = (html, cls = '') => h('span.ico' + (cls && '.' + cls), { html, 'aria-hidden': 'true' });
-export const nf = n => Number(n).toLocaleString('fr-FR');
+export const nf = n => Number(n).toLocaleString(locale);
 let tt;
 export function toast(msg) {
   const t = $('#toast'), open = $('#modal').open;
   (open ? $('#modal') : document.body).append(t); // une boîte modale masque tout ce qui est hors d'elle
-  t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200);
+  t.textContent = tr(msg); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200);
 }
 /** Ouvre une boîte ; se résout avec la valeur du bouton choisi (null si fermée). */
 export function modal(title, body, buttons = [], { locked = false } = {}) {

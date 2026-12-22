@@ -3,6 +3,7 @@ import { COLORS, ICON, boss, goalIcon, pieceClass } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
 import { S, save, spend, stock } from './api.js';
 import { play } from './sound.js';
+import { tr } from './i18n.js';
 import { Fx } from './fx.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -59,7 +60,7 @@ class Game {
     this.board.addEventListener('keydown', e => this.key(e));
   }
   /** Nombre d'outils restants sur chaque bouton. */
-  count() { this.tools.querySelectorAll('.tool').forEach(el => { const n = stock(el.dataset.k); el.lastChild.textContent = n ? 'x ' + n : 'Aucun'; el.classList.toggle('none', !n); }); }
+  count() { this.tools.querySelectorAll('.tool').forEach(el => { const n = stock(el.dataset.k); el.lastChild.textContent = n ? 'x ' + n : tr('Aucun'); el.classList.toggle('none', !n); }); }
   cellAt(e) {
     const r = this.board.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H);
     return x < 0 || y < 0 || x >= W || y >= H ? null : y * W + x;
@@ -380,7 +381,7 @@ class Game {
     const at = score >= three ? 100 : score >= two ? 55 + 41 * (score - two) / (three - two) : 55 * score / two;
     bar.firstChild.style.transform = `scaleX(${at / 100})`;
     const text = lit === 3 ? '3 étoiles atteintes !' : `Encore ${nf((lit === 2 ? three : two) - score)} pour ${lit + 1} étoiles · +${nf(this.b.movePoints())} / coup restant`;
-    this.gauge.lastChild.textContent = text; this.gauge.setAttribute('aria-label', text);
+    this.gauge.lastChild.textContent = tr(text); this.gauge.setAttribute('aria-label', tr(text));
     [won, lit > 1, lit > 2].forEach((ok, i) => {
       const el = bar.children[i + 1];
       if (!ok || el.classList.contains('on')) return;
@@ -391,6 +392,7 @@ class Game {
   banner(t) { const el = h('.banner', {}, t); this.board.append(el); setTimeout(() => el.remove(), 1100); }
   armHint() {
     clearTimeout(this.hint);
+    if (!S.opts.hint) return;
     this.hint = setTimeout(() => {
       if (this.busy || this.dead) return;
       const m = this.b.findMoves()[0];

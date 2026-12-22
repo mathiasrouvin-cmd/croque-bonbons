@@ -72,7 +72,33 @@ export const SOUNDS = {
   star: d => bell(note(5 + d), d * 0.22, 0.09, 0.9),
   coin: () => { bell(note(6), 0, 0.065, 0.35); bell(note(8), 0.09, 0.07, 0.6); },
 };
+// ---------- Vibreur ----------
+const BUZZ = { stripe: 18, wrap: 35, bomb: 45, crate: 10, bad: 12, cherry: 20, win: [30, 60, 40], lose: 60 };
+export const buzz = v => { try { navigator.vibrate?.(v); } catch { /* sans vibreur */ } };
+let lastBuzz = 0;
+function shake(name, d) {
+  const v = S.opts.vibrate && BUZZ[name]; if (!v) return;
+  setTimeout(() => { if (Date.now() - lastBuzz < 90) return; lastBuzz = Date.now(); buzz(v); }, typeof d === 'number' ? d * 1000 : 0);
+}
+// ---------- Musique ----------
+// Nappe très douce sur quatre accords, avec quelques notes au hasard de la gamme : jamais deux fois la même boucle.
+const CHORDS = [[130.8, 196, 329.6], [110, 164.8, 261.6], [87.3, 174.6, 220], [98, 146.8, 246.9]], BAR = 4;
+let song = 0, bar = 0, next = 0;
+export function musicBar(t) {
+  CHORDS[bar % 4].forEach(f => osc(f, f, t, BAR, 0.028, 1.4));
+  for (let k = 0; k < 4; k++) if (Math.random() < 0.6) { const f = note(2 + (Math.random() * 6 | 0)), at = t + 0.4 + k * BAR / 4; osc(f, f, at, 0.9, 0.022, 0.04); }
+  bar++;
+}
+export function music(on) {
+  clearInterval(song); song = 0;
+  if (!on) return;
+  try { init(); if (ac.state === 'suspended' && !document.hidden) ac.resume(); } catch { return; }
+  next = Math.max(next, ac.currentTime + 0.1);
+  const fill = () => { if (ac.state !== 'running') return; next = Math.max(next, ac.currentTime + 0.05); while (next < ac.currentTime + 1.5) { musicBar(next); next += BAR; } };
+  song = setInterval(fill, 500);
+}
 export function play(name, ...args) {
+  shake(name, args[0]);
   if (S.mute) return;
   try { init(); if (ac.state === 'suspended') ac.resume(); SOUNDS[name](...args); } catch { /* audio indisponible */ }
 }
