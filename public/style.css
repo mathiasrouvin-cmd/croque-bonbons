@@ -83,7 +83,7 @@ dialog h2{font-size:30px;margin-inline:34px}.close{position:absolute;right:8px;t
 .board{position:relative;width:calc(var(--s)*8);height:calc(var(--s)*8);touch-action:none;clip-path:inset(0 -10px -10px);cursor:pointer}.board.aim{cursor:crosshair;box-shadow:0 0 0 5px var(--lemon);clip-path:none;overflow:hidden}
 .cell,.jelly,.piece,.cursor{position:absolute;left:0;top:0;width:var(--s);height:var(--s);}
 .cell,.jelly,.cursor{transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)))}
-.cell{background:#3b1040e8}.cell.odd{background:#471650e8}
+.cell{background:#f1edff}.cell.odd{background:#e2dafc}
 .jelly{pointer-events:none;transition:opacity .25s,background-color .25s;opacity:0}.jelly.j1,.jelly.j2{opacity:1;background:#ff9cc3;box-shadow:inset 0 0 0 3px #ffd3e4}.jelly.j2{background:#ff4f92;box-shadow:inset 0 0 0 5px #ffd3e4}
 .piece{will-change:transform}.piece i{position:absolute;inset:7%;background-size:contain;background-position:center;background-repeat:no-repeat}
 .piece.gone{pointer-events:none}.piece.sel i{animation:sel .7s ease-in-out infinite alternate}.piece.hinted i{animation:sel .45s ease-in-out 8 alternate}
@@ -165,7 +165,7 @@ dialog h2{font-size:30px;margin-inline:34px}.close{position:absolute;right:8px;t
 .board{position:relative;width:calc(var(--s)*8);height:calc(var(--s)*8);touch-action:none;clip-path:inset(0 -10px -10px);cursor:pointer}.board.aim{cursor:crosshair;box-shadow:0 0 0 5px var(--lemon);clip-path:none;overflow:hidden}
 .cell,.jelly,.piece,.cursor{position:absolute;left:0;top:0;width:var(--s);height:var(--s);}
 .cell,.jelly,.cursor{transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)))}
-.cell{background:#3b1040e8}.cell.odd{background:#471650e8}
+.cell{background:#f1edff}.cell.odd{background:#e2dafc}
 .jelly{pointer-events:none;transition:opacity .25s,background-color .25s;opacity:0}.jelly.j1,.jelly.j2{opacity:1;background:#ff9cc3;box-shadow:inset 0 0 0 3px #ffd3e4}.jelly.j2{background:#ff4f92;box-shadow:inset 0 0 0 5px #ffd3e4}
 .piece{will-change:transform}.piece i{position:absolute;inset:7%;background-size:contain;background-position:center;background-repeat:no-repeat}
 .piece .tm::before{content:"";position:absolute;inset:27%;border-radius:50%;background:#3a1024;border:2px solid #fff}.piece .tm::after{content:attr(data-t);position:absolute;inset:27%;display:grid;place-items:center;color:#fff;font:400 calc(var(--s) * .33)/1 Lilita,sans-serif}
@@ -204,3 +204,7 @@ dialog h2{font-size:30px;margin-inline:34px}.close{position:absolute;right:8px;t
 .piece .p-0w:not(.tm,.cm)::before,.piece .p-1w:not(.tm,.cm)::before,.piece .p-2w:not(.tm,.cm)::before,.piece .p-3w:not(.tm,.cm)::before,.piece .p-4w:not(.tm,.cm)::before,.piece .p-5w:not(.tm,.cm)::before{content:"";position:absolute;right:-14%;top:-14%;width:52%;height:52%;border-radius:50%;background:radial-gradient(#fff8c4,#ffb51fcc 35%,#ff5a1e00 70%);animation:spark .5s ease-in-out infinite alternate}@keyframes spark{from{transform:scale(.55);opacity:.55}to{transform:scale(1.05);opacity:.95}}@media(prefers-reduced-motion:reduce){.piece .p-0w:not(.tm,.cm)::before,.piece .p-1w:not(.tm,.cm)::before,.piece .p-2w:not(.tm,.cm)::before,.piece .p-3w:not(.tm,.cm)::before,.piece .p-4w:not(.tm,.cm)::before,.piece .p-5w:not(.tm,.cm)::before{animation:none;opacity:.5}}
 .piece .p-0h,.piece .p-1h,.piece .p-2h,.piece .p-3h,.piece .p-4h,.piece .p-5h{animation:idleh 2.6s ease-in-out infinite}.piece .p-0v,.piece .p-1v,.piece .p-2v,.piece .p-3v,.piece .p-4v,.piece .p-5v{animation:idlev 2.6s ease-in-out infinite}.piece .p-0w,.piece .p-1w,.piece .p-2w,.piece .p-3w,.piece .p-4w,.piece .p-5w{animation:idlew 1.5s ease-in-out infinite}.piece .p-0f,.piece .p-1f,.piece .p-2f,.piece .p-3f,.piece .p-4f,.piece .p-5f{animation:idlef 1.9s ease-in-out infinite}.piece .p-10{animation:idleb 3.2s ease-in-out infinite}
 @keyframes idleh{0%,60%,to{transform:none;filter:none}70%{transform:translateX(-6%)}80%{transform:translateX(6%) scaleX(1.05);filter:brightness(1.3)}90%{transform:translateX(-2%)}}@keyframes idlev{0%,60%,to{transform:none;filter:none}70%{transform:translateY(-6%)}80%{transform:translateY(6%) scaleY(1.05);filter:brightness(1.3)}90%{transform:translateY(-2%)}}@keyframes idlew{50%{transform:scale(1.07) rotate(3deg)}}@keyframes idlef{50%{transform:translateY(-6%) rotate(-3deg)}}@keyframes idleb{25%{transform:rotate(9deg) scale(1.05)}75%{transform:rotate(-9deg) scale(1.05);filter:brightness(1.35)}}
+/* Partie sur fond clair : les bonbons, plus foncés, ressortent. */
+#game{color:var(--ink);background:#ffe3ee radial-gradient(circle at 50% 42%,#fff8fb 0,#ffe3ee 50%,#ffc4da 100%)}
+#game .ghead .round{background:var(--berry);color:#fff}.stage{border-radius:14px;background:#f5a9c9;box-shadow:0 0 0 5px #fff,0 6px 18px 4px #b0487a40}
+#game .hud{box-shadow:0 3px 12px #b0487a33}#game .upnote,#game .gauge p,#game .tools>p{color:var(--ink)}

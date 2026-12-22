@@ -1,6 +1,6 @@
 // Toutes les illustrations sont des SVG dessinés ici.
 export const COLORS = ['#f0203f', '#ff7a0a', '#ffe22e', '#22b34c', '#2492ff', '#a83df0'];
-const DARK = ['#8f0524', '#a83c00', '#b98200', '#085c26', '#0a4796', '#4f0f86'];
+const DARK = ['#8f0524', '#a83c00', '#935800', '#085c26', '#0a4796', '#4f0f86'];
 export const NAMES = ['fraise', 'orange', 'citron', 'pomme', 'myrtille', 'raisin'];
 const SHAPE = [
   'M50 88C18 66 9 48 12 32 15 15 38 10 50 28 62 10 85 15 88 32 91 48 82 66 50 88Z',
@@ -37,7 +37,7 @@ export function candy(c, s = null, face = false) {
   const fly = s === 'f' || s === 'g', mast = fly ? `<path d="M50 22V42" stroke="#3a1024" stroke-width="8"/>` : '';
   return svg(`<defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="${COLORS[c]}"/><stop offset="1" stop-color="${DARK[c]}"/></radialGradient><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${mast}<g ${fly ? 'transform="translate(11 22) scale(.78)"' : ''}><path d="${d}" fill="url(#${id})" stroke="${DARK[c]}" stroke-width="5.5" stroke-linejoin="round"/>${s || face ? '' : MARK[c]}${deco}<ellipse cx="36" cy="30" rx="11" ry="6" fill="#fff" opacity=".75" transform="rotate(-28 36 30)"/>${eyes}</g>${s === 'f' ? ROTOR : ''}`);
 }
-const bomb = () => svg(`<circle cx="50" cy="50" r="45" fill="none" stroke="#ffd9f4" stroke-width="5"/><circle cx="50" cy="50" r="39" fill="#4a2115" stroke="#2a0f08" stroke-width="4"/>${Array.from({ length: 16 }, (_, i) => {
+const bomb = () => svg(`<circle cx="50" cy="50" r="45" fill="none" stroke="#c03fa0" stroke-width="5"/><circle cx="50" cy="50" r="39" fill="#4a2115" stroke="#2a0f08" stroke-width="4"/>${Array.from({ length: 16 }, (_, i) => {
   const a = i * 2.4, r = 6 + i * 1.85; return `<rect x="-6" y="-2.6" width="12" height="5.2" rx="2.6" fill="${COLORS[i % 6]}" transform="translate(${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}) rotate(${i * 47})"/>`;
 }).join('')}<ellipse cx="36" cy="26" rx="13" ry="6" fill="#fff" opacity=".4" transform="rotate(-25 36 26)"/>`);
 const crate = hp => svg(`<rect x="8" y="8" width="84" height="84" rx="14" fill="${hp > 1 ? '#8a4413' : '#d98a35'}" stroke="#5e2a08" stroke-width="5"/><path d="M50 10V90M10 50H90" stroke="#5e2a08" stroke-width="4" opacity=".55"/><rect x="17" y="17" width="26" height="8" rx="4" fill="#fff" opacity=".45"/>${hp > 1 ? '' : '<path d="M22 30 40 46 32 62 52 74 60 60 78 72" fill="none" stroke="#5e2a08" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'}`);
