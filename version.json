@@ -1,9 +1,8 @@
 {
-  "code": 29,
+  "code": 30,
   "shell": 5,
-  "name": "2.14.0",
+  "name": "2.15.0",
   "news": [
-    "Trois chapitres redessinés : les îles Coco (niveaux 181 à 200), la grotte Praline (201 à 220) et la rivière Grenadine (261 à 280).",
-    "Tous les niveaux de 150 à 280 ont maintenant leur nouveau plateau."
+    "Trois chapitres redessinés : le tramway de la cité Nougat (niveaux 281 à 300), les falaises Berlingot (301 à 320) et la banquise des manchots (341 à 360)."
   ]
 }
