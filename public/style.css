@@ -58,7 +58,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 .tip{background:#d3f3ea;border-radius:14px;padding:10px 14px}.code{font-size:28px;font-weight:900;letter-spacing:3px;user-select:all}
 .result{display:grid;gap:8px;justify-items:center}.stars3{display:flex}.stars3 .ico{width:78px;height:78px;animation:pop .5s backwards}.stars3 .ico:nth-child(2){margin-top:-14px;animation-delay:.2s}.stars3 .ico:nth-child(3){animation-delay:.4s}.bigscore{font-size:44px;color:var(--berry)}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}}
-#toast{position:fixed;z-index:9;left:50%;translate:-50% 20px;width:max-content;opacity:0;pointer-events:none;transition:.25s}#toast.on{opacity:1;translate:-50%}
+#toast{position:fixed;z-index:21;left:50%;translate:-50% 20px;width:max-content;opacity:0;pointer-events:none;transition:.25s}#toast.on{opacity:1;translate:-50%}
 .google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border:2px solid #dcbfa6;border-radius:14px;background:#fff;font-weight:900}.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px}.or::before,.or::after{content:"";flex:1;height:2px;background:var(--line)}
 .error{background:#ffd9dc;color:#8d0f1c;border-radius:12px;padding:8px 12px}
 /* Partie */
@@ -87,7 +87,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 .news{margin:0;padding-left:20px;text-align:left;line-height:1.45}.news li+li{margin-top:6px}
 .flyer{position:absolute;left:0;top:0;width:var(--s);height:var(--s);z-index:3;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 5px #3a102455)}.flyer i{position:absolute;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat}.flyer .p-rotor{transform-origin:50% 20%;animation:rotor .09s linear infinite alternate}@keyframes rotor{to{transform:scaleX(.15)}}
 .piece.gone{pointer-events:none}.piece.sel i{animation:sel .7s ease-in-out infinite alternate}.piece.hinted i{animation:sel .45s ease-in-out 8 alternate}
-@keyframes sel{from{transform:scale(1)}to{transform:scale(1.14);filter:brightness(1.2)}}
+@keyframes sel{from{transform:scale(1)}to{transform:scale(1.14)}}
 .cursor{border:4px solid #fff;border-radius:12px;pointer-events:none}.stage{position:relative}.fx{position:fixed;z-index:2;inset:0;width:100%;height:100%;pointer-events:none}
 .beam{pointer-events:none;z-index:2}.beam::before{content:"";position:absolute;background:#fff;border-radius:99px}
 .beam.h::before{left:calc(var(--x)*-1*var(--s));width:calc(var(--s)*8);top:32%;height:36%;animation:bh .36s forwards}.beam.v::before{top:calc(var(--y)*-1*var(--s));height:calc(var(--s)*8);left:32%;width:36%;animation:bv .36s forwards}.beam.w::before{inset:calc(var(--r)*-1*var(--s));border-radius:50%;animation:bw .36s forwards}

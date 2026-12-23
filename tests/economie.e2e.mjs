@@ -23,7 +23,7 @@ const rig = p => p.evaluate(async () => {
   P.swap = function (...a) { const r = swap.apply(this, a); if (r && window.cheat === 'lose') this.moves = 0; return r; };
 });
 const move = async (p, cheat) => {
-  await p.locator('.board').waitFor(); await p.waitForTimeout(300);
+  await p.locator('.board').waitFor(); await p.locator('.avantpartie').waitFor({ state: 'detached' }); await p.waitForTimeout(300);
   const m = await p.evaluate(c => { window.cheat = c; const r = document.querySelector('.board').getBoundingClientRect(); return board.findMoves()[0].map(i => [r.left + (i % 9 + .5) * r.width / 9, r.top + ((i / 9 | 0) + .5) * r.width / 9]); }, cheat);
   await p.mouse.move(...m[0]); await p.mouse.down(); await p.mouse.move(...m[1], { steps: 3 }); await p.mouse.up();
 };
@@ -147,7 +147,7 @@ async function english() {
   await p.click('.node.now'); await look(p, 'en-avant'); await btn(p, 'Play').click(); await move(p, 'lose'); await btn(p, /\+5 moves/).waitFor(); await look(p, 'en-plus-de-coups'); await btn(p, 'Give up').click(); await btn(p, 'Try again').waitFor(); await look(p, 'en-rate'); await btn(p, 'Try again').click(); await btn(p, 'Play').click(); await move(p, 'win'); await p.locator('.bigscore').waitFor({ timeout: 20000 }); await look(p, 'en-victoire');
   await p.evaluate(async () => { const { tr } = await import('./i18n.js'), f = await import('./fetes.js'), out = {}; for (let d = 0; d < 60; d++) for (const m of f.missionsOf('jour ' + d)) out[f.missionText(m)] = tr(f.missionText(m)); for (const t of ['Encore 2 victoires : 1 bonbon offert', 'Encore 1 victoire : 3 bonbons offerts', 'Remplir les vies coûte 400 pièces. Il t\'en manque 30.', '3 j 4 h', '5 h 12', 'Ramasse 4 œufs dorés', '1 souvenir sur 100', 'Tu n\'en as plus : la boutique en vend.', 'Tu perds une vie.', 'Partie interrompue : tu perds une vie.', 'Tu redescends à la marche 3.', 'Tu perds une vie. Tu redescends à la marche 3.', 'Partie interrompue : tu perds une vie. Tu repars du bas de la montée.', 'Tes bonus de départ seront perdus.', 'Tu n\'as pas encore joué : tu ne perds rien.', 'Reprendre mon achat', 'Un instant…', 'Vérifie la date et l\'heure de ton téléphone.', 'Connexion coupée. Réessaie : tu ne paieras pas deux fois.', 'Plus de duo : la boutique en vend.', 'Cadeau déjà récupéré.', 'Termine d\'abord les trois missions.']) out[t] = tr(t); window.sample = out; });
   if (process.env.VOIR) console.log(await p.evaluate(() => sample));
-  const { CHAPTERS } = await import('../public/world.js'); return (await p.evaluate(() => [...missing])).filter(x => !CHAPTERS.includes(x) && x !== 'Croque-Bonbons');
+  const { CHAPTERS } = await import('../public/world.js'); return (await p.evaluate(() => [...missing])).filter(x => !CHAPTERS.includes(x) && x !== 'Croque-Bonbons' && x !== 'https://…'); // une adresse ne se traduit pas
 }
 const jobs = [['petit téléphone', () => solo([360, 640])], ['téléphone', () => solo([390, 844])], ['week-end', weekend], ['compte', account], ['relecture', review], ['animations', animated], ['paramètres', settings], ['anglais', english]].filter(([n]) => !process.env.SEUL || n === process.env.SEUL); let ok = true, lost = [];
 for (const [n, f] of jobs) try { lost = lost.concat((await f()) ?? []); console.log(n, ': ok'); } catch (e) { ok = false; console.log(n, ':', e.message.slice(0, 600), e.stack.match(/economie.e2e.mjs:\d+:\d+/g)?.slice(0, 3)); }

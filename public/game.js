@@ -1,5 +1,5 @@
 import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE, KEY, BALLOON, BUBBLE, HEDGE, NUT, TIN, LAMP, GOLD, isBlock } from './engine.js';
-import { COLORS, ICON, boss, chauffer, classesDe, goalIcon, pieceClass, setPlace, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt, henArt, PLACES } from './art.js';
+import { COLORS, ICON, boss, chauffer, classesDe, figerTout, goalIcon, pieceClass, setPlace, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt, henArt, PLACES } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
 import { S, reached, save, spend, stock, unsure } from './api.js';
 import { LEVELS } from './levels.js';
@@ -13,6 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const pos = (x, y) => `translate(${x * 100}%,${y * 100}%)`;
 const FLY = 600; // durée de vol d'une hélice
+const AVANT = 900, AVANT_MAX = 3500; // écran d'avant partie
 const MEGA = 430; // deux bonbons explosifs : la bombe géante enfle avant de sauter
 const CHARGE = 230; // le bonbon explosif se gonfle avant d'exploser
 const NOVA = 620; // deux boules magiques : l'énergie s'accumule plus longtemps
@@ -60,16 +61,27 @@ class Game {
       const b = this.b; this.onend?.({ won: !!r?.won, moved: this.stats.moved, crates: b.broken, made: { ...b.made }, collected: [...b.collected], combos: this.stats.combos });
       clearTimeout(this.hint); clearTimeout(this.rest); this.fx.stop(); this.dead = true;
       removeEventListener('popstate', this.onpop); removeEventListener('resize', this.onsize); $('#game').removeEventListener('touchstart', this.onedge); $('#game').removeEventListener('click', this.onskip); if (this.trap) history.back();
-      $('#game').hidden = true; $('#game').replaceChildren(); done(r); plusTard(3000);
+      this.voile?.remove(); $('#game').hidden = true; $('#game').replaceChildren(); done(r); plusTard(3000);
     };
-    this.entrer(); chauffer([...new Set(this.b.cells.map(p => p && pieceClass(p)).filter(Boolean)), ...bonbons(this.level.colors)]); // images prêtes avant la première explosion
+    this.entrer();
     setTimeout(() => this.dead || this.fx.viser([this.bossEl?.firstChild, ...this.goalEls.map(el => el.firstChild)].filter(Boolean)), 700);
   }
+  /** Écran d'avant partie, aux couleurs du chapitre : les bonbons du niveau sont peints pendant ce temps, rien ne se dessine plus en jeu. Jamais moins de AVANT ms, jamais plus de AVANT_MAX. */
+  async charger(s) {
+    const t0 = performance.now(), p = palette(chapitreDe(this)), barre = h('i'), attends = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
+    this.voile = h('.avantpartie', { role: 'status', 'aria-label': 'Chargement…', style: `--h:${p.ciel[0]};--b:${p.ciel.at(-2)}` }, h('.rayons'), h('.ami2', { html: image('mascotte', 'joie'), 'aria-hidden': 'true' }), h('p.nom', {}, this.title), h('.barre', {}, h('span', {}, barre)));
+    document.body.append(this.voile); await image1();
+    const tout = figerTout([...new Set(s.cells.filter(Boolean).map(pieceClass)), ...bonbons(this.level.colors)]); barre.style.transform = 'translateX(-10%)'; // la barre avance d'un pas régulier
+    await Promise.race([Promise.all([tout, attends(AVANT)]), attends(AVANT_MAX - (performance.now() - t0))]); barre.style.cssText = 'transform:none;transition-duration:.15s';
+  }
+  /** L'écran d'avant partie s'efface sur le plateau vide, juste avant que les bonbons tombent. */
+  lever() { const v = this.voile; if (!v) return; this.voile = null; v.classList.add('fini'); setTimeout(() => v.remove(), 260); }
   /** Le plateau s'installe en plusieurs temps, une image affichée entre chaque, au lieu d'un seul long blocage : écran, décor, puis bonbons qui tombent. */
   async entrer() {
-    const root = $('#game'), s = this.b.snapshot(); root.style.opacity = 0; s.jelly.forEach((v, i) => this.jelly(i, v)); this.status(s);
+    const root = $('#game'), s = this.b.snapshot(); root.style.opacity = 0; const pret = this.charger(s); s.jelly.forEach((v, i) => this.jelly(i, v)); this.status(s);
     await image1(); if (this.dead) return; this.board.hidden = false;
-    await image1(); if (this.dead) return; this.decor(root, palette(chapitreDe(this))); root.style.opacity = '';
+    await image1(); if (this.dead) return; const fond = this.decor(root, palette(chapitreDe(this))); root.style.opacity = '';
+    await pret; if (this.dead) return; await Promise.race([fond, new Promise(r => setTimeout(r, 900))]); if (this.dead) return; await image1(); if (this.dead) return; this.lever();
     let t0; for (const bas of [false, true]) { // le haut du plateau, puis le bas une image plus tard, avancé d'autant : la chute est la même
       await image1(); if (this.dead) return; t0 ??= performance.now(); const avance = performance.now() - t0;
       s.cells.forEach((p, i) => { const y = (i / W) | 0; if (p && (y > 4) === bas) this.drop(this.spawn(p, i, this.level.up ? y + H : y - H), i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14 - avance); });
@@ -132,10 +144,10 @@ class Game {
     const mur = i => this.b.wall[i], mask = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => !mur(y * W + x))), s = this.board.clientWidth / W || CASE, large = (innerWidth - W * s) / 2 * CASE / s > 8;
     const cote = q => root.querySelector(q).getBoundingClientRect().bottom, d = this.dock.getBoundingClientRect(), lieux = { t0: this.board.getBoundingClientRect().top, bar: cote('.bar'), hud: cote('.hud') }; // tout mesurer avant de rien changer
     this.cadre.style.cssText = `--m:${MARGE / CASE};--hc:${(H * CASE + 2 * MARGE + 14) / CASE};background-image:url("data:image/svg+xml,${encodeURIComponent(autonome(cadrePlateau(mask, CASE, MARGE, large ? {} : { e: 1.3, w: 4.4, o: .7 })))}")`;
-    root.style.background = `linear-gradient(${p.ciel.join()})`; this.paysage(root, p, s, lieux); this.dock.style.setProperty('--comptoir', fond('comptoir', Math.round((d.height + 26) * 390 / d.width)));
+    root.style.background = `linear-gradient(${p.ciel.join()})`; const peint = this.paysage(root, p, s, lieux); this.dock.style.setProperty('--comptoir', fond('comptoir', Math.round((d.height + 26) * 390 / d.width)));
     // Croquin s'assoit dans un coin découpé du plateau ; sans coin libre, il se tient sur le comptoir s'il y a la place
     const assise = x => { let y = 0; while (y < H && mur(y * W + x)) y++; return y > +root.style.getPropertyValue('--r0') && y < 5 ? y : 0; }, x = assise(0) ? 0 : assise(W - 1) ? W - 1 : -1;
-    this.ami = h('.ami' + (x < 0 ? '.debout' : x ? '.droite' : ''), { 'aria-hidden': 'true', style: x < 0 ? '' : `--x:${x};--y:${assise(x)}`, html: image('mascotte', x < 0 ? 'salut' : 'assis') + image('mascotte', 'joie') }); if (x >= 0 || d.height > 108 || innerWidth >= 700) (x < 0 ? this.dock : this.stage).append(this.ami);
+    this.ami = h('.ami' + (x < 0 ? '.debout' : x ? '.droite' : ''), { 'aria-hidden': 'true', style: x < 0 ? '' : `--x:${x};--y:${assise(x)}`, html: image('mascotte', x < 0 ? 'salut' : 'assis') + image('mascotte', 'joie') }); if (x >= 0 || d.height > 108 || innerWidth >= 700) (x < 0 ? this.dock : this.stage).append(this.ami); return peint;
   }
   /** Le décor suit la mise en page : château posé dans la plus grande échancrure du haut du plateau, collines jusqu'au comptoir. */
   paysage(root, p, s, { t0, bar, hud }) {
@@ -143,7 +155,7 @@ class Game {
     let best = { v: 0 }; for (let a = 0; a < W; a++) for (let b = a; b < W; b++) { const n = Math.min(...mur.slice(a, b + 1)), e = (b - a + 1) * s, v = Math.min(e * .86, t0 + n * s - bar + 14, 190); if (b - a < 4 && (!a && mur[0] || b === W - 1 && !mur[0])) continue; const c = (a + b + 1) / 2 - W / 2; if (v - Math.abs(c) > best.v) best = { v: v - Math.abs(c), t: v, x: (innerWidth - W * s) / 2 + (a + b + 1) / 2 * s, y: t0 + n * s + 6 }; }
     if (!(best.t > 62)) { const b = t0 + r0 * s + 14; best = { x: innerWidth / 2, y: b, t: Math.max(80, b - hud - 2) }; }
     const n = v => Math.round(v * u), haut = innerWidth > 800 ? 800 : innerWidth;
-    peindre(haut, Math.round(haut * innerHeight / innerWidth), 'fondPartie', p, Math.round(l), [n(hud), n(t0 + r0 * s), n(t0 + (H - r1) * s)], { x: Math.round(best.x * u + 195 - l / 2), y: n(best.y), t: n(best.t) }).then(i => this.dead || (root.style.backgroundImage = `${i}, linear-gradient(${p.ciel.join()})`, root.style.backgroundSize = 'cover', root.style.backgroundPosition = '50% 0'));
+    return peindre(haut, Math.round(haut * innerHeight / innerWidth), 'fondPartie', p, Math.round(l), [n(hud), n(t0 + r0 * s), n(t0 + (H - r1) * s)], { x: Math.round(best.x * u + 195 - l / 2), y: n(best.y), t: n(best.t) }).then(i => this.dead || (root.style.backgroundImage = `${i}, linear-gradient(${p.ciel.join()})`, root.style.backgroundSize = 'cover', root.style.backgroundPosition = '50% 0'));
   }
   /** Croquin se réjouit un instant, d'un petit bond. */
   joie(ms = 1500) {
@@ -440,8 +452,9 @@ class Game {
     this.status(s);
   }
   jelly(i, v) { const c = 'jelly j' + v; if (this.jellies[i].className !== c) { this.jellies[i].className = c; return true; } }
+  // Jamais de filtre sur des bonbons animés en nombre : chacun coûterait une couche de dessin de plus par image. L'éclat vient de la toile des effets.
   grow(el, delay = 0) {
-    if (!calm.matches) el.firstChild.animate([{ transform: 'scale(.3)', filter: 'brightness(2.4)' }, { transform: 'scale(1.28)', filter: 'brightness(1.5)', offset: 0.55 }, { transform: 'scale(1)', filter: 'brightness(1)' }],
+    if (!calm.matches) el.firstChild.animate([{ transform: 'scale(.3)' }, { transform: 'scale(1.28)', offset: 0.55 }, { transform: 'scale(1)' }],
       { duration: 340, delay, easing: 'ease-out', fill: 'backwards' });
   }
   /** Chute avec accélération, puis léger rebond à l'arrivée. */
@@ -501,7 +514,7 @@ class Game {
       if (goal != null && !s.fx.length) { // les bonbons alignés fusionnent dans le nouveau bonbon spécial
         life = MERGE; const gx = goal % W, gy = (goal / W) | 0, dx = i % W - gx, dy = ((i / W) | 0) - gy;
         el.animate(calm.matches ? [{ transform: el.style.transform }, { transform: pos(gx, gy) }] : Array.from({ length: 11 }, (_, n) => { const e = (n / 10) ** 2, c = Math.cos(e * 2.2) * (1 - e), v = Math.sin(e * 2.2) * (1 - e); return { transform: `${pos(gx + dx * c - dy * v, gy + dx * v + dy * c)} scale(${1 + 0.25 * Math.sin(Math.PI * n / 10) - 0.45 * e})` }; }), { duration: life, fill: 'forwards' });
-        el.animate([{ opacity: 1, filter: 'brightness(1)' }, { opacity: 1, filter: 'brightness(1.8)', offset: 0.8 }, { opacity: 0, filter: 'brightness(2.5)' }], { duration: life, fill: 'forwards' });
+        el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: life, fill: 'forwards' });
       } else if (charged.has(i)) { // il se tasse, enfle en blanchissant, tremble, puis éclate
         const c = charged.get(i) * k; life = c + 90; el.style.zIndex = 5; const big = s.fx.some(f => f.i === i && f.r === 4) ? 1.9 : 1.1; this.board.append(el); // la bombe passe devant tout
         el.firstChild.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.84)', filter: 'brightness(1)', offset: 0.2 }, { transform: `scale(${1.25 * big}) rotate(-9deg)`, filter: 'brightness(1.3)', offset: 0.42 }, { transform: `scale(${1.45 * big}) rotate(9deg)`, filter: 'brightness(1.7)', offset: 0.56 }, { transform: `scale(${1.6 * big}) rotate(-7deg)`, filter: 'brightness(2.1)', offset: 0.68 }, { transform: `scale(${1.7 * big})`, opacity: 1, filter: 'brightness(3)', offset: 0.8 }, { transform: `scale(${2.1 * big})`, opacity: 0, filter: 'brightness(3)' }],
@@ -509,10 +522,10 @@ class Game {
         if (bits) this.fx.shatter(i, pieceClass(p ?? { c: 0 }), color, t + c, i % W + 0.5, ((i / W) | 0) + 0.5, 9);
       } else if (bits && p && blown.has(i)) { // soufflé par une bombe : il vole en morceaux
         const f = blown.get(i); life = 60;
-        el.firstChild.animate([{ filter: 'brightness(1)', opacity: 1 }, { filter: 'brightness(3)', opacity: 1, offset: 0.7 }, { filter: 'brightness(3)', opacity: 0 }], { duration: life, delay: t, fill: 'both' });
+        el.firstChild.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: life, delay: t, fill: 'both' });
         this.fx.shatter(i, pieceClass(p), color, t + 30, f.i % W + 0.5, ((f.i / W) | 0) + 0.5, f.r > 4 ? 13 : f.r > 2 ? 14 : 10);
       } else {
-        el.firstChild.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.2)', opacity: 1, filter: 'brightness(1.5)', offset: 0.35 }, { transform: 'scale(.15)', opacity: 0, filter: 'brightness(1.9)' }],
+        el.firstChild.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.35 }, { transform: 'scale(.15)', opacity: 0 }],
           { duration: life, delay: t, easing: 'ease-out', fill: 'both' });
         if (bits) this.fx.burst(i, color, t + life * 0.3, bits);
       }
@@ -573,7 +586,8 @@ class Game {
         });
       }
     });
-    if (shake && !calm.matches) for (const el of [this.board, this.cadre]) el.animate([[0, 0], [-0.3, 1], [0.8, -0.8], [-0.7, 0.5], [0.45, -0.35], [-0.25, 0.2], [0.1, -0.1], [0, 0]].map(([x, y]) => ({ transform: `translate(${x * shake * 5}px,${y * shake * 5}px) rotate(${x * shake * 0.45}deg) scale(${1 + y * shake * 0.018})` })), { duration: 520, delay: quake, easing: 'ease-out' });
+    // Un simple déplacement : tourner ou agrandir le plateau obligerait à redessiner tout ce qu'il porte
+    if (shake && !calm.matches) for (const el of [this.board, this.cadre]) el.animate([[0, 0], [-0.3, 1], [0.8, -0.8], [-0.7, 0.5], [0.45, -0.35], [-0.25, 0.2], [0.1, -0.1], [0, 0]].map(([x, y]) => ({ transform: `translate(${x * shake * 5.5}px,${y * shake * 5.5}px)` })), { duration: 520, delay: quake, easing: 'ease-out' });
     return shake;
   }
   /** Visé par la foudre : le bonbon tremble jusqu'à l'impact. */

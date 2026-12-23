@@ -10,6 +10,8 @@
 #accueil .l{animation:pop .42s calc(var(--i)*55ms) cubic-bezier(.2,.9,.3,1) both}#accueil .n{animation:noue .8s .1s cubic-bezier(.2,.9,.25,1) both}
 .vite #accueil .studio{display:none}.vite #accueil .barre i{animation-delay:0s}
 #accueil.fini{opacity:0;transition:opacity .28s .16s;pointer-events:none}#accueil.fini .barre i{animation:none;transition:transform .16s}
+/* Les pages s'ouvrent une première fois derrière l'écran : dessinées pour de vrai, donc prêtes, mais jamais vues */
+.repet{position:fixed;z-index:98;overflow:hidden;pointer-events:none}#accueil~#modal,#accueil~#modal::backdrop{opacity:.01!important;animation:none!important;transition:none!important}#accueil~#modal,#accueil~#modal *{pointer-events:none!important}
 @keyframes pop{from{opacity:0;transform:translateY(26px)}}@keyframes noue{from{opacity:0;transform:rotate(-200deg) scale(.3)}}
 @keyframes part{to{opacity:0;visibility:hidden}}@keyframes barre{from{transform:translateX(-100%)}to{transform:translateX(-8%)}}@keyframes secours{to{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#accueil .l,#accueil .n{animation:none}}

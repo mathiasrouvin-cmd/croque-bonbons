@@ -115,7 +115,7 @@ let board = 'players';
 /** Dernières pages reçues, pour ce compte : montrées aussitôt, puis remplacées si le serveur dit autre chose. */
 const recu = new Map(), lire = async fn => { const t = S.token, d = await call(fn); if (t === S.token) recu.set(fn, { t, d }); return d; }, connu = fn => { const r = recu.get(fn); return r?.t === S.token ? r.d : null; };
 /** Demande d'avance la guilde et le classement, pour que leur première ouverture n'attende pas. */
-export function prevoir() { if (S.token) for (const fn of ['leaderboard', ...(S.me?.guild ? ['guild_get'] : [])]) if (!connu(fn)) lire(fn).catch(() => {}); }
+export const prevoir = () => Promise.all(S.token ? ['leaderboard', ...(S.me?.guild ? ['guild_get'] : [])].filter(fn => !connu(fn)).map(fn => lire(fn).catch(() => {})) : []);
 export async function rankView(root) {
   if (!S.token) return root.replaceChildren(h('.page', {}, h('.coupe', { html: image('coupe'), 'aria-hidden': 'true' }), empty('Classement', solo ? 'Le classement est disponible dans la version complète.' : 'Connecte-toi depuis l\'onglet Profil pour te mesurer aux autres joueurs.')));
   const list = h('.list', {}, h('p.small', {}, 'Chargement…'));

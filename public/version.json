@@ -1,9 +1,10 @@
 {
-  "code": 35,
+  "code": 36,
   "shell": 5,
-  "name": "3.0.2",
+  "name": "3.0.3",
   "news": [
-    "Un nouvel écran de démarrage, le temps que le jeu se prépare.",
-    "Les explosions et les fins de partie sont plus fluides."
+    "Des explosions bien plus légères pour le téléphone, surtout bombe et rayé ensemble.",
+    "Un écran de chargement avant chaque partie : tout est prêt avant le premier coup.",
+    "Toutes les pages sont prêtes dès l'ouverture : guilde, coupe, boutique, missions, cadeau."
   ]
 }

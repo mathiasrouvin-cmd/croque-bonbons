@@ -7,7 +7,7 @@ const srv = serve(await openDb()); await new Promise(r => srv.listen(0, r)); con
 for (const iphone of [false, true]) {
   const p = await (await br.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true })).newPage(); p.setDefaultTimeout(8000);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); if (iphone) await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
-  await p.goto(url); const n0 = await p.evaluate(() => history.length);
+  await p.goto(url); await p.locator('#accueil').waitFor({ state: 'detached' }); const n0 = await p.evaluate(() => history.length);
   await p.locator('.node.now').dispatchEvent('click'); await p.getByRole('button', { name: 'J\'ai compris' }).click(); await p.getByRole('button', { name: 'Jouer' }).click(); await p.locator('.piece').first().waitFor(); await p.waitForTimeout(1500);
   const state = () => p.evaluate(() => [!document.querySelector('#game').hidden, document.querySelector('#modal').open]);
   if (iphone) assert.equal(await p.evaluate(() => history.length), n0, 'aucune page où revenir');

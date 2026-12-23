@@ -48,7 +48,7 @@ const r = await Promise.all(['attendre', 'toucher', 'retour'].map(play)); consol
 assert.ok(r[1].ms < 900 && r[2].ms < 900 && r[0].ms > 1500 && r[0].ms < 13000, 'passer est bien plus rapide');
 // Sur le plateau, seul un indice bouge tout seul
 {
-  const p = await br.newPage(); await p.goto(`http://localhost:${srv.address().port}/`); await p.locator('.node.now').dispatchEvent('click'); await p.getByRole('button', { name: 'J\'ai compris' }).click(); await p.getByRole('button', { name: 'Jouer' }).click(); await p.locator('.piece').first().waitFor(); await p.waitForTimeout(1500);
+  const p = await br.newPage(); await p.goto(`http://localhost:${srv.address().port}/`); await p.locator('#accueil').waitFor({ state: 'detached' }); await p.locator('.node.now').dispatchEvent('click'); await p.getByRole('button', { name: 'J\'ai compris' }).click(); await p.getByRole('button', { name: 'Jouer' }).click(); await p.locator('.piece').first().waitFor(); await p.waitForTimeout(1500);
   const moving = await p.evaluate(() => {
     const all = [...document.querySelectorAll('.piece')], run = () => document.querySelector('.board').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length;
     ['0h', '1v', '2w', '3f', '10', '0 tm', '1 tm hot', '2 cm m3', '3 k1', '13', '14-1'].forEach((c, k) => (all[k].firstChild.className = 'p-' + c)); const still = run();
@@ -58,7 +58,7 @@ assert.ok(r[1].ms < 900 && r[2].ms < 900 && r[0].ms > 1500 && r[0].ms < 13000, '
 }
 { // Mini-tuto : montré une seule fois avant le niveau, puis à revoir depuis le niveau ou les paramètres. Un habitué au niveau 64 ne voit que le caméléon.
   const p = await (await br.newContext({ viewport: { width: 360, height: 640 } })).newPage(), url = `http://localhost:${srv.address().port}/`; p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
-  const go = () => p.locator('.node.now').dispatchEvent('click'), got = p.getByRole('button', { name: 'J\'ai compris' }), title = () => p.locator('#modal h2').innerText();
+  const go = async () => { await p.locator('#accueil').waitFor({ state: 'detached' }); await p.locator('.node.now').dispatchEvent('click'); }, got = p.getByRole('button', { name: 'J\'ai compris' }), title = () => p.locator('#modal h2').innerText();
   await p.goto(url); await go(); await p.locator('.demo .piece').first().waitFor(); assert.equal(await title(), 'Aligner 3 bonbons');
   assert.ok(await p.locator('#modal').evaluate(d => [d, d.querySelector('.mbody')].every(e => e.scrollHeight <= e.clientHeight + 1)), 'le tuto tient sur un petit écran');
   await p.waitForTimeout(300); await got.click(); await p.getByText('Niveau 1', { exact: true }).waitFor(); await p.waitForTimeout(300); await p.getByRole('button', { name: 'Fermer' }).click();
