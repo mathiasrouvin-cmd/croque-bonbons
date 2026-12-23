@@ -210,6 +210,8 @@ export function installPieces() {
   css.push(`.bf::after{content:"";position:absolute;right:-6%;top:-8%;width:62%;height:62%;background:${url(fly())} center/contain no-repeat}.jam.on{background-image:${url(jam())}}.gate{background-image:${url(gate())}}.fog{background-image:${url(fog())}}.belt{background-image:${url(belt())}}.rail::before{background-image:${url(rail())}}`);
   // !important plus haut : le bonbon du caméléon ne cède sa place à aucun autre habillage nommé m1, m2 ou m3 (médailles du classement)
   COLORS.forEach((c, i) => css.push(`.m${i}::after{background:#fff ${url(candy(i))} center/88% no-repeat}`)); // caméléon : le vrai bonbon qui vient, avec sa forme
+  // Android : chaque bonbon garde sa surface de dessin toute la partie. Sinon une explosion en crée cinquante d'un coup et l'écran s'arrête (mesuré sur téléphone : 75 ms, 42 avec)
+  if (PEINT) css.push('#game :is(.board,.cadre){will-change:transform}.stage .piece i{will-change:transform,opacity}');
   document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
 }
 /** Quatre éclats découpés dans l'image d'un bonbon, pour qu'il vole vraiment en morceaux. null tant que l'image n'est pas prête. */
@@ -231,6 +233,26 @@ export function shards(cls, couper = true) {
   const cut = [0, 2, 4, 6].map(n => { const c = typeof document === 'undefined' ? new OffscreenCanvas(96, 96) : document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 96; g.beginPath(); g.moveTo(...C); for (const m of [n + 7, n, n + 1]) g.lineTo(...E[m % 8]); g.closePath(); g.save(); g.clip(); g.drawImage(img, 0, 0, 96, 96); g.restore(); return c; });
   pieces.set(k, cut); return cut;
 }
+/** Sur Android, un bonbon qui s'anime est repeint en entier, et un dessin vectoriel coûte cher à repeindre : une explosion en demande cinquante d'un coup.
+ *  Chaque bonbon est donc peint une seule fois, en pixels, un peu plus grand que sa case ; le plateau utilise cette image. Ailleurs, le dessin vectoriel reste. */
+const figes = new Map(), enPose = new Map(); let feuille = null;
+const PEINT = typeof document !== 'undefined' && /Chrome\//.test(navigator.userAgent) && typeof OffscreenCanvas !== 'undefined';
+const figer = k => { if (!enPose.has(k)) enPose.set(k, poser(k)); return enPose.get(k); };
+async function poser(k) {
+  const s = sprites.get(k); if (!PEINT || !(s instanceof HTMLImageElement)) return;
+  try {
+    const n = Math.min(256, Math.max(96, Math.round(Math.min(innerWidth, 900) / 9 * devicePixelRatio * 1.3))); await s.decode();
+    const c = new OffscreenCanvas(n, n); c.getContext('2d', { willReadFrequently: true }).drawImage(s, 0, 0, n, n);
+    const i = new Image(); i.src = URL.createObjectURL(await c.convertToBlob()); await i.decode(); figes.set(k, i); // gardée : l'image est déjà là quand la règle arrive, rien ne clignote
+    feuille ??= document.head.appendChild(document.createElement('style')).sheet;
+    feuille.insertRule(`.stage .p-${k}{background-image:url("${i.src}")}`); if (/^[0-5][hvwfg]?$/.test(k)) feuille.insertRule(`.stage .piece .cm.p-${k}{background-image:url("${i.src}")!important}`);
+  } catch { /* le dessin vectoriel reste en place */ }
+}
+/** Derrière l'écran d'avant partie : tous ces bonbons d'affilée, sans attendre que la page soit libre. */
+export async function figerTout(classes) {
+  const l = [...new Set(classes.map(c => c.split(' ')[0].slice(2)))];
+  for (const [n, k] of l.entries()) { shards('p-' + k, false); if (PEINT) await figer(k); else await sprites.get(k)?.decode?.().catch(() => {}); if (n % 6 === 5) await new Promise(r => setTimeout(r)); }
+}
 /** Prépare à l'avance les dessins de ces classes, un par un quand la page est libre : la première apparition d'un bonbon spécial ne coûte plus rien. */
 const chauds = new Set(), attente = []; let enCours = false;
 const libre = f => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 30));
@@ -240,7 +262,7 @@ export function chauffer(classes) {
   const pas = () => {
     const c = attente.shift(); if (!c) return void (enCours = false);
     const i = document.createElement('i'), d = document.createElement('div'); i.className = c; d.className = 'piece'; d.style.cssText = 'position:fixed;left:-9px;width:1px;height:1px;visibility:hidden'; d.append(i); document.body.append(d); getComputedStyle(i).backgroundImage; d.remove();
-    shards(c, false); if (!envoyer) { const g = sprites.get(c.split(' ')[0].slice(2)); g?.decode?.().then(() => libre(() => shards(c)), () => {}); }
+    shards(c, false); figer(c.split(' ')[0].slice(2)); if (!envoyer) { const g = sprites.get(c.split(' ')[0].slice(2)); g?.decode?.().then(() => libre(() => shards(c)), () => {}); }
     libre(pas);
   };
   libre(pas);

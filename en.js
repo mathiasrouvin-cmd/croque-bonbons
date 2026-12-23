@@ -2768,5 +2768,8 @@ Les caméléons sont beaucoup plus lisibles et les bonbons ont un léger relief.
 La guilde et le classement s'ouvrent tout de suite, sans attendre.|The guild and the ranking open right away, without waiting.
 Un nouvel écran de démarrage, le temps que le jeu se prépare.|A new opening screen while the game gets ready.
 Les explosions et les fins de partie sont plus fluides.|Explosions and end-of-level finales are smoother.
+Toutes les pages sont prêtes dès l'ouverture : guilde, coupe, boutique, missions, cadeau.|Every page is ready as soon as the game opens: guild, cup, shop, missions, gift.
+Des explosions bien plus légères pour le téléphone, surtout bombe et rayé ensemble.|Much lighter explosions for your phone, especially wrapped and striped together.
+Un écran de chargement avant chaque partie : tout est prêt avant le premier coup.|A loading screen before each game: everything is ready before your first move.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

@@ -8,12 +8,12 @@ import { CONTES } from './habits.js';
 import { raw, lang, tr } from './i18n.js';
 import { sceneOf, duoOf, BLOCKS, PER, CHAPTERS, HARD, hardOf, colorsOf, chapterOf, bonusOf, toolOf } from './world.js';
 import { S, save, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, buy, stock, COST, STAR, MORE, canPay, unsure, owed, useOwed, dropMoves, giftReady, online, finishGoogle, lives, nextLife, loseLife, today, LIVES } from './api.js';
-import { playGame } from './game.js';
+import { playGame, preparerPartie } from './game.js';
 import { play } from './sound.js';
 import { checkUpdate, bootOk } from './update.js';
 import { guildView, rankView, profileView, stopGuild, rename, prevoir } from './social.js';
 import { settingsView, mayPlay } from './settings.js';
-import { FEASTS, FRUIT, BOOSTS, hearts, clock, itemPic, livesBox, calendarBox, boostRow, seriesRow, startWith, missionToken, podiums, note, shelf, announce, waiting } from './fetes.js';
+import { FEASTS, FEAST_FROM, FRUIT, BOOSTS, openFeast, album, hearts, clock, itemPic, livesBox, calendarBox, boostRow, seriesRow, startWith, missionToken, podiums, note, shelf, announce, waiting } from './fetes.js';
 import { music } from './sound.js';
 import { image, fond, adresse, peindre, poserRoyaume, libre, tiedir } from './royaume.js';
 import { pancarte } from './onglets.js';
@@ -229,19 +229,34 @@ async function demarrer() {
   }
   lives(); onChange(header);
   await pause(); installPieces(); await pause(); poserRoyaume(); poserCarte(); await pause();
-  go('map'); await affichee(); quitterAccueil();
-  const avant = JSON.stringify(progress());
-  sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open && JSON.stringify(progress()) !== avant) go('map'); if (online()) setTimeout(prevoir, 1500); });
+  go('map'); await affichee();
+  let avant = JSON.stringify(progress());
+  const suivre = () => { const p = JSON.stringify(progress()); if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open && p !== avant) { avant = p; go('map'); } }, envoi = sync();
+  quitterAccueil(preparer(envoi.then(suivre, () => {}))); envoi.then(() => accueilParti).then(() => { suivre(); if (online()) setTimeout(prevoir, 1500); });
   const google = finishGoogle(); google.catch(() => {}).then(bootOk); // dès que le jeu tourne : fermer l'APK pendant le logo ne doit pas ramener l'ancienne version
   google.finally(() => accueilParti).then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; return checkUpdate(true); }).then(pause).then(announce);
-  setTimeout(chauffer, 400); // derrière l'écran de démarrage, avant le premier toucher
+}
+/** Derrière l'écran de démarrage : données du serveur, images, puis chaque page et chaque fenêtre de la carte ouvertes une première fois. Rien ne se charge plus ensuite. */
+async function preparer(envoi) {
+  const la = () => !!document.querySelector('#accueil:not(.fini)') && $('#game').hidden, serveur = Promise.all([envoi, prevoir()]), d = $('#modal');
+  preparerPartie(); await Promise.race([chauffer(), new Promise(r => setTimeout(r, 2500))]); if (!la()) return;
+  const v = $('#view').getBoundingClientRect(), scene = h('.repet', { inert: true, style: `left:${v.left}px;top:${v.top}px;width:${v.width}px;height:${v.height}px` }), rien = () => {}; document.body.append(scene);
+  const essai = async f => { try { f(); } catch { /* la vraie ouverture dira l'erreur */ } await affichee(); };
+  for (const f of [shopView, profileView, settingsView]) if (la()) await essai(() => f(scene, rien, rien, rien));
+  if (reached() >= FEAST_FROM || giftReady()) for (const f of [...Object.keys(FEASTS).map(k => () => openFeast(k)), giftReady() && calendarBox, lives() !== Infinity && (() => livesBox()), album]) {
+    if (!f || d.open || !la()) continue;
+    let fen; await essai(() => { f(); fen = d.querySelector('.fen'); }); if (d.open && fen?.isConnected) d.oncancel?.({ preventDefault() {} }); // seulement la sienne
+  }
+  scene.remove(); await serveur; if (!la()) return; document.body.append(scene); // la guilde et la coupe, avec leur vrai contenu
+  for (const f of [rankView, (!S.token || S.me?.guild) && guildView]) if (f && la()) await essai(() => f(scene, rien));
+  if (tab !== 'guild') stopGuild(); scene.remove();
 }
 /** Les images des autres onglets et de la fenêtre du niveau en cours, ouvertes d'avance quand rien ne presse. */
 function chauffer() {
   if (!$('#game').hidden) return; // une partie est déjà lancée : ne pas la gêner
   const L = LEVELS[reached() - 1], place = sceneOf(chapterOf(reached())), boite = document.createElement('template'), style = document.documentElement.style;
   boite.innerHTML = new Board(L, 1).goals().map(g => (g.k === 'boss' ? '' : goalIcon(g.k, place))).join('');
-  tiedir([...boite.content.querySelectorAll('img')].map(i => i.src).concat(
+  return tiedir([...boite.content.querySelectorAll('img')].map(i => i.src).concat(
     ['marteau', 'melange', 'musique', 'son', 'vibration', 'ampoule', 'cloche', 'sauver', 'langue', 'aide', 'assistance', 'inviter', 'parental'].map(k => adresse(k)), adresse('tresor', 3), Object.keys(TOOLS).map((_, i) => adresse('vitrine', MURS[i % 4], i)),
     [...style].filter(k => k.startsWith('--o-')).map(k => /url\("([^"]+)"/.exec(style.getPropertyValue(k))?.[1]).filter(Boolean)));
 }

@@ -17,6 +17,7 @@ function sprite(kind, color) {
   if (kind === 'puff') { k.addColorStop(0, color + 'cc'); k.addColorStop(0.55, color + '88'); k.addColorStop(1, color + '00'); g.fillStyle = k; g.fillRect(0, 0, n, n); }
   if (kind === 'star') { k.addColorStop(0, '#ffffff'); k.addColorStop(0.3, color); k.addColorStop(1, color + '00'); g.fillStyle = k; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? m * 0.13 : m, a = i * TAU / 8; g.lineTo(m + Math.cos(a) * r, m + Math.sin(a) * r); } g.fill(); }
   if (kind === 'rays') { k.addColorStop(0, color + 'ee'); k.addColorStop(0.45, color + '66'); k.addColorStop(1, color + '00'); g.fillStyle = k; for (let i = 0; i < 12; i++) { const a = i * TAU / 12, w = i % 2 ? 0.07 : 0.15; g.beginPath(); g.moveTo(m, m); g.arc(m, m, m, a - w, a + w); g.fill(); } }
+  if (DEHORS) c = c.transferToImageBitmap(); // image figée : une toile servirait de source à refaire à chaque tampon
   cache.set(key, c); return c;
 }
 function stamp(g, kind, x, y, r, color, a, rot = 0) {
@@ -56,10 +57,11 @@ export class Fx {
   stop() { cancelAnimationFrame(this.raf); clearTimeout(this.dog); this.raf = this.dog = this.until = 0; this.items = []; this.montrer(false); this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
   many(n) { return Math.max(2, Math.round(n * quality)); }
   frame() {
+    if (DEHORS && performance.now() - this.last < 9.7) { this.raf = requestAnimationFrame(() => this.frame()); return; } // écran à 120 Hz : les effets se contentent de 60 (à 90 Hz, 11,1 ms par image, on les dessine toutes), les bonbons gardent tout
     const now = performance.now(), gap = now - this.last, dt = Math.min(200, gap); this.last = now; this.raf = 0;
     if (gap > 0 && gap < 1000) { // au-delà, c'est l'appli qui était en arrière-plan
       this.slow = this.slow * 0.92 + dt * 0.08; if (this.slow > LENT && quality > 0.4) { quality -= 0.2; this.slow = 16; } }
-    const { w, h: hgt, x, y, l, z } = this.lieu ??= situer(this.c, this.home), dpr = Math.min(z, quality > 0.7 ? 2 : quality > 0.5 ? 1.5 : 1), g = this.g;
+    const { w, h: hgt, x, y, l, z } = this.lieu ??= situer(this.c, this.home), dpr = Math.min(z, quality > 0.5 ? DEHORS || quality <= 0.7 ? 1.5 : 2 : 1), g = this.g;
     const pw = Math.round(w * dpr), ph = Math.round(hgt * dpr);
     if (this.c.width !== pw || this.c.height !== ph) { this.c.width = pw; this.c.height = ph; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pw, ph);

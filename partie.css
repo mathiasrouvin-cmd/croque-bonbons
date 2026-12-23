@@ -95,3 +95,13 @@
 .cell{background:#7a78cf;box-shadow:0 0 0 .6px #7a78cf}.cell::before{inset:.6px;border-radius:16%;background:#cdd1ff}
 @media(max-height:700px){.demo{--s:min(15vw,6.4dvh)}.dpad{margin:11px 0 14px}.lesson .badge.new{position:relative;z-index:3;margin:-8px auto -16px}.demo .guard{--boss:44px;width:100%}}
 @media(prefers-reduced-motion:reduce){#game .moves.low b{animation:none}}
+/* Écran d'avant partie : ciel du chapitre, Croquin, nom du niveau et barre de sucre */
+.avantpartie{position:fixed;inset:0;z-index:20;overflow:hidden;background:linear-gradient(var(--h),var(--b));display:grid;align-content:center;justify-items:center;gap:14px;padding:16px;animation:voile .16s both}
+.avantpartie .rayons{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(#ffffff2b 0 12deg,transparent 12deg 24deg);animation:tourne 40s linear infinite}
+.avantpartie .ami2{position:relative;width:min(52vw,34vh,260px);aspect-ratio:1;animation:saute .62s ease-in-out infinite alternate}.avantpartie .ami2 :is(img,svg){display:block;width:100%;height:100%}
+.avantpartie .nom{position:relative;margin:0;max-width:100%;text-align:center;font:400 min(14vw,64px)/1 Lilita,"Arial Rounded MT Bold",system-ui,sans-serif;color:#fff;-webkit-text-stroke:.16em #3a1286;paint-order:stroke fill;overflow-wrap:anywhere}
+.avantpartie .barre{position:relative;width:min(66vw,330px);height:28px;padding:5px;border-radius:99px;background:#3a1286;box-shadow:0 0 0 3px #fff}.avantpartie .barre span{display:block;height:100%;border-radius:99px;overflow:hidden}
+.avantpartie .barre i{display:block;height:100%;border-radius:99px;background:linear-gradient(#ffe98a,#ffc21a 55%,#f09a00);transform:translateX(-100%);transition:transform 1s cubic-bezier(.3,.6,.5,1)}
+.avantpartie.fini{opacity:0;transition:opacity .24s;pointer-events:none}
+@keyframes voile{from{opacity:0}}@keyframes tourne{to{transform:rotate(1turn)}}@keyframes saute{from{transform:translateY(3%) scale(1.03,.97)}to{transform:translateY(-7%) scale(.98,1.03)}}
+@media(prefers-reduced-motion:reduce){.avantpartie,.avantpartie .rayons,.avantpartie .ami2{animation:none}}
