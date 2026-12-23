@@ -140,7 +140,7 @@ test('série de victoires : bonbons spéciaux offerts au départ', () => {
 });
 test('aventure : chapitres, nouveautés et gardiens au bon endroit', () => {
   assert.equal(LEVELS.length, TOTAL); assert.ok(TOTAL >= 2000); assert.equal(new Set(CHAPTERS).size, CHAPTERS.length);
-  const field = { special: 'special', jelly: 'jelly', crates: 'crates', cherries: 'cherries', choco: 'choco', boss: 'boss', cage: 'cages', eggs: 'eggs', cham: 'cham', up: 'up', timers: 'timers', treasures: 'treasures', giants: 'giants', flies: 'flies', jam: 'jam', belts: 'belts', keys: 'keys', vases: 'vases' };
+  const field = { special: 'special', jelly: 'jelly', crates: 'crates', cherries: 'cherries', choco: 'choco', boss: 'boss', cage: 'cages', eggs: 'eggs', cham: 'cham', up: 'up', timers: 'timers', treasures: 'treasures', giants: 'giants', flies: 'flies', jam: 'jam', belts: 'belts', keys: 'keys', vases: 'vases', balloons: 'balloons', bubbles: 'bubbles', chests: 'chests', rails: 'rails', mirror: 'mirror', alive: 'alive' };
   LEVELS.forEach((lv, i) => {
     const n = i + 1; assert.deepEqual(decode(encode(lv)), lv);
     assert.equal(!!lv.boss, hardOf(n) === 3, 'gardien ' + n); assert.ok(Object.keys(lv.goals).length <= 4 && !('score' in lv.goals), 'objectifs ' + n);

@@ -1,6 +1,6 @@
 // Mini-tutoriels animés : une petite démo en boucle par nouveauté. C'est le vrai moteur du jeu qui joue, donc la démo dit toujours vrai.
-import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE, KEY, rng } from './engine.js';
-import { ICON, boss, goalIcon, pieceClass, giantArt, lootArt } from './art.js';
+import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE, KEY, BALLOON, BUBBLE, rng } from './engine.js';
+import { ICON, boss, goalIcon, pieceClass, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt } from './art.js';
 import { h, ico, modal } from './ui.js';
 import { S, save } from './api.js';
 import { NEWS, TIPS } from './world.js';
@@ -8,7 +8,7 @@ import { NEWS, TIPS } from './world.js';
 const N = 5, X0 = 2, Y0 = 3; // fenêtre de 5 x 5 cases découpée dans le plateau
 const at = k => (Y0 + ((k / N) | 0)) * W + X0 + k % N, back = i => ({ x: i % W - X0, y: ((i / W) | 0) - Y0 });
 const MASK = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (x >= X0 && x < X0 + N && y >= Y0 && y < Y0 + N ? '#' : '.')).join(''));
-const BLOCK = { B: BOMB, K: CRATE, C: CHERRY, X: CHOCO, E: EGG, Y: KEY };
+const BLOCK = { B: BOMB, K: CRATE, C: CHERRY, X: CHOCO, E: EGG, Y: KEY, U: BUBBLE };
 
 /* Une leçon : titre, icône, niveau où elle apparaît, texte, et ses scènes.
    Scène : put { case 0-24: bonbon } (0-4 couleur, puis h/v/w/f spécial, k sucre filé, cN caméléon, tN pétard ; B K C X E = boule, caramel, cerise, chocolat, œuf),
@@ -38,17 +38,23 @@ export const LESSONS = {
   keys: { first: 201, field: 'keys', title: 'Les clés et les portes', icon: () => goalIcon('keys'), text: NEWS.keys[1], scenes: [{ put: { ...L3, 16: 'Y' }, moves: GO, gates: [20, 21, 22, 23, 24], seed: 15 }] },
   vases: { first: 221, field: 'vases', title: 'Les flacons', icon: () => goalIcon('vases'), text: NEWS.vases[1], scenes: [{ put: { ...L3, 16: 'V0', 17: 'V4' }, moves: GO, seed: 4 }] },
   timers: { first: 241, field: 'timers', title: 'Le pétard', icon: () => goalIcon('timers'), text: NEWS.timers[1], scenes: [{ put: { 0: '3', 1: '3', 7: '3', 15: '0', 16: '0t4', 22: '0' }, moves: [[7, 2], [22, 17]], seed: 22 }] },
+  balloons: { first: 301, field: 'balloons', title: 'Le ballon', icon: () => goalIcon('balloons'), text: NEWS.balloons[1], scenes: [{ put: { ...L3, 16: 'O3' }, moves: GO, seed: 4 }, { put: { 5: '0', 6: '0', 2: '0', 12: 'O1' }, moves: [[2, 7]], seed: 4, pop: 1 }] },
+  alive: { first: 361, field: 'alive', title: 'Les géants vivants', icon: () => ICON.alive, text: NEWS.alive[1], scenes: [{ put: { 0: '0', 1: '0', 7: '0' }, moves: [[7, 2]], giants: [[15, 2, 2, 5, 'm']], seed: 5 }, { put: L3, moves: GO, giants: [[15, 3, 2, 5, 'c']], seed: 3, free: 1 }, { put: L3, moves: GO, giants: [[15, 3, 2, 1, 'd']], seed: 3 }] },
+  bubbles: { first: 401, field: 'bubbles', title: 'Les bulles', icon: () => goalIcon('bubbles'), text: NEWS.bubbles[1], scenes: [{ put: { 0: '0', 1: '0', 7: '0', 23: 'U' }, moves: [[7, 2]], bubbles: 1, seed: 5 }, { put: { ...L3, 16: 'U' }, moves: GO, bubbles: 1, seed: 4 }] },
+  chests: { first: 501, field: 'chests', title: 'Le coffre', icon: () => goalIcon('chests'), text: NEWS.chests[1], scenes: [{ put: L3, moves: GO, chests: [[15, 2, 2, [0, 2, 4]]], seed: 3 }, { put: L3, moves: GO, chests: [[15, 2, 2, [0]]], seed: 3 }] },
+  rails: { first: 601, field: 'rails', title: 'Le petit train', icon: () => goalIcon('rails'), text: NEWS.rails[1], scenes: [{ put: L3, moves: GO, rails: [[15, 16, 17, 18, 19]], seed: 3 }] },
+  mirror: { first: 701, field: 'mirror', title: 'Le miroir', icon: () => ICON.mirror, text: NEWS.mirror[1], scenes: [{ put: { 10: '0', 16: '0', 20: '0', 14: '1', 19: '2', 24: '3' }, moves: [[16, 15]], mirror: 1, seed: 7 }] },
 };
 
 const spread = ks => Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => +ks.some(k => at(k) === y * W + x)).join(''));
-const extras = sc => ({ ...(sc.giants && { giants: sc.giants.map(([k, ...r]) => [at(k), ...r]) }), ...(sc.treasures && { treasures: sc.treasures.map(([k, ...r]) => [at(k), ...r]) }), ...(sc.gates && { gates: spread(sc.gates) }), ...(sc.jam && { jam: spread(sc.jam) }), ...(sc.belts && { belts: sc.belts.map(([y, d]) => [Y0 + y, d]) }) });
+const extras = sc => ({ ...(sc.giants && { giants: sc.giants.map(([k, ...r]) => [at(k), ...r]) }), ...(sc.treasures && { treasures: sc.treasures.map(([k, ...r]) => [at(k), ...r]) }), ...(sc.chests && { chests: sc.chests.map(([k, ...r]) => [at(k), ...r]) }), ...(sc.rails && { rails: sc.rails.map(p => p.map(at)) }), ...(sc.mirror && { mirror: 1 }), ...(sc.bubbles && { bubbles: ['0'] }), ...(sc.gates && { gates: spread(sc.gates) }), ...(sc.jam && { jam: spread(sc.jam) }), ...(sc.belts && { belts: sc.belts.map(([y, d]) => [Y0 + y, d]) }) });
 /** Met une scène en place sur un vrai plateau. */
 export function stageOf(sc, seed = sc.seed) {
   const b = new Board({ colors: 5, moves: 99, goals: {}, mask: MASK, up: sc.up, boss: sc.boss, ...extras(sc) }, seed), r = rng(seed * 7 + 3);
   b.shuffle = () => {}; // si petit, le plateau n'a pas toujours de coup possible : on ne mélange pas
   for (let k = 0; k < N * N; k++) {
-    const m = /^(?:([BKCXEY])|(\d)([hvwf])?(k)?(?:c(\d))?(?:t(\d))?(b)?|V(\d))$/.exec(sc.put[k] ?? String((r() * 5) | 0)), p = b.piece(m[1] ? BLOCK[m[1]] : m[8] ? VASE : +m[2], m[3] ?? null);
-    if (b.hole[at(k)]) continue; if (m[8]) { p.v = +m[8]; p.hp = 1; } if (m[7]) p.b = 1;
+    const m = /^(?:([BKCXEYU])|(\d)([hvwf])?(k)?(?:c(\d))?(?:t(\d))?(b)?|V(\d)|O(\d))$/.exec(sc.put[k] ?? String((r() * 5) | 0)), p = b.piece(m[1] ? BLOCK[m[1]] : m[8] ? VASE : m[9] ? BALLOON : +m[2], m[3] ?? null);
+    if (b.hole[at(k)]) continue; if (m[8]) { p.v = +m[8]; p.hp = 1; } if (m[9]) p.hp = +m[9]; if (m[7]) p.b = 1;
     if (m[1] && m[1] !== 'B' && m[1] !== 'C') p.hp = 1;
     if (m[4]) p.k = 1; if (m[5]) p.m = +m[5]; if (m[6]) p.t = +m[6];
     b.cells[at(k)] = p; b.jelly[at(k)] = sc.jelly?.includes(k) ? 1 : 0;
@@ -73,7 +79,9 @@ async function demo(box, lesson) {
       const tile = (cls, i, w = 1, t = 1, html = '') => { const { x, y } = back(i), el = h(cls, { style: `--x:${x};--y:${y};--w:${w};--h:${t}`, html }); pad.append(el); return el; };
       for (const [y, d] of sc.belts ?? []) for (let x = 0; x < N; x++) tile('.belt' + (d < 0 ? '.left' : ''), at(y * N + x)), x || pad.append(h('.rail' + (d < 0 ? '.left' : ''), { style: `--y:${y};--n:${N}` }));
       const loot = b.treasures.map((t, n) => tile('.loot', t.i, t.w, t.h, lootArt(n, t.w, t.h))); pad.append(...grid);
-      const jam = sc.jam && grid.map((_, k) => tile('.jam' + (b.jam[at(k)] ? '.on' : ''), at(k))), gates = b.gates.map(i => tile('.gate', i)), giants = b.giants.map(g => { const el = tile('.giant', g.i, g.w, g.h, giantArt('m', g.w, g.h, 0)); el.append(h('b', {}, g.hp)); return el; });
+      const jam = sc.jam && grid.map((_, k) => tile('.jam' + (b.jam[at(k)] ? '.on' : ''), at(k))), gates = b.gates.map(i => tile('.gate', i)), big = g => { const el = tile('.giant', g.i, g.w, g.h, giantArt('m', g.w, g.h, 0, g.power)); el.append(h('b', {}, g.hp)); return el; }, giants = b.giants.filter((_, n) => n < (sc.giants?.length ?? 0)).map(big);
+      const track = b.trains.map(t => { t.path.forEach((i, k) => { const d = j => j == null ? null : [j % W - i % W, ((j / W) | 0) - ((i / W) | 0)]; pad.insertBefore(tile('.track', i, 1, 1, trackArt(d(t.path[k - 1]), d(t.path[k + 1]))), grid[0]); }); tile('.depot', t.path.at(-1), 1, 1, flagArt()); const el = tile('.train', t.path[0], 1, 1, trainArt()); el.style.transform = spot(t.path[0]); return el; }), chests = b.chests.map(g => tile('.coffre', g.i, g.w, g.h, chestArt(g.seals)));
+      if (sc.mirror) pad.append(h('.mirror'));
       const life = sc.boss ? h('i') : null, hand = h('.hand', { html: HAND });
       const skin = (el, p) => { const i = el.firstChild; i.className = pieceClass(p); if (p.t != null) i.dataset.t = p.t; };
       const spawn = (p, i, from) => { const el = h('.piece', {}, h('i')); skin(el, p); el.style.transform = spot(from ?? i); els.set(p.id, el); pad.insertBefore(el, hand.parentNode ? hand : null); return el; };
@@ -96,8 +104,9 @@ async function demo(box, lesson) {
             }
             const live = new Set(s.cells.filter(Boolean).map(p => p.id));
             for (const [id, e] of els) if (!live.has(id)) { els.delete(id); if (glide) e.firstChild.animate([{ transform: 'none' }, { transform: 'scale(1.25)', offset: 0.35 }, { transform: 'scale(0)', opacity: 0 }], { duration: 420, fill: 'forwards' }); setTimeout(() => e.remove(), glide * 420); }
-            s.cells.forEach((p, i) => { if (!p) return; const old = els.get(p.id); if (old) return skin(old, p); const e = spawn(p, i); if (glide) e.firstChild.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.35)', offset: 0.6 }, { transform: 'none' }], { duration: 520 }); });
-            grid.forEach((e, k) => (e.className = 'jelly' + (s.jelly[at(k)] ? ' j1' : ''))); jam?.forEach((e, k) => e.classList.toggle('on', !!s.jam[at(k)])); s.giants?.forEach((g, n) => { giants[n].lastChild.textContent = g.hp; if (glide) giants[n].animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], 300); if (!g.hp) setTimeout(() => giants[n].remove(), 260); }); if (s.open) gates.forEach(e => e.remove()); s.found?.forEach(n => { pad.append(loot[n]); if (glide) loot[n].animate([{ scale: 1 }, { scale: 1.3, offset: 0.5 }, { scale: 1.15 }], { duration: 700, fill: 'forwards' }); });
+            s.cells.forEach((p, i) => { if (!p) return; const old = els.get(p.id); if (old) { place(old, i, 500); return skin(old, p); } const e = spawn(p, i); if (glide) e.firstChild.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.35)', offset: 0.6 }, { transform: 'none' }], { duration: 520 }); });
+            grid.forEach((e, k) => (e.className = 'jelly' + (s.jelly[at(k)] ? ' j1' : ''))); jam?.forEach((e, k) => e.classList.toggle('on', !!s.jam[at(k)])); s.giants?.forEach((g, n) => { if (!giants[n]) return void (giants[n] = big({ ...b.giants[n], i: g.i, hp: g.hp })); giants[n].lastChild.textContent = g.hp; if (glide) giants[n].animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], 300); if (!g.hp) setTimeout(() => giants[n].remove(), 260); }); if (s.open) gates.forEach(e => e.remove()); s.found?.forEach(n => { pad.append(loot[n]); if (glide) loot[n].animate([{ scale: 1 }, { scale: 1.3, offset: 0.5 }, { scale: 1.15 }], { duration: 700, fill: 'forwards' }); });
+            s.trains?.forEach((k, n) => place(track[n], b.trains[n].path[k], 500)); s.chests?.forEach((seals, n) => { if (!chests[n]) return; if (seals.length) chests[n].innerHTML = chestArt(seals); else { const el = chests[n]; chests[n] = null; if (glide) el.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 1.3 }], { duration: 380, fill: 'forwards' }); setTimeout(() => el.remove(), 380); } });
             if (life) life.style.transform = `scaleX(${b.bossHp / sc.boss})`;
             await wait(620); continue;
           }
@@ -110,6 +119,7 @@ async function demo(box, lesson) {
             const was = e.firstChild.className, old = e.firstChild.dataset.t; skin(e, p); place(e, i, 420, 'ease-in');
             if (glide && (was !== e.firstChild.className || old !== e.firstChild.dataset.t)) e.firstChild.animate([{ transform: 'scale(.5) rotate(-20deg)' }, { transform: 'scale(1.35)', offset: 0.6 }, { transform: 'none' }], { duration: 600 });
           });
+          if (s.type === 'walk') s.giants.forEach((g, n) => { const el = giants[n], from = +el.style.getPropertyValue('--x'), to = back(g.i).x; el.style.setProperty('--x', to); if (glide) el.animate([{ translate: `calc(var(--s)*${from - to}) 0` }, { translate: '0 0' }], { duration: 500, easing: 'ease-in-out' }); });
           await wait(s.type === 'fall' ? 520 : 1000);
         }
         await wait(700);

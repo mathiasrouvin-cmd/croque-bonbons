@@ -124,6 +124,11 @@ export const SOUNDS = {
   /** Deux bonbons spéciaux tournent et fusionnent : la tension monte. */
   fuse: () => { osc(98, 392, at(0), 0.46, 0.2, 0.2, 'triangle', 0.45); osc(147, 588, at(0), 0.44, 0.08, 0.22, 'triangle', 0.43); breath(0, 0.48, 220, 1300, 0.16); for (let i = 0; i < 8; i++) bubble(note(i % 7) * 0.8, 0.44 * Math.sqrt(i / 8), 0.06); },
   crate: d => { thud(d, 0.13, 1100, 180, 0.42); mallet(rnd(145, 170), d, 0.17, 0.14); for (let i = 0; i < 4; i++) grain(d + 0.03 + i * rnd(0.02, 0.04), rnd(500, 1100), 0.15); },
+  pompe: (d = 0) => { breath(d, 0.22, 300, 1000, 0.12); osc(180, 330, at(d), 0.22, 0.1, 0.06); },
+  bulle: (d = 0) => { bubble(rnd(420, 520), d, 0.09); bubble(rnd(620, 760), d + 0.07, 0.06); },
+  lock: () => { mallet(note(4), 0, 0.09, 0.14); bell(note(6), 0.06, 0.05, 0.3); grain(0, 1100, 0.08); },
+  train: () => { for (let i = 0; i < 4; i++) breath(i * 0.09, 0.08, 500, 900, 0.09); [note(2), note(4)].forEach(f => osc(f / 2, f / 2, at(0.05), 0.32, 0.06, 0.05)); },
+  miroir: () => { [6, 7, 8].forEach((n, i) => bell(note(n), i * 0.06, 0.05, 0.4)); },
   spread: () => { osc(140, 95, at(0), 0.3, 0.14, 0.04); [230, 190, 215].forEach((f, i) => bubble(f, 0.06 + i * 0.09, 0.09)); },
   jelly: d => { osc(280, 150, at(d), 0.18, 0.11, 0.015); bubble(240, d + 0.07, 0.07); },
   cherry: () => { [3, 5, 7, 8].forEach((n, i) => { bell(note(n), i * 0.09, 0.08, 0.7); mallet(note(n) / 2, i * 0.09, 0.08, 0.3); }); },

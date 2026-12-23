@@ -54,6 +54,30 @@ Libère les {} bonbons du sucre filé|Free the {} candies from the spun sugar
 Désamorce les {} pétards|Defuse the {} firecrackers
 Désamorce le pétard|Defuse the firecracker
 Attrape les {} abeilles|Catch the {} bees
+Fais éclater les {} ballons|Pop the {} balloons
+Fais éclater le ballon|Pop the balloon
+Éclate les {} bulles|Pop the {} bubbles
+Éclate la bulle|Pop the bubble
+Ouvre les {} coffres|Open the {} chests
+Ouvre le coffre|Open the chest
+Fais avancer le train de {} cases|Move the train {} squares
+Le ballon|The balloon
+Les bulles|Bubbles
+Le coffre|The chest
+Le petit train|The little train
+Le miroir|The mirror
+Les géants vivants|Living giants
+Ballons|Balloons
+Bulles|Bubbles
+Coffres|Chests
+Petits trains|Little trains
+Miroir|Mirror
+Chaque alignement à côté gonfle le ballon. Au troisième coup, il éclate et casse tout autour de lui !|Each match next to the balloon pumps it up. The third time, it pops and smashes everything around it!
+La bulle monte d'une case après chaque coup. Éclate-la avec un alignement à côté : arrivée en haut, elle repart d'en bas !|The bubble rises one square after each turn. Pop it with a match next to it: once at the top, it starts again from the bottom!
+Chaque cadenas s'ouvre avec un alignement de sa couleur, juste à côté. Le coffre ouvert t'offre deux bonbons spéciaux !|Each padlock opens with a match of its colour right next to it. The open chest gives you two special candies!
+Le train avance d'une case à chaque alignement fait à côté de lui. Conduis-le jusqu'au drapeau vert !|The train moves one square with each match made next to it. Drive it to the green flag!
+Le miroir recopie ton alignement de l'autre côté du plateau. Joue à gauche pour casser à droite !|The mirror copies your match on the other side of the board. Play on the left to smash on the right!
+Certains géants sont vivants ! L'un marche après chaque coup, l'un lance un bonbon spécial quand on le touche, l'autre se coupe en deux.|Some giants are alive! One walks after each turn, one throws a special candy when hit, and another splits in two.
 Détruis les {} géants|Destroy the {} giants
 Détruis le géant|Destroy the giant
 Trouve les {} trésors sous la gelée|Find the {} treasures under the jelly

@@ -247,4 +247,9 @@ dialog h2{font-size:30px;margin-inline:34px}.close{position:absolute;right:8px;t
 .chap{background:linear-gradient(var(--a),var(--b));border-radius:18px;padding:14px;color:var(--ink)}.chap .crest .ico{width:96px;height:96px;margin:auto}.chap .goallist{background:#ffffffd9;border-radius:14px}.chap .goallist .ico{position:relative;--s:40px;width:40px;height:40px}.ico.turn svg{rotate:180deg}
 .rail{position:absolute;left:0;top:calc((var(--y) + .84)*var(--s));width:calc(var(--s)*var(--n,9));height:calc(var(--s)*.18);z-index:1;pointer-events:none;background:repeat-x 0 0/calc(var(--s)*.9) 100%;animation:rail 1.6s linear infinite}.rail.left{scale:-1 1}@keyframes rail{to{background-position-x:calc(var(--s)*.9)}}
 .jam{background-size:100% 100%}
+/* Blocs inédits : coffre, rails et train, miroir */
+.coffre,.track,.train,.depot{position:absolute;left:0;top:0;width:calc(var(--s)*var(--w,1));height:calc(var(--s)*var(--h,1));transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)));pointer-events:none}.coffre,.train,.depot{z-index:1}.train{z-index:2}
+.coffre>svg,.track>svg,.train>svg,.depot>svg{width:100%;height:100%;display:block}.train>svg{filter:drop-shadow(0 3px 2px #3a102455)}.train.left>svg{scale:-1 1}.depot>svg{width:46%;height:46%;margin:-14% 0 0 62%}
+.train b{position:absolute;right:-6%;top:-12%;min-width:46%;height:46%;display:grid;place-items:center;border-radius:99px;background:#fff;border:2px solid var(--ink);color:var(--ink);font:400 calc(var(--s)*.32)/1 Lilita,sans-serif}
+.mirror{position:absolute;left:50%;top:0;bottom:0;width:calc(var(--s)*1.06);margin-left:calc(var(--s)*-.53);pointer-events:none;border:solid #ffcf2e;border-width:0 3px;background:linear-gradient(115deg,#d9f6ff66 0 30%,#ffffffb0 31% 38%,#d9f6ff66 39% 55%,#ffffff90 56% 60%,#d9f6ff66 61%);box-shadow:0 0 0 1.5px #b87900}
 .nom{margin:-6px 0 0;text-align:center;font:400 19px/1.2 Lilita,sans-serif;color:var(--berry)}
