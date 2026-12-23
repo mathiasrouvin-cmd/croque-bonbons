@@ -2589,5 +2589,39 @@ La chaudière généreuse|The Generous Boiler
 Rosalie se fait belle|Rosalie Gets Dolled Up
 Trop de bouées !|Too Many Buoys!
 Trois chapitres redessinés : le désert Sésame (niveaux 321 à 340), le verger Tatin (361 à 380) et le port Calisson (381 à 400).|Three redrawn chapters: Sesame Desert (levels 321 to 340), Tatin Orchard (361 to 380) and Calisson Harbor (381 to 400).
+Le tamis de Fanette|Fanette's Pan
+Le geyser promeneur|The Wandering Geyser
+Le geyser qui éternue|The Sneezing Geyser
+Le petit train des pépites|The Little Nugget Train
+Le bar à sirops|The Syrup Bar
+Le bouchon du tunnel|The Tunnel Plug
+La montgolfière rapiécée|The Patched-Up Hot-Air Balloon
+La couronne de pépites|The Crown of Nuggets
+La confiture de cactus|Cactus Jam
+Le troc du jardinier|The Gardener's Trade
+Les limonades au frais|Lemonades on Ice
+Les œufs à la confiture|Eggs and Jam
+La cloche du jardinier|The Gardener's Cloche
+La bouilloire qui chante|The Singing Kettle
+L'ampoule aux abeilles|The Bees' Light Bulb
+Le nid sur le balcon|The Nest on the Balcony
+Le phare prend son bain|The Lighthouse Takes a Bath
+L'armoire à fusibles|The Fuse Cabinet
+La fosse en gradins|The Stepped Pit
+L'amphore aux trois secrets|The Amphora of Three Secrets
+Les greniers du labyrinthe|The Maze Granaries
+Le sablier du Sphinx|The Sphinx's Hourglass
+L'escalier au chocolat|The Chocolate Stairs
+Le buffet pétillant|The Fizzy Buffet
+La croix à anse|The Looped Cross
+La tasse sans ébréchure|The Unchipped Cup
+Le lotus de ballons|The Balloon Lotus
+L'épuisette percée|The Leaky Landing Net
+La cascade aux parfums|The Perfume Waterfall
+La barque aux cerises|The Cherry Boat
+Les pétards mouillés|Soggy Firecrackers
+Le rouleau du calligraphe|The Calligrapher's Scroll
+Cinq chapitres redessinés, du niveau 401 au 500 : le canyon Noisette, les champs Violette, le phare Citron, les ruines Spéculoos et l'étang Matcha.|Five redrawn chapters, from level 401 to 500: Hazelnut Canyon, Violet Fields, Lemon Lighthouse, Speculoos Ruins and Matcha Pond.
+Tous les niveaux de 150 à 500 ont maintenant leur nouveau plateau.|Every level from 150 to 500 now has its new board.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
