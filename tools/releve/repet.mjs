@@ -1,0 +1,7 @@
+import { designed } from '../../tools/dessin.mjs'; import { NEWS, BLOCKS } from '../../public/world.js';
+const K=['crates','jelly','giants','cages','eggs','vases','choco','keys','timers','flies','cham','treasures','jam','belts','cherries','up'];
+for (const [a,b] of [[101,700],[701,1300],[1301,2000]]) { const t={},ch={}; let N=0, sum=0, rep=0, prev=null, hp=[], area=[]; const combo={};
+ for (let n=a;n<=b;n++){const L=designed(n); if(!L) continue; N++; const h=K.filter(k=>k==='up'?L.up:k==='cherries'?L.cherries:L[k]&&(Array.isArray(L[k])?L[k].some?.(r=>typeof r==='string'?/[1-9]/.test(r):true):true)); sum+=h.length; for(const k of h){t[k]=(t[k]??0)+1;(ch[k]??=new Set()).add(Math.ceil(n/20));} if(L.giants?.length&&prev?.includes('giants'))rep++; prev=h; const s=h.join('+'); combo[s]=(combo[s]??0)+1; for(const g of L.giants??[]){hp.push(g[3]);area.push(g[1]+'x'+g[2]);}}
+ console.log(a,b,'niveaux',N,'éléments/niveau',(sum/N).toFixed(1),'géants 2 de suite',rep); console.log(' ',K.map(k=>`${k} ${Math.round(100*(t[k]??0)/N)}% (${ch[k]?.size??0}ch)`).join(', '));
+ console.log('  PV moyen géant',(hp.reduce((x,y)=>x+y,0)/hp.length).toFixed(1),'≥12:',Math.round(100*hp.filter(x=>x>11).length/hp.length)+'%', 'nb/niveau', (hp.length/(t.giants)).toFixed(1)); console.log('  combinaisons',Object.keys(combo).length, Object.entries(combo).sort((x,y)=>y[1]-x[1]).slice(0,8).map(x=>x.join(':')).join(', '));}
+console.log(NEWS);

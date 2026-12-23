@@ -1,0 +1,1 @@
+for (const n of process.argv.slice(2).map(Number)) { const c = Math.ceil(n/20), L = (await import(`../../tools/chapitres/c${String(c).padStart(2,'0')}.mjs`)).default[(n-1)%20]; const {plan,sur,fond,...r}=L; console.log(n, JSON.stringify(r)); for (let y=0;y<11;y++) console.log(String(y).padStart(2), plan[y].replace(/ /g,'~'), sur?.[y]??'', fond?.[y]??''); }
