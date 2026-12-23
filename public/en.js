@@ -2561,5 +2561,33 @@ La tournée de sirop|Syrup on the House
 Des abeilles en moufles|Bees in Mittens
 L'igloo bourdonnant|The Buzzing Igloo
 Trois chapitres redessinés : le tramway de la cité Nougat (niveaux 281 à 300), les falaises Berlingot (301 à 320) et la banquise des manchots (341 à 360).|Three redrawn chapters: the Nougat City tram (levels 281 to 300), the Berlingot Cliffs (301 to 320) and the penguins' ice floe (341 to 360).
+La piste en zigzag|The Zigzag Trail
+La teinture de la soie|Dyeing the Silk
+Le fil de Mamie Zahra|Granny Zahra's Thread
+Le sablier du caméléon|The Chameleon's Hourglass
+Le tapis volant|The Flying Carpet
+La croix du Nil|The Cross of the Nile
+Le masque du pharaon|The Pharaoh's Mask
+La moitié de la lune|Half of the Moon
+L'échelle du verger|The Orchard Ladder
+La compote au chocolat|Chocolate Applesauce
+Le nid dans le tronc|The Nest in the Trunk
+Le pressoir grince|The Creaky Cider Press
+Quatre cerises à la cave|Four Cherries in the Cellar
+Des pommes qui rougissent|Blushing Apples
+Le gâteau coincé dans le four|The Cake Stuck in the Oven
+Le grand rouleau à pâtisserie|The Big Rolling Pin
+Tout le monde en cuisine !|All Hands in the Kitchen!
+La table est mise|The Table Is Set
+Les feux du port|The Harbour Lights
+L'œuf à la coque des dockers|The Dockers' Boiled Egg
+Le conteneur somnambule|The Sleepwalking Container
+Les passagères clandestines|The Stowaways
+La sardine gourmande|The Greedy Sardine
+L'hélice coincée|The Stuck Propeller
+La chaudière généreuse|The Generous Boiler
+Rosalie se fait belle|Rosalie Gets Dolled Up
+Trop de bouées !|Too Many Buoys!
+Trois chapitres redessinés : le désert Sésame (niveaux 321 à 340), le verger Tatin (361 à 380) et le port Calisson (381 à 400).|Three redrawn chapters: Sesame Desert (levels 321 to 340), Tatin Orchard (361 to 380) and Calisson Harbor (381 to 400).
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
