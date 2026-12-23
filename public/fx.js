@@ -2,7 +2,7 @@
 // Chaque effet est une fonction du temps écoulé, donc la vitesse ne dépend pas du nombre d'images par seconde.
 // Unité = une case ; (0, 0) = coin haut gauche du plateau. Pas de clignotement rapide : chaque éclair est unique et s'éteint en douceur.
 import { W, H } from './engine.js';
-import { shards } from './art.js';
+import { COLORS, shards, recevoirImage, versAtelier } from './art.js';
 const TAU = Math.PI * 2, out = p => 1 - (1 - p) ** 3, rnd = (a, b) => a + Math.random() * (b - a), clamp = v => Math.max(0, Math.min(1, v));
 export const RAINBOW = ['#ff4d6d', '#ff9a3d', '#ffe75a', '#4fe07a', '#4db4ff', '#c07bff'];
 const GOLD = '#ffd45a', FIRE = '#ff8a2a';
@@ -11,7 +11,7 @@ const GOLD = '#ffd45a', FIRE = '#ff8a2a';
 const cache = new Map();
 function sprite(kind, color) {
   const key = kind + color; let c = cache.get(key); if (c) return c;
-  const n = kind === 'rays' ? 256 : 96, m = n / 2; c = document.createElement('canvas'); c.width = c.height = n;
+  const n = kind === 'rays' ? 256 : 96, m = n / 2; c = typeof document === 'undefined' ? new OffscreenCanvas(n, n) : document.createElement('canvas'); c.width = c.height = n;
   const g = c.getContext('2d'), k = g.createRadialGradient(m, m, 0, m, m, m);
   if (kind === 'glow') { k.addColorStop(0, color); k.addColorStop(0.35, color + 'a0'); k.addColorStop(1, color + '00'); g.fillStyle = k; g.fillRect(0, 0, n, n); }
   if (kind === 'puff') { k.addColorStop(0, color + 'cc'); k.addColorStop(0.55, color + '88'); k.addColorStop(1, color + '00'); g.fillStyle = k; g.fillRect(0, 0, n, n); }
@@ -29,30 +29,41 @@ const glow = (g, x, y, r, color, a) => stamp(g, 'glow', x, y, r, color, a);
 const cx = i => i % W + 0.5, cy = i => ((i / W) | 0) + 0.5;
 function ring(g, x, y, r, w, color, a) { if (a <= 0.01 || w <= 0) return; g.globalAlpha = a; g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
 
+/** Teintes courantes préparées d'avance, pour ne rien fabriquer pendant une explosion. */
+const chauffer = () => { for (const c of [...COLORS, ...RAINBOW, '#ffffff', GOLD, FIRE, '#fff3c4', '#fff0b8']) { sprite('glow', c); sprite('star', c); } for (const c of ['#2a0a45', '#3a1430', '#f5dcef']) sprite('puff', c); };
+
 let quality = 1; // baisse d'elle-même si le téléphone peine, et reste ainsi pour la suite
+const DEHORS = typeof document === 'undefined' && typeof WorkerGlobalScope !== 'undefined'; // ce fichier tourne dans l'atelier des effets
+const LENT = DEHORS ? 20 : 27; // ms par image au-delà desquelles on allège ; dans l'atelier, seul le dessin compte, on peut réagir plus tôt
+/** Place de la toile et du plateau dans la page, en px de page. */
+const situer = (c, home) => { const b = home.getBoundingClientRect(), o = c.getBoundingClientRect(); return { w: c.clientWidth, h: c.clientHeight, x: b.left - o.left, y: b.top - o.top, l: b.width, z: globalThis.devicePixelRatio }; };
 export class Fx {
   /** home : élément posé exactement sous le plateau, qui ne bouge pas quand le plateau tremble. */
-  constructor(canvas, home) { this.c = canvas; this.home = home; this.g = canvas.getContext('2d'); this.items = []; this.raf = 0; this.slow = 0; this.until = 0; this.last = 0; canvas.style.visibility = 'hidden'; }
+  constructor(canvas, home) { this.c = canvas; this.home = home; this.g = canvas.getContext('2d'); this.items = []; this.raf = 0; this.slow = 0; this.until = 0; this.last = 0; this.montrer(false); }
+  montrer(oui) { this.c.style.visibility = oui ? 'visible' : 'hidden'; }
+  /** À appeler quand la page change de taille. */
+  mesurer() { this.lieu = null; }
+  viser() {}
   add(delay, dur, draw, light = false) {
-    const now = performance.now(), t0 = now + Math.max(0, delay);
+    const now = performance.now(), t0 = (this.heure ?? now) + Math.max(0, delay);
     this.items.push({ t0, dur, draw, light }); this.until = Math.max(this.until, t0 + dur);
     if (this.raf && now - this.last > 600) { cancelAnimationFrame(this.raf); this.raf = 0; } // le téléphone a cessé d'afficher : on relance
-    if (!this.raf) { this.last = now; this.c.style.visibility = 'visible'; this.raf = requestAnimationFrame(() => this.frame()); }
+    if (!this.raf) { this.last = now; this.montrer(true); this.mesurer(); this.raf = requestAnimationFrame(() => this.frame()); }
     this.dog ||= setTimeout(() => this.watch(), this.until - now + 200);
   }
   /** Garde-fou sans lien avec l'affichage : une fois le dernier effet terminé, la toile est vidée et cachée quoi qu'il arrive. */
   watch() { const left = this.until - performance.now(); this.dog = left > 0 ? setTimeout(() => this.watch(), left + 200) : 0; if (left <= 0) this.stop(); }
-  stop() { cancelAnimationFrame(this.raf); clearTimeout(this.dog); this.raf = this.dog = this.until = 0; this.items = []; this.c.style.visibility = 'hidden'; this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
+  stop() { cancelAnimationFrame(this.raf); clearTimeout(this.dog); this.raf = this.dog = this.until = 0; this.items = []; this.montrer(false); this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
   many(n) { return Math.max(2, Math.round(n * quality)); }
   frame() {
     const now = performance.now(), gap = now - this.last, dt = Math.min(200, gap); this.last = now; this.raf = 0;
     if (gap > 0 && gap < 1000) { // au-delà, c'est l'appli qui était en arrière-plan
-      this.slow = this.slow * 0.92 + dt * 0.08; if (this.slow > 27 && quality > 0.4) { quality -= 0.2; this.slow = 16; } }
-    const w = this.c.clientWidth, hgt = this.c.clientHeight, dpr = Math.min(devicePixelRatio, quality > 0.7 ? 2 : quality > 0.5 ? 1.5 : 1), g = this.g;
+      this.slow = this.slow * 0.92 + dt * 0.08; if (this.slow > LENT && quality > 0.4) { quality -= 0.2; this.slow = 16; } }
+    const { w, h: hgt, x, y, l, z } = this.lieu ??= situer(this.c, this.home), dpr = Math.min(z, quality > 0.7 ? 2 : quality > 0.5 ? 1.5 : 1), g = this.g;
     const pw = Math.round(w * dpr), ph = Math.round(hgt * dpr);
     if (this.c.width !== pw || this.c.height !== ph) { this.c.width = pw; this.c.height = ph; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pw, ph);
-    const b = this.home.getBoundingClientRect(), o = this.c.getBoundingClientRect(), s = b.width * dpr / W, ox = (b.left - o.left) * dpr, oy = (b.top - o.top) * dpr;
+    const s = l * dpr / W, ox = x * dpr, oy = y * dpr;
     this.view = { l: -ox / s, t: -oy / s, r: (pw - ox) / s, b: (ph - oy) / s };
     this.items = this.items.filter(e => now < e.t0 + e.dur);
     for (const e of this.items) {
@@ -257,8 +268,8 @@ export class Fx {
   }
   // ---------- Récompenses ----------
   /** Une lueur s'envole vers un élément de l'écran (objectif, gardien), puis y éclate. */
-  orb(i, el, color, delay, dur) {
-    const x0 = cx(i), y0 = cy(i), side = rnd(-2.2, 2.2); let to;
+  orb(i, el, color, delay, dur) { // el : élément visé, ou sa place [x, y] en cases
+    const x0 = cx(i), y0 = cy(i), side = rnd(-2.2, 2.2); let to = Array.isArray(el) ? el : null;
     this.add(delay, dur, (g, p) => {
       if (!to) { const b = this.home.getBoundingClientRect(), r = el.getBoundingClientRect(), s = b.width / W; to = [(r.left + r.width / 2 - b.left) / s, (r.top + r.height / 2 - b.top) / s]; }
       const mx = (x0 + to[0]) / 2 + side, my = Math.max(y0, to[1]) + 0.6;
@@ -266,8 +277,9 @@ export class Fx {
     });
     this.add(delay + dur, 380, (g, p) => { if (to) { glow(g, to[0], to[1], 0.4 + 0.7 * out(p), color, 0.9 * (1 - p)); ring(g, to[0], to[1], 0.8 * out(p), 0.14 * (1 - p), color, 1 - p); } });
   }
-  /** Traînée de poussière lumineuse le long d'un trajet at(u) -> [x, y]. */
+  /** Traînée de poussière lumineuse le long d'un trajet at(u) -> [x, y], ou d'une liste de points régulièrement espacés. */
   trail(at, color, delay, dur) {
+    if (Array.isArray(at)) { const P = at, n = P.length - 1; at = u => { const k = Math.min(n - 1, u * n | 0), t = u * n - k; return P[k].map((v, m) => v + (P[k + 1][m] - v) * t); }; }
     this.add(delay, dur + 260, (g, raw) => { const p = raw * (dur + 260) / dur; for (let k = 1; k < 14; k++) { const u = p - k * 0.035; if (u <= 0 || u > 1) continue; const [x, y] = at(u); glow(g, x + Math.sin(k * 5) * 0.12, y + Math.cos(k * 7) * 0.12, 0.36 - k * 0.018, k % 3 ? color : '#ffffff', 0.75 * (1 - k / 14)); } });
   }
   /** Victoire : fusées, bouquets et pluie de confettis. */
@@ -285,3 +297,54 @@ export class Fx {
     });
   }
 }
+
+// ---------- L'atelier des effets ----------
+// Les effets se dessinent dans un fil à part, quand le navigateur sait le faire : l'animation du jeu et celle des effets ne s'attendent plus l'une l'autre.
+// Safari garde le dessin dans la page, où il est déjà fluide.
+if (DEHORS && self instanceof WorkerGlobalScope) {
+  chauffer(); let fx = null, recu = 0;
+  self.onmessage = ({ data: { toile, lieu, image, ordres, n, t } }) => {
+    if (image) return recevoirImage(...image);
+    if (toile) { fx?.stop(); fx = new (class extends Fx { montrer(oui) { if (!oui) self.postMessage(recu); } mesurer() {} })(toile); }
+    if (lieu) fx.lieu = lieu;
+    if (!ordres) return;
+    recu = n; fx.heure = t - performance.timeOrigin; // le temps de route est rattrapé
+    for (const [nom, ...a] of ordres) fx[nom](...a); fx.heure = null; if (!fx.items.length) self.postMessage(recu);
+  };
+  self.postMessage('pret');
+}
+let atelier = null, pret = false, distant = null;
+/** Ouvre l'atelier et prépare les teintes ; à appeler quand la page est tranquille. */
+export function preparerFx() {
+  if (atelier) return; atelier = true;
+  if (!/Chrome\//.test(navigator.userAgent) || typeof Worker === 'undefined' || !HTMLCanvasElement.prototype.transferControlToOffscreen || navigator.hardwareConcurrency < 4) return chauffer();
+  try {
+    atelier = new Worker(new URL('fx.js', import.meta.url), { type: 'module' }); atelier.onerror = () => { pret = false; };
+    atelier.onmessage = ({ data }) => { if (data === 'pret') { pret = true; versAtelier((k, b) => atelier.postMessage({ image: [k, b] }, [b])); } else if (data === distant?.n && !distant.ordres.length) distant.montrer(false); };
+  } catch { chauffer(); }
+}
+/** Mêmes méthodes que Fx ; les ordres d'un même instant partent ensemble. */
+class FxLoin {
+  constructor(canvas, home) { distant = this; this.c = canvas; this.home = home; this.ordres = []; this.n = 0; this.buts = new Map(); this.montrer(false); const toile = canvas.transferControlToOffscreen(); atelier.postMessage({ toile }, [toile]); }
+  /** Repère d'avance les objectifs visés par les lueurs, page au repos, plutôt qu'en pleine cascade. */
+  viser(els) { for (const el of els) this.but(el); }
+  montrer(oui) { if (this.vu === oui) return; this.vu = oui; this.c.style.visibility = oui ? 'visible' : 'hidden'; }
+  mesurer() { this.lieu = null; this.buts.clear(); if (this.vu) this.placer(); }
+  placer() { if (this.lieu) return; this.lieu = situer(this.c, this.home); atelier.postMessage({ lieu: this.lieu }); }
+  dire(...ordre) {
+    if (this.ordres.push(ordre) > 1) return;
+    const t = performance.timeOrigin + performance.now();
+    queueMicrotask(() => { const ordres = this.ordres; if (!ordres.length || distant !== this) return; this.ordres = []; this.placer(); this.montrer(true); atelier.postMessage({ ordres, n: ++this.n, t });
+      clearTimeout(this.garde); this.garde = setTimeout(() => this.montrer(false), 8000); }); // garde-fou : aucun effet ne dure autant
+  }
+  stop() { clearTimeout(this.garde); this.ordres = []; this.n++; this.montrer(false); if (distant === this) atelier.postMessage({ ordres: [['stop']], n: this.n, t: 0 }); }
+  but(el) {
+    let to = this.buts.get(el); if (!to) { this.placer(); const r = el.getBoundingClientRect(), o = this.c.getBoundingClientRect(), { x, y, l } = this.lieu, s = l / W; this.buts.set(el, to = [(r.left + r.width / 2 - o.left - x) / s, (r.top + r.height / 2 - o.top - y) / s]); }
+    return to;
+  }
+  orb(i, el, ...a) { this.dire('orb', i, this.but(el), ...a); }
+  trail(at, ...a) { this.dire('trail', Array.from({ length: 41 }, (_, k) => at(k / 40)), ...a); }
+}
+for (const nom of ['shade', 'dim', 'embers', 'twinkle', 'rays', 'gather', 'fire', 'burst', 'beam', 'blast', 'shatter', 'bolt', 'charge', 'birth', 'fuse', 'party']) FxLoin.prototype[nom] = function (...a) { this.dire(nom, ...a); };
+/** Effets d'une partie : dans l'atelier s'il est prêt, sinon dans la page. */
+export const ouvrirFx = (canvas, home) => { preparerFx(); return pret ? new FxLoin(canvas, home) : new Fx(canvas, home); };

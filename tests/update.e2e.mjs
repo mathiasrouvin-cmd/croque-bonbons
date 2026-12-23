@@ -18,7 +18,7 @@ async function app(code, o = {}) {
     if (u.href.startsWith(SITE)) out.push(u.href);
     return r.abort();
   });
-  await p.goto('https://appassets.androidplatform.net/'); await p.locator('.node.now').waitFor();
+  await p.goto('https://appassets.androidplatform.net/'); await p.locator('.node.now').waitFor(); await p.waitForTimeout(300); assert.ok(out.includes('ok'), 'démarrage signalé avant la fin du logo'); await p.locator('#accueil').waitFor({ state: 'detached' });
   return { p, out };
 }
 const title = p => p.locator('#modal h2'), next = cur.code + 1;

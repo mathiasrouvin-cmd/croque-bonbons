@@ -1,11 +1,12 @@
 import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE, KEY, BALLOON, BUBBLE, HEDGE, NUT, TIN, LAMP, GOLD, isBlock } from './engine.js';
-import { COLORS, ICON, boss, goalIcon, pieceClass, shards, setPlace, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt, henArt, PLACES } from './art.js';
+import { COLORS, ICON, boss, chauffer, classesDe, goalIcon, pieceClass, setPlace, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt, henArt, PLACES } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
-import { S, save, spend, stock, unsure } from './api.js';
+import { S, reached, save, spend, stock, unsure } from './api.js';
+import { LEVELS } from './levels.js';
 import { play } from './sound.js';
 import { raw, tr } from './i18n.js';
-import { Fx, RAINBOW } from './fx.js';
-import { autonome, cadrePlateau, fond, image, palette, peindre } from './royaume.js';
+import { ouvrirFx, preparerFx, RAINBOW } from './fx.js';
+import { adresse, autonome, cadrePlateau, fond, image, palette, peindre } from './royaume.js';
 import { CHAPTERS, chapterOf, sceneOf } from './world.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -26,6 +27,18 @@ const CASE = 42, MARGE = 11; // le cadre est dessiné pour des cases de 42, puis
 /** Chapitre dont on prend les couleurs : celui du niveau, sinon le premier du même lieu ; null hors de l'aventure. */
 const chapitreDe = o => { const n = +/^Niveau (\d+)$/.exec(o.title)?.[1], c = n ? chapterOf(n) : -1; if (CHAPTERS[c] && (!o.scene || sceneOf(c) === o.scene)) return c; const l = o.scene ? CHAPTERS.findIndex((_, i) => sceneOf(i) === o.scene) : -1; return l < 0 ? null : l; };
 
+/** Tous les bonbons que peut montrer un niveau à n couleurs. */
+const bonbons = n => ['p-10', 'p-rotor', ...Array.from({ length: Math.min(6, n) }, (_, c) => ['', 'h', 'v', 'w', 'f', 'g'].map(s => `p-${c}${s}`)).flat()];
+const gardees = []; // images du tableau de bord, lues une fois et gardées
+/** Prépare les dessins du niveau n pendant que la page est tranquille : la partie s'ouvre alors sans attendre. Sans effet la deuxième fois. */
+export function preparerPartie(n = Math.min(reached(), LEVELS.length)) {
+  const L = LEVELS[n - 1]; if (!L) return; preparerFx(); chauffer([...classesDe(new Board(L, 1).cells, sceneOf(chapterOf(n))), ...bonbons(L.colors)]);
+  if (!gardees.length) for (const a of [['medaillon'], ['medaillon', true], ['mascotte', 'assis'], ['mascotte', 'joie'], ['mascotte', 'salut'], ['sortie'], ['son'], ['muet'], ['marteau'], ['melange']]) gardees.push(Object.assign(new Image(), { src: adresse(...a) }));
+}
+const plusTard = ms => setTimeout(() => (globalThis.requestIdleCallback ?? setTimeout)(() => $('#game').hidden && preparerPartie()), ms);
+if (typeof document !== 'undefined') plusTard(2500); // la carte d'abord
+/** Laisse passer une image affichée. */
+const image1 = () => new Promise(r => { const t = setTimeout(r, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); r(); })); });
 /** Lance une partie. opts : { level, seed, title, boosters, lose(view) }. Résout { won, score } ou null si abandon. */
 export function playGame(opts) { return new Promise(done => { const g = new Game(opts, done); opts.onstart?.(g); }); }
 
@@ -33,7 +46,7 @@ class Game {
   constructor(o, done) {
     Object.assign(this, o);
     setPlace(this.scene); this.b = new Board(o.level, o.seed ?? (Math.random() * 2 ** 32) >>> 0);
-    this.els = new Map(); this.busy = false; this.sel = null; this.tool = null; this.cur = null;
+    this.els = new Map(); this.busy = true; this.sel = null; this.tool = null; this.cur = null;
     this.build();
     // Glisser depuis le bord de l'écran ou presser « retour » ne fait rien pendant un niveau : seule la flèche en bas à gauche fait quitter.
     // iPhone, icône sur l'écran d'accueil : sans page précédente, le geste n'existe même pas.
@@ -47,15 +60,27 @@ class Game {
       const b = this.b; this.onend?.({ won: !!r?.won, moved: this.stats.moved, crates: b.broken, made: { ...b.made }, collected: [...b.collected], combos: this.stats.combos });
       clearTimeout(this.hint); clearTimeout(this.rest); this.fx.stop(); this.dead = true;
       removeEventListener('popstate', this.onpop); removeEventListener('resize', this.onsize); $('#game').removeEventListener('touchstart', this.onedge); $('#game').removeEventListener('click', this.onskip); if (this.trap) history.back();
-      $('#game').hidden = true; $('#game').replaceChildren(); done(r);
+      $('#game').hidden = true; $('#game').replaceChildren(); done(r); plusTard(3000);
     };
-    this.sync(this.b.snapshot(), true); this.armHint(); this.b.cells.forEach(p => p && shards(pieceClass(p))); for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f']) if (c < this.level.colors) shards(`p-${c}${s}`); // images prêtes avant la première explosion
+    this.entrer(); chauffer([...new Set(this.b.cells.map(p => p && pieceClass(p)).filter(Boolean)), ...bonbons(this.level.colors)]); // images prêtes avant la première explosion
+    setTimeout(() => this.dead || this.fx.viser([this.bossEl?.firstChild, ...this.goalEls.map(el => el.firstChild)].filter(Boolean)), 700);
+  }
+  /** Le plateau s'installe en plusieurs temps, une image affichée entre chaque, au lieu d'un seul long blocage : écran, décor, puis bonbons qui tombent. */
+  async entrer() {
+    const root = $('#game'), s = this.b.snapshot(); root.style.opacity = 0; s.jelly.forEach((v, i) => this.jelly(i, v)); this.status(s);
+    await image1(); if (this.dead) return; this.board.hidden = false;
+    await image1(); if (this.dead) return; this.decor(root, palette(chapitreDe(this))); root.style.opacity = '';
+    let t0; for (const bas of [false, true]) { // le haut du plateau, puis le bas une image plus tard, avancé d'autant : la chute est la même
+      await image1(); if (this.dead) return; t0 ??= performance.now(); const avance = performance.now() - t0;
+      s.cells.forEach((p, i) => { const y = (i / W) | 0; if (p && (y > 4) === bas) this.drop(this.spawn(p, i, this.level.up ? y + H : y - H), i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14 - avance); });
+    }
+    this.busy = false; this.armHint();
   }
   build() {
     this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(image('etoile', false)))))) : '';
     this.movesEl = h('b'); this.scoreEl = h('b'); this.goalsEl = h('.goals');
     this.board = h(this.level.up ? '.board.up' : '.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
-    this.cadre = h('.cadre'); this.stage = h('.stage', {}, this.board, this.cadre); this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas, this.stage);
+    this.cadre = h('.cadre'); this.stage = h('.stage', {}, this.board, this.cadre); this.canvas = h('canvas.fx'); this.fx = ouvrirFx(this.canvas, this.stage);
     this.jellies = [];
     for (let i = 0; i < W * H; i++) {
       const at = `--x:${i % W};--y:${(i / W) | 0}`;
@@ -84,19 +109,19 @@ class Game {
     const tool = (k, label, dessin, teinte) => h('button.tool.' + teinte, { 'data-k': k, onclick: e => this.useTool(k, e.currentTarget) }, h('span.face.rond.' + teinte, { html: image(dessin), 'aria-hidden': 'true' }), h('span.nom-outil', {}, label), h('span.cost.nb'));
     this.tools = h('.tools', {}, this.boosters ? [tool('hammer', 'Marteau', 'marteau', 'rose'), tool('shuffle', 'Mélange', 'melange', 'miel')] : h('p', {}, this.note));
     this.count();
-    const root = $('#game'), p = palette(chapitreDe(this)); root.removeAttribute('style');
+    const root = $('#game'); root.removeAttribute('style');
     root.replaceChildren(
       h('.hud', {}, h('h1.titre', {}, this.title), h('.buts', {}, this.goalsEl), h('.stat.moves', {}, this.movesEl, h('span', {}, 'coups'))),
       h('.bar', {}, h('.stat.points', { 'aria-label': 'Score', role: 'img' }, this.scoreEl), this.gauge),
       h('.bwrap', {}, this.level.boss ? (this.bossEl = h('.guard', {}, ico(boss(this.tier ?? 1)), h('.life', {}, h('i')))) : '', this.level.up ? h('p.upnote', {}, 'Monde à l\'envers : tout tombe vers le haut') : '', this.stage),
       this.dock = h('.dock', {}, h('button.rond.sortie', { 'aria-label': 'Quitter la partie', html: image('sortie'), onclick: () => this.quit() }), this.tools, mute));
-    this.stage.append(this.canvas);
+    this.stage.append(this.canvas); const jeton = this.movesEl.parentElement.style; jeton.setProperty('--disque', fond('medaillon')); jeton.setProperty('--alerte', fond('medaillon', true));
     const more = (this.level.boss ? (innerHeight < 740 ? 50 : innerWidth < 600 ? 72 : 56) : 0) + (this.level.up ? innerWidth < 600 ? 22 : 34 : 0); root.style.setProperty('--more', more + 'px'); // place prise au-dessus du plateau
     const vide = (y, d) => { let n = 0; while (n < 4 && Array.from({ length: W }, (_, x) => this.b.wall[(y + n * d) * W + x]).every(Boolean)) n++; return n; }; this.creux = [vide(0, 1), vide(H - 1, -1)];
-    (this.onsize = () => { // tablette : les rangées vides du haut et du bas ne prennent pas de place, les cases en profitent
+    (this.onsize = () => { this.fx.mesurer(); // tablette : les rangées vides du haut et du bas ne prennent pas de place, les cases en profitent
       const large = innerWidth >= 600, [a, b] = large ? this.creux : [0, 0]; root.style.setProperty('--r0', a); root.style.setProperty('--r1', b);
       root.classList.toggle('haut', !large && innerHeight - (innerWidth - 8) / 9 * 11 - more >= 250); })(); addEventListener('resize', this.onsize); // assez de hauteur pour les grands boutons ronds
-    root.hidden = false; this.decor(root, p);
+    root.hidden = false; this.board.hidden = true;
     this.board.addEventListener('pointerdown', e => this.down(e));
     this.board.addEventListener('pointermove', e => this.move(e));
     for (const t of ['pointerup', 'pointercancel']) this.board.addEventListener(t, () => (this.drag = null));
@@ -105,20 +130,20 @@ class Game {
   /** Paysage du chapitre, cadre en sucre d'orge qui suit la découpe du plateau, comptoir des outils et mascotte : des images préparées une seule fois. */
   decor(root, p) {
     const mur = i => this.b.wall[i], mask = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => !mur(y * W + x))), s = this.board.clientWidth / W || CASE, large = (innerWidth - W * s) / 2 * CASE / s > 8;
+    const cote = q => root.querySelector(q).getBoundingClientRect().bottom, d = this.dock.getBoundingClientRect(), lieux = { t0: this.board.getBoundingClientRect().top, bar: cote('.bar'), hud: cote('.hud') }; // tout mesurer avant de rien changer
     this.cadre.style.cssText = `--m:${MARGE / CASE};--hc:${(H * CASE + 2 * MARGE + 14) / CASE};background-image:url("data:image/svg+xml,${encodeURIComponent(autonome(cadrePlateau(mask, CASE, MARGE, large ? {} : { e: 1.3, w: 4.4, o: .7 })))}")`;
-    root.style.setProperty('--disque', fond('medaillon')); root.style.setProperty('--alerte', fond('medaillon', true)); root.style.background = `linear-gradient(${p.ciel.join()})`; this.paysage(root, p, s);
-    const d = this.dock.getBoundingClientRect(); this.dock.style.setProperty('--comptoir', fond('comptoir', Math.round((d.height + 26) * 390 / d.width)));
+    root.style.background = `linear-gradient(${p.ciel.join()})`; this.paysage(root, p, s, lieux); this.dock.style.setProperty('--comptoir', fond('comptoir', Math.round((d.height + 26) * 390 / d.width)));
     // Croquin s'assoit dans un coin découpé du plateau ; sans coin libre, il se tient sur le comptoir s'il y a la place
     const assise = x => { let y = 0; while (y < H && mur(y * W + x)) y++; return y > +root.style.getPropertyValue('--r0') && y < 5 ? y : 0; }, x = assise(0) ? 0 : assise(W - 1) ? W - 1 : -1;
     this.ami = h('.ami' + (x < 0 ? '.debout' : x ? '.droite' : ''), { 'aria-hidden': 'true', style: x < 0 ? '' : `--x:${x};--y:${assise(x)}`, html: image('mascotte', x < 0 ? 'salut' : 'assis') + image('mascotte', 'joie') }); if (x >= 0 || d.height > 108 || innerWidth >= 700) (x < 0 ? this.dock : this.stage).append(this.ami);
   }
   /** Le décor suit la mise en page : château posé dans la plus grande échancrure du haut du plateau, collines jusqu'au comptoir. */
-  paysage(root, p, s) {
-    const u = 844 / innerHeight, l = innerWidth * u, y = q => root.querySelector(q).getBoundingClientRect(), t0 = this.board.getBoundingClientRect().top, bar = y('.bar').bottom, [r0, r1] = this.creux, mur = Array.from({ length: W }, (_, x) => { let n = 0; while (n < H && this.b.wall[n * W + x]) n++; return n; });
+  paysage(root, p, s, { t0, bar, hud }) {
+    const u = 844 / innerHeight, l = innerWidth * u, [r0, r1] = this.creux, mur = Array.from({ length: W }, (_, x) => { let n = 0; while (n < H && this.b.wall[n * W + x]) n++; return n; });
     let best = { v: 0 }; for (let a = 0; a < W; a++) for (let b = a; b < W; b++) { const n = Math.min(...mur.slice(a, b + 1)), e = (b - a + 1) * s, v = Math.min(e * .86, t0 + n * s - bar + 14, 190); if (b - a < 4 && (!a && mur[0] || b === W - 1 && !mur[0])) continue; const c = (a + b + 1) / 2 - W / 2; if (v - Math.abs(c) > best.v) best = { v: v - Math.abs(c), t: v, x: (innerWidth - W * s) / 2 + (a + b + 1) / 2 * s, y: t0 + n * s + 6 }; }
-    if (!(best.t > 62)) { const b = t0 + r0 * s + 14; best = { x: innerWidth / 2, y: b, t: Math.max(80, b - y('.hud').bottom - 2) }; }
+    if (!(best.t > 62)) { const b = t0 + r0 * s + 14; best = { x: innerWidth / 2, y: b, t: Math.max(80, b - hud - 2) }; }
     const n = v => Math.round(v * u), haut = innerWidth > 800 ? 800 : innerWidth;
-    peindre(haut, Math.round(haut * innerHeight / innerWidth), 'fondPartie', p, Math.round(l), [n(y('.hud').bottom), n(t0 + r0 * s), n(t0 + (H - r1) * s)], { x: Math.round(best.x * u + 195 - l / 2), y: n(best.y), t: n(best.t) }).then(i => this.dead || (root.style.backgroundImage = `${i}, linear-gradient(${p.ciel.join()})`, root.style.backgroundSize = 'cover', root.style.backgroundPosition = '50% 0'));
+    peindre(haut, Math.round(haut * innerHeight / innerWidth), 'fondPartie', p, Math.round(l), [n(hud), n(t0 + r0 * s), n(t0 + (H - r1) * s)], { x: Math.round(best.x * u + 195 - l / 2), y: n(best.y), t: n(best.t) }).then(i => this.dead || (root.style.backgroundImage = `${i}, linear-gradient(${p.ciel.join()})`, root.style.backgroundSize = 'cover', root.style.backgroundPosition = '50% 0'));
   }
   /** Croquin se réjouit un instant, d'un petit bond. */
   joie(ms = 1500) {
@@ -401,18 +426,17 @@ class Game {
     this.els.set(p.id, el); this.board.append(el);
     return el;
   }
-  skin(el, p) { const c = pieceClass(p), i = el.firstChild; if (p.t != null || p.o) i.dataset.t = p.o ? p.o : p.t; if (i.className !== c) { i.className = c; return true; } }
+  skin(el, p) { const c = pieceClass(p), i = el.firstChild; if (p.t != null || p.o) i.dataset.t = p.o ? p.o : p.t; if (i.className !== c) { i.className = c; chauffer([c]); return true; } }
   /** Aligne l'affichage sur un état du moteur (échange, mélange, début de partie). */
-  sync(s, first) {
+  sync(s) {
     s.cells.forEach((p, i) => {
       if (!p) return;
-      const y = (i / W) | 0, el = this.els.get(p.id) ?? this.spawn(p, i, first ? (this.level.up ? y + H : y - H) : y);
+      const y = (i / W) | 0, el = this.els.get(p.id) ?? this.spawn(p, i, y);
       el.classList.remove('hinted');
       if (this.skin(el, p) && (s.type === 'convert' || s.type === 'spread' || s.type === 'flip' || s.type === 'attack' || s.type === 'doze')) this.grow(el);
       if (s.type === 'belt' && Math.abs(el.dataset.i % W - i % W) > 1) el.style.transform = pos(i % W ? W : -1, y); // sort d'un côté, revient de l'autre
-      if (first) this.drop(el, i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14); else this.place(el, i, s.type === 'shuffle' ? 560 : 220);
+      this.place(el, i, s.type === 'shuffle' ? 560 : 220);
     });
-    if (first) s.jelly.forEach((v, i) => this.jelly(i, v));
     this.status(s);
   }
   jelly(i, v) { const c = 'jelly j' + v; if (this.jellies[i].className !== c) { this.jellies[i].className = c; return true; } }
@@ -467,7 +491,7 @@ class Game {
     s.cells.forEach((p, i) => p && alive.set(p.id, i));
     for (const m of s.made) for (const i of m.cells) merge.set(i, m.at);
     const bits = calm.matches ? 0 : s.removed > 30 ? 4 : s.removed > 14 ? 6 : 9;
-    let end = 0, crates = 0, jellies = 0;
+    let end = 0, crates = 0, jellies = 0; const partis = [];
     for (const [id, el] of this.els) {
       if (alive.has(id)) continue;
       const i = +el.dataset.i, t = when(i), goal = merge.get(i), p = this.shown?.[i], color = colorOf(p ?? { c: 0 });
@@ -492,9 +516,9 @@ class Game {
           { duration: life, delay: t, easing: 'ease-out', fill: 'both' });
         if (bits) this.fx.burst(i, color, t + life * 0.3, bits);
       }
-      setTimeout(() => el.remove(), t + life + 30);
-      end = Math.max(end, t + life);
+      partis.push(el); end = Math.max(end, t + life);
     }
+    if (partis.length) setTimeout(() => partis.forEach(el => el.remove()), end + 30); // tous d'un coup : une seule mise en page au lieu de vingt
     for (const [id, i] of alive) {
       const p = s.cells[i], el = this.els.get(id);
       if (!el) {
@@ -626,11 +650,9 @@ class Game {
   tidy() {
     this.stage.querySelectorAll('.soon').forEach(el => el.classList.remove('soon'));
     const live = new Set(this.els.values());
-    this.stage.querySelectorAll('.piece,.flyer').forEach(el => {
-      if (!live.has(el)) return el.remove();
-      el.style.zIndex = '';
-      for (const x of [el, el.firstChild]) x.getAnimations?.().forEach(a => a.animationName || a.cancel()); // sauf l'indice, animé par la feuille de style
-    });
+    this.stage.querySelectorAll('.piece,.flyer').forEach(el => { if (!live.has(el)) el.remove(); else if (el.style.zIndex) el.style.zIndex = ''; });
+    // Une seule question pour tout le plateau ; sauf l'indice, animé par la feuille de style
+    for (const a of this.stage.getAnimations?.({ subtree: true }) ?? []) { const x = a.effect?.target; if (!a.animationName && x && (live.has(x) || live.has(x.parentElement))) a.cancel(); }
   }
   armHint() {
     clearTimeout(this.hint); clearTimeout(this.rest); this.rest = setTimeout(() => this.busy || this.dead || this.tidy(), 900); this.halo?.remove();

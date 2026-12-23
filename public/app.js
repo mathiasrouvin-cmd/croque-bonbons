@@ -15,9 +15,10 @@ import { guildView, rankView, profileView, stopGuild, rename, prevoir } from './
 import { settingsView, mayPlay } from './settings.js';
 import { FEASTS, FRUIT, BOOSTS, hearts, clock, itemPic, livesBox, calendarBox, boostRow, seriesRow, startWith, missionToken, podiums, note, shelf, announce, waiting } from './fetes.js';
 import { music } from './sound.js';
-import { image, fond, peindre, poserRoyaume } from './royaume.js';
+import { image, fond, adresse, peindre, poserRoyaume, libre, tiedir } from './royaume.js';
 import { pancarte } from './onglets.js';
-import { HAUT, HORIZON, xNiveau, yNiveau, peindreChapitre, poserCarte, preparerFenetre } from './carte.js';
+import { quitterAccueil, accueilParti } from './accueil.js';
+import { HAUT, HORIZON, xNiveau, yNiveau, peindreChapitre, vignette, poserCarte, preparerFenetre } from './carte.js';
 
 const TABS = [['map', 'Aventure', 'carte'], ['shop', 'Boutique', 'boutique'], ['guild', 'Guilde', 'guilde'], ['rank', 'Coupe', 'coupe'], ['me', 'Profil', 'portrait'], ['set', 'Réglages', 'reglages']];
 let tab = 'map', started = false;
@@ -43,7 +44,7 @@ function go(t) {
   tab = t; $('#view').onscroll = null; veille?.(); stopGuild(); fetes = null; header(); if (started) checkUpdate();
   $('#nav').replaceChildren(...TABS.map(([k, l, i]) => h('button', { 'data-k': k, 'aria-current': k === t ? 'page' : null, onclick: () => go(k) }, ico(image(i)), h('span', {}, l))));
   const v = $('#view'), again = () => go(tab);
-  v.scrollTop = 0;
+  if (t !== 'map') v.scrollTop = 0; // la carte choisit sa place elle-même
   ({ map: mapView, shop: shopView, guild: guildView, rank: rankView, me: profileView, set: settingsView })[t](v, again, go, header);
 }
 
@@ -53,11 +54,12 @@ const TOOLS = {
   duo: ['Duo', 'Commence le niveau avec un bonbon rayé et un explosif.', 'un duo'],
   boule: ['Boule magique', 'Commence le niveau avec une boule magique.', 'une boule magique'],
 };
+const MURS = ['rose', 'bleu', 'menthe', 'violet'];
 function shopView(root, again) {
   const p = player(), next = k => { let n = reached(); while (toolOf(n) !== k || progress()[n]) if (++n > LEVELS.length) return null; return n; };
   root.replaceChildren(h('.page.shop', {}, pancarte('Boutique', 'rose'), h('.etal', {}, h('.auvent'), Object.entries(TOOLS).map(([k, [name, text]], i) => {
     const n = BOOSTS[k] ? null : next(k), miss = COST[k] - p.coins, shut = reached() < BOOSTS[k];
-    return h('section.item' + (shut ? '.clos' : ''), { style: `--mur:${fond('vitrine', ['rose', 'bleu', 'menthe', 'violet'][i % 4], i)}` }, h('.vitrine', {}, h('span.article', {}, itemPic(k), shut ? ico(image('cadenas'), 'verrou') : null), h('.etiq', {}, h('h2.titre', {}, name), h('p.own.cap', {}, shut ? `Dès le niveau ${BOOSTS[k]}` : `Tu en as ${stock(k)}`),
+    return h('section.item' + (shut ? '.clos' : ''), { style: `--mur:${fond('vitrine', MURS[i % 4], i)}` }, h('.vitrine', {}, h('span.article', {}, itemPic(k), shut ? ico(image('cadenas'), 'verrou') : null), h('.etiq', {}, h('h2.titre', {}, name), h('p.own.cap', {}, shut ? `Dès le niveau ${BOOSTS[k]}` : `Tu en as ${stock(k)}`),
       h('button.btn.prix', { disabled: shut || miss > 0, 'aria-label': `Acheter ${TOOLS[k][2]} pour ${COST[k]} pièces`, onclick: e => guard(e.currentTarget, async () => { await buy(k); play('coin'); toast(`${name} ajouté à ton stock !`); if (tab === 'shop') again(); }) }, ico(image('piece')), nf(COST[k])))),
       h('.notice', {}, h('p.wide', {}, text), shut || !(miss > 0 || n) ? null : h('p.wide.free', {}, miss > 0 ? `Il te manque ${nf(miss)} pièces. ` : '', n ? `Offert en réussissant le niveau ${n}.` : '')));
   }))));
@@ -70,31 +72,44 @@ function mapView(root) {
   /** Le niveau en cours à une place où aucun autre n'est à moitié sous la colline. */
   const aim = () => yCur - bas() - 68 - 100 * Math.max(1, Math.round((root.clientHeight * .62 - bas() - 68) / 100)) - (cur % PER ? 0 : 62); // un gardien, plus grand, descend un peu plus bas que les boutons des côtés
   /** Contenu d'un chapitre : construit seulement quand il approche de l'écran (2000 niveaux au total). */
-  const fill = el => {
-    const w = el.w, land = h('.terrain', { 'aria-hidden': 'true' }), place = sceneOf(w), got = Array.from({ length: PER }, (_, k) => pr[w * PER + k + 1]?.stars ?? 0).reduce((x, y) => x + y, 0);
+  const fill = (el, entier = true) => {
+    const w = el.w, vue = root.scrollTop + root.clientHeight / 2 - top(w), land = h('.terrain', { 'aria-hidden': 'true' }), place = sceneOf(w), got = Array.from({ length: PER }, (_, k) => pr[w * PER + k + 1]?.stars ?? 0).reduce((x, y) => x + y, 0);
     const ciel = h('.horizon', {}, h('h2', { style: `background-image:${fond('enseigne', TEINTE[w % TEINTE.length], 108)}` }, h('small', {}, w + 1), h('strong.titre', {}, CHAPTERS[w]), h('span.etat', {}, ico(image('etoile', true)), `${got} / ${PER * 3}`, NOMS[w * PER + 1] ? h('span.duo', {}, duoOf(w).map(k => blockIcon(k, place))) : '')));
     peindre(W, HORIZON, 'horizon', w, W).then(u => (ciel.style.backgroundImage = u));
-    el.replaceChildren(land, ciel,
-      ...Array.from({ length: PER }, (_, k) => {
-        const n = w * PER + k + 1, st = pr[n]?.stars ?? 0, open = n <= cur, now = n === cur, hard = hardOf(n), x = xNiveau(n - 1, W);
+    el.replaceChildren(land, ciel); el.pose = 0; if (entier) bornes(el, PER);
+    el.arret?.(); el.arret = peindreChapitre(land, w, W, ouverts(w), vue); setTimeout(esquisser, 60, w);
+  };
+  /** Pose les nb bornes suivantes d'un chapitre. */
+  const bornes = (el, nb) => {
+    const w = el.w, k0 = el.pose; el.pose = Math.min(PER, k0 + nb);
+    el.append(...Array.from({ length: el.pose - k0 }, (_, i) => {
+        const k = k0 + i, n = w * PER + k + 1, st = pr[n]?.stars ?? 0, open = n <= cur, now = n === cur, hard = hardOf(n), x = xNiveau(n - 1, W);
         return h('button.node' + (hard ? '.h' + hard : '') + (now ? '.now' : open ? '' : '.shut'), { style: `left:${x.toFixed(1)}px;top:${yNiveau(k)}px;z-index:${now ? 40 : PER - k}`, disabled: !open, 'aria-label': `Niveau ${n}${hard ? ', ' + HARD[hard] : ''}${open ? `, ${st} étoile${st > 1 ? 's' : ''}` : ', verrouillé'}`, onclick: () => start(n) },
           now ? ico(image('aura'), 'aura') : null, ico(image('borne', now ? 'ici' : open ? ['fait', 'dur', 'super', 'maitre'][hard] : 'clos'), 'borne'), hard === 3 ? ico(boss(tierOf(n)), 'guardian') : null,
           open ? h('b', {}, n) : hard === 3 ? null : ico(image('cadenas'), 'serrure'), hard && hard < 3 ? h('span.piments', {}, Array.from({ length: hard }, () => ico(image('piment')))) : null,
           st ? h('span.st', {}, [1, 2, 3].map(s => ico(image('etoile', s <= st)))) : null, now ? ico(image('mascotte', 'salut'), 'guide' + ((hard === 3 ? x > W / 2 : x + 78 > W || (xNiveau(n, W) > x && x > 78)) ? '.gauche' : '.droite')) : null);
       }));
-    el.arret?.(); el.arret = peindreChapitre(land, w, W, Math.max(0, Math.min(PER, cur - w * PER)), root.scrollTop + root.clientHeight / 2 - top(w));
   };
+  const ouverts = w => Math.max(0, Math.min(PER, cur - w * PER));
+  /** Une petite image d'attente sous ce chapitre et ses voisins : un défilement rapide ne montre plus une couleur unie. */
+  const esquisser = w => { for (const v of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8].map(d => worlds[w + d])) if (v && !v.vu) { v.vu = true; vignette(v.w, W, ouverts(v.w)).then(async u => { await libre(); if (u) v.style.background = `url("${u}") 0 0/100% 100%`; }); } };
   const worlds = CHAPTERS.map((_, w) => { const [a, b] = colorsOf(w), el = h('section.world', { style: `--a:${a};--b:${b};height:${HAUT}px;z-index:${w + 1}` }); el.w = w; return el; });
   root.replaceChildren(h('.map', {}, [...worlds].reverse()));
-  root.scrollTop = aim(); fill(worlds[here]); preparerFenetre(here);
-  const eye = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!e.target.firstChild) fill(e.target); } else { e.target.arret?.(); e.target.replaceChildren(); } }), { root, rootMargin: '700px 0px' });
+  let but = aim(), haut = root.clientHeight; root.scrollTop = but; fill(worlds[here]); setTimeout(preparerFenetre, 60, here);
+  // Un morceau de chapitre par image affichée (le décor, puis dix bornes à la fois), le plus proche d'abord : tout d'un coup ferait sauter le défilement
+  const attente = new Set(); let tour = 0;
+  const suivant = () => {
+    const y = root.scrollTop + root.clientHeight / 2, [el] = [...attente].sort((a, b) => Math.abs(top(a.w) + HAUT / 2 - y) - Math.abs(top(b.w) + HAUT / 2 - y)); tour = 0;
+    if (el) { el.firstChild ? bornes(el, 10) : fill(el, false); if (el.pose >= PER) attente.delete(el); } if (attente.size) tour = requestAnimationFrame(suivant);
+  };
+  const eye = new IntersectionObserver(es => { for (const { target: el, isIntersecting } of es) if (isIntersecting) { if (!el.firstChild) attente.add(el); } else { attente.delete(el); el.arret?.(); el.replaceChildren(); } if (attente.size) tour ||= requestAnimationFrame(suivant); }, { root, rootMargin: '700px 0px' });
   worlds.forEach(w => eye.observe(w));
-  const size = new ResizeObserver(() => { if (root.clientWidth === W || !root.clientWidth) return; W = root.clientWidth; worlds.forEach(w => w.firstChild && fill(w)); }); size.observe(root);
-  veille = () => { eye.disconnect(); size.disconnect(); worlds.forEach(w => w.arret?.()); };
+  const size = new ResizeObserver(() => { haut = root.clientHeight; but = aim(); if (root.clientWidth === W || !root.clientWidth) return; W = root.clientWidth; worlds.forEach(w => { w.vu = false; }); worlds.forEach(w => { if (w.firstChild) { attente.delete(w); fill(w); } }); }); size.observe(root);
+  veille = () => { cancelAnimationFrame(tour); attente.clear(); eye.disconnect(); size.disconnect(); worlds.forEach(w => w.arret?.()); };
   // Revenir vite au niveau en cours après avoir exploré la carte
   const back = h('button.backto', { hidden: true, 'aria-label': 'Revenir au niveau en cours', onclick: () => { Math.abs(root.scrollTop - aim()) < 4000 && !nuit ? root.scrollTo({ top: aim(), behavior: 'smooth' }) : (root.scrollTop = aim()); } }, h('span.rond.miel', {}, ico(image('carte'))), h('b.titre', {}, cur));
   root.append(back, fetes = shelf());
-  root.onscroll = () => { back.hidden = Math.abs(root.scrollTop - aim()) < root.clientHeight * .55; };
+  root.onscroll = () => { const cache = Math.abs(root.scrollTop - but) < haut * .55; if (cache !== back.hidden) back.hidden = cache; }; // rien d'écrit ni de mesuré de plus : appelé à chaque image
 }
 const TEINTE = ['rose', 'menthe', 'miel', 'bleu', 'violet', 'rouge'];
 const tierOf = n => chapterOf(n) % BOSSES.length + 1;
@@ -120,6 +135,10 @@ function fail(n, g) { S.streak = 0; S.tried = n; const feast = note({ n, isNew: 
 const almost = b => { const l = b.goals().filter(x => x.have < x.need); return l.every(x => x.have >= x.need * .8) || l.reduce((s, x) => s + x.need - x.have, 0) === 1; };
 /** Chute dans la montée du week-end après une défaite, ou null. */
 const fallen = f => (f?.climb == null || f.won ? null : f.climb ? `Tu redescends à la marche ${f.climb}.` : 'Tu repars du bas de la montée.');
+/** Laisse le navigateur afficher et répondre au doigt entre deux morceaux de travail. */
+const pause = () => new Promise(r => setTimeout(r));
+/** Attend que l'écran ait montré l'état actuel ; page cachée : pas d'image affichée, on n'attend pas. */
+const affichee = () => new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 300); });
 let launching = false; // du paiement des bonus à la fin de la partie, aucune autre partie ne peut commencer
 
 /** chosen : bonus de départ cochés, d'abord ceux déjà payés et pas encore joués ; err : message à montrer dans la boîte. */
@@ -133,12 +152,14 @@ async function start(n, chosen = owed(), err = null) {
   if (news) await showLesson(news, true);
   const board = new Board(L, 1), goals = board.goals(), hard = hardOf(n), tier = tierOf(n), tool = isNew ? toolOf(n) : null;
   const shop = () => { $('#modal').close(); go('shop'); };
-  const ok = await modal('Niveau ' + n, h('.stack.before', {}, err ? h('p.error', { role: 'alert' }, err) : null,
+  const fiche = h('.stack.before', {}, err ? h('p.error', { role: 'alert' }, err) : null,
     hard ? h('p.badge.piquant.b' + hard, {}, hard < 3 ? ico(image('piment')) : null, hard === 3 ? NOMS[n] ? 'Gardien' : 'Gardien : ' + BOSSES[tier - 1] : HARD[hard], isNew ? h('span', {}, ico(image('piece')), '+' + bonusOf(n)) : null, hard < 3 ? ico(image('piment'), 'droite') : null) : null,
     NOMS[n] ? h('p.nom', {}, NOMS[n]) : null, CONTES[n] ? h('p.conte', {}, raw(CONTES[n][+(lang === 'en')])) : null,
     h('.buts', {}, podiums(goals.map(g => [g.k === 'boss' ? boss(tier) : goalIcon(g.k, place), nf(g.need), goalText(g)])), h('p.nmoves.cap', {}, L.moves + ' coups')),
     boostRow(n, chosen, shop), isNew && (S.streak || n > 5) ? seriesRow(S.streak ?? 0) : null,
-    tool ? h('p.streak.plaque', {}, itemPic(tool), `À gagner : ${TOOLS[tool][2]}`) : null, isNew ? null : h('p.record.plaque', {}, ico(image('coupe')), 'Record : ' + nf(progress()[n].score))), [lessons.length && { label: 'Revoir l\'explication', value: 'help', kind: 'ghost' }, { label: 'Jouer', value: true }].filter(Boolean), { chapitre: ch, classe: 'royale avant' });
+    tool ? h('p.streak.plaque', {}, itemPic(tool), `À gagner : ${TOOLS[tool][2]}`) : null, isNew ? null : h('p.record.plaque', {}, ico(image('coupe')), 'Record : ' + nf(progress()[n].score)));
+  await pause(); // la page répond au doigt entre la préparation et l'ouverture
+  const ok = await modal('Niveau ' + n, fiche, [lessons.length && { label: 'Revoir l\'explication', value: 'help', kind: 'ghost' }, { label: 'Jouer', value: true }].filter(Boolean), { chapitre: ch, classe: 'royale avant' });
   if (ok === 'help') { for (const k of lessons) await showLesson(k); return start(n, chosen); }
   if (!ok || launching) return;
   // Les bonus sortent du stock avant la partie et ne sont consommés qu'au premier coup ; rien ne se lance si aucun n'a pu servir.
@@ -183,7 +204,7 @@ async function start(n, chosen = owed(), err = null) {
   const st = starsFor(n, r.score), before = progress()[n]?.stars ?? 0, coins = STAR * Math.max(0, st - before) + (isNew ? bonusOf(n) : 0);
   if (isNew) S.streak = (S.streak ?? 0) + 1; // rejouer un niveau gagné ne change pas la série
   const party = note({ n, isNew, won: true, first: isNew && S.tried !== n, ...game });
-  await finishLevel(n, r.score); go('map');
+  await finishLevel(n, r.score); go('map'); await affichee(); // la carte, puis la fenêtre : pas les deux d'un bloc
   for (let k = 0; k < st; k++) play('star', k);
   const next = n < LEVELS.length;
   const v = await modal(st === 3 ? 'Parfait !' : 'Bravo !', h('.result', {}, h('.podium-stars', {}, ico(image('aura'), 'aura'), h('.stars3', {}, [1, 2, 3].map(s => ico(image('etoile', s <= st)))), ico(image('mascotte', 'joie'), 'fier')), h('p.bigscore', {}, nf(r.score)),
@@ -199,18 +220,35 @@ function gains(feast, coins = 0, tool = null) {
   return [win.length ? h('.wins', {}, win) : null, feast?.missions.length ? h('.jetons', {}, feast.missions.map(([m, have]) => missionToken(m, have))) : null];
 }
 
-installPieces(); poserRoyaume(); poserCarte();
-{ // partie fermée en plein jeu la dernière fois
-  const g = S.playing; delete S.playing; dropMoves();
-  if (g?.moved && g.isNew && !progress()[g.n]) { const say = [lives() !== Infinity ? 'Partie interrompue : tu perds une vie.' : null, fallen(fail(g.n, { moved: 1 }))].filter(Boolean); if (say.length) setTimeout(() => toast(say.join(' ')), 600); }
+/** Le démarrage, en morceaux : d'abord la carte, puis ce qui peut attendre. */
+async function demarrer() {
+  // Ce qui touche à la sauvegarde se fait tout de suite, avant la fin du chargement de la page
+  { // partie fermée en plein jeu la dernière fois
+    const g = S.playing; delete S.playing; dropMoves();
+    if (g?.moved && g.isNew && !progress()[g.n]) { const say = [lives() !== Infinity ? 'Partie interrompue : tu perds une vie.' : null, fallen(fail(g.n, { moved: 1 }))].filter(Boolean); if (say.length) accueilParti.then(() => setTimeout(() => toast(say.join(' ')), 300)); }
+  }
+  lives(); onChange(header);
+  await pause(); installPieces(); await pause(); poserRoyaume(); poserCarte(); await pause();
+  go('map'); await affichee(); quitterAccueil();
+  const avant = JSON.stringify(progress());
+  sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open && JSON.stringify(progress()) !== avant) go('map'); if (online()) setTimeout(prevoir, 1500); });
+  const google = finishGoogle(); google.catch(() => {}).then(bootOk); // dès que le jeu tourne : fermer l'APK pendant le logo ne doit pas ramener l'ancienne version
+  google.finally(() => accueilParti).then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; return checkUpdate(true); }).then(pause).then(announce);
+  setTimeout(chauffer, 400); // derrière l'écran de démarrage, avant le premier toucher
 }
-onChange(header);
-go('map');
-sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); if (online()) setTimeout(prevoir, 1500); });
+/** Les images des autres onglets et de la fenêtre du niveau en cours, ouvertes d'avance quand rien ne presse. */
+function chauffer() {
+  if (!$('#game').hidden) return; // une partie est déjà lancée : ne pas la gêner
+  const L = LEVELS[reached() - 1], place = sceneOf(chapterOf(reached())), boite = document.createElement('template'), style = document.documentElement.style;
+  boite.innerHTML = new Board(L, 1).goals().map(g => (g.k === 'boss' ? '' : goalIcon(g.k, place))).join('');
+  tiedir([...boite.content.querySelectorAll('img')].map(i => i.src).concat(
+    ['marteau', 'melange', 'musique', 'son', 'vibration', 'ampoule', 'cloche', 'sauver', 'langue', 'aide', 'assistance', 'inviter', 'parental'].map(k => adresse(k)), adresse('tresor', 3), Object.keys(TOOLS).map((_, i) => adresse('vitrine', MURS[i % 4], i)),
+    [...style].filter(k => k.startsWith('--o-')).map(k => /url\("([^"]+)"/.exec(style.getPropertyValue(k))?.[1]).filter(Boolean)));
+}
+demarrer();
 addEventListener('online', sync);
 const apres = f => requestAnimationFrame(() => setTimeout(f)); // l'écran d'abord, le son juste après : le premier son est long à préparer
 addEventListener('click', () => apres(() => music(S.opts.music)), { once: true }); // le navigateur n'autorise l'audio qu'après un premier toucher
 addEventListener('click', e => { if (e.target.closest?.('.btn,.node,#nav button,.seg button')) apres(() => play('tap')); });
-finishGoogle().then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; bootOk(); return checkUpdate(true); }).then(announce);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && started) checkUpdate(true); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

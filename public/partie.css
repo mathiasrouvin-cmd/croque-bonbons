@@ -80,6 +80,8 @@
 .piece .tm::before{inset:9%;border:0;border-radius:0;background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat}.piece .tm::after{inset:20% 26% 10% 20%;font-size:calc(var(--s)*.46);color:#fff;-webkit-text-stroke:calc(var(--s)*.07) #12082a;paint-order:stroke fill}.piece .hot::after{-webkit-text-stroke-color:#4a0014}
 .piece .cm::after{border-color:#5a22c4;box-shadow:0 0 0 max(1.5px,calc(var(--s,40px)*.035)) #fff,0 2px 0 2px #33107a66}
 .giant b{font-size:max(17px,calc(var(--s)*.42))}.giant b,.train b,.piece .no::after,.foglab>span{border-color:#fff;background:linear-gradient(#5a2ab8,#3a1286);box-shadow:0 0 0 2px var(--prune),1px 3px 0 1px #33107a88;color:#fff}.train>svg{filter:none}
+/* Le tapis roulant glisse par transform, sans rien repeindre ; son image est posée par art.js */
+.rail{overflow:hidden;background:none;animation:none}.rail::before{content:"";position:absolute;inset:0 0 0 calc(var(--s)*-.9);background:repeat-x 0 0/calc(var(--s)*.9) 100%;animation:tapis 1.6s linear infinite}@keyframes tapis{to{transform:translateX(calc(var(--s)*.9))}}
 .flyer.bee img{width:100%;height:100%}.flyer{filter:none}
 .mirror{border-color:#ffc62e;box-shadow:0 0 0 2px #7a3c00}
 

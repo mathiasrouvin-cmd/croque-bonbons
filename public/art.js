@@ -200,31 +200,50 @@ export const boss = tier => {
 
 /** Une classe CSS par type de pièce : le plateau n'a qu'à changer de classe. */
 export function installPieces() {
-  const css = [], add = (k, s) => PIECES.set(String(k), s) && css.push(/^[0-5][hvwfg]?$/.test(k) ? `.p-${k}{--b:url("data:image/svg+xml,${encodeURIComponent(s)}");background-image:var(--b)}` : `.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`);
+  const css = [], add = (k, s) => PIECES.set(String(k), s) && css.push(/^[0-5][hvwfg]?$/.test(k) ? `.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}.piece .cm.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")!important}` : `.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`);
   for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f', 'g']) add(c + s, candy(c, s || null));
   add('rotor', svg(ROTOR)); add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add('11-3', crate(3)); for (let c = 0; c < 6; c++) add('15-' + c, vase(c)); add(16, key()); for (const n of [1, 2, 3]) add('17-' + n, balloon(n)); add(18, bubble()); for (const z of [0, 1]) { add('19-' + z, hedgehog(z)); add('20-' + (z + 1), nut(z + 1)); add('21-' + (z + 1), tin(z + 1)); add('22-' + z, lamp(z)); } add(23, goldEgg()); for (const k in PLACES) if (!HABITS[k.slice(1)]) for (const n of [1, 2, 3]) add('11-' + n + k, themedCrate(k, n)); add(12, cherry()); add(13, choco()); add('14-1', egg(1)); add('14-2', egg(2));
   // Calques posés sur un bonbon : sucre filé, pétard, caméléon
   const url = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   css.push(`.jelly.j1{background-image:${url(jelly(1))}}.jelly.j2{background-image:${url(jelly(2))}}.piece .tm::before{background-image:${url(petard(0))}}.piece .hot::before{background-image:${url(petard(1))}}`);
   css.push(`.k1::after,.k2::after{content:"";position:absolute;inset:0;background:${url(net(1))} center/contain no-repeat}.k2::after{background-image:${url(net(2))}}`);
-  css.push(`.bf::after{content:"";position:absolute;right:-6%;top:-8%;width:62%;height:62%;background:${url(fly())} center/contain no-repeat}.jam.on{background-image:${url(jam())}}.gate{background-image:${url(gate())}}.fog{background-image:${url(fog())}}.belt{background-image:${url(belt())}}.rail{background-image:${url(rail())}}`);
-  css.push('.piece .cm{background-image:var(--b)!important}'); // le bonbon du caméléon ne cède sa place à aucun autre habillage nommé m1, m2 ou m3 (médailles du classement)
+  css.push(`.bf::after{content:"";position:absolute;right:-6%;top:-8%;width:62%;height:62%;background:${url(fly())} center/contain no-repeat}.jam.on{background-image:${url(jam())}}.gate{background-image:${url(gate())}}.fog{background-image:${url(fog())}}.belt{background-image:${url(belt())}}.rail::before{background-image:${url(rail())}}`);
+  // !important plus haut : le bonbon du caméléon ne cède sa place à aucun autre habillage nommé m1, m2 ou m3 (médailles du classement)
   COLORS.forEach((c, i) => css.push(`.m${i}::after{background:#fff ${url(candy(i))} center/88% no-repeat}`)); // caméléon : le vrai bonbon qui vient, avec sa forme
   document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
 }
 /** Quatre éclats découpés dans l'image d'un bonbon, pour qu'il vole vraiment en morceaux. null tant que l'image n'est pas prête. */
-const sprites = new Map(), pieces = new Map();
-export function shards(cls) {
+const sprites = new Map(), pieces = new Map(); let envoyer = null;
+/** Atelier des effets : la page lui envoie l'image de chaque bonbon (envoi(nom, image)), il la range avec recevoirImage. */
+export const recevoirImage = (k, b) => sprites.set(k, b);
+export const versAtelier = envoi => { envoyer = envoi; for (const [k, i] of sprites) confierImage(k, i); };
+const confierImage = (k, img) => img.decode().then(() => createImageBitmap(img)).then(b => envoyer(k, b)).catch(() => {});
+export function shards(cls, couper = true) {
   const k = cls.split(' ')[0].slice(2); if (pieces.has(k)) return pieces.get(k);
   let img = sprites.get(k);
   if (!img) {
     const s = PIECES.get(k); if (!s) return null;
-    img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg width="96" height="96" ')); sprites.set(k, img);
+    img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg width="96" height="96" ')); sprites.set(k, img); if (envoyer) confierImage(k, img);
   }
-  if (!img.complete || !img.naturalWidth) return null;
+  if (!couper) return null;
+  if (img.complete === false || !(img.naturalWidth ?? img.width)) return null;
   const C = [52, 45], E = [[0, 0], [58, 0], [96, 0], [96, 40], [96, 96], [38, 96], [0, 96], [0, 56]]; // cassure irrégulière
-  const cut = [0, 2, 4, 6].map(n => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 96; g.beginPath(); g.moveTo(...C); for (const m of [n + 7, n, n + 1]) g.lineTo(...E[m % 8]); g.closePath(); g.save(); g.clip(); g.drawImage(img, 0, 0, 96, 96); g.restore(); return c; });
+  const cut = [0, 2, 4, 6].map(n => { const c = typeof document === 'undefined' ? new OffscreenCanvas(96, 96) : document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 96; g.beginPath(); g.moveTo(...C); for (const m of [n + 7, n, n + 1]) g.lineTo(...E[m % 8]); g.closePath(); g.save(); g.clip(); g.drawImage(img, 0, 0, 96, 96); g.restore(); return c; });
   pieces.set(k, cut); return cut;
+}
+/** Prépare à l'avance les dessins de ces classes, un par un quand la page est libre : la première apparition d'un bonbon spécial ne coûte plus rien. */
+const chauds = new Set(), attente = []; let enCours = false;
+const libre = f => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 30));
+export function chauffer(classes) {
+  for (const c of classes) if (!chauds.has(c)) { chauds.add(c); attente.push(c); }
+  if (enCours || !attente.length) return; enCours = true;
+  const pas = () => {
+    const c = attente.shift(); if (!c) return void (enCours = false);
+    const i = document.createElement('i'), d = document.createElement('div'); i.className = c; d.className = 'piece'; d.style.cssText = 'position:fixed;left:-9px;width:1px;height:1px;visibility:hidden'; d.append(i); document.body.append(d); getComputedStyle(i).backgroundImage; d.remove();
+    shards(c, false); if (!envoyer) { const g = sprites.get(c.split(' ')[0].slice(2)); g?.decode?.().then(() => libre(() => shards(c)), () => {}); }
+    libre(pas);
+  };
+  libre(pas);
 }
 const PIECES = new Map();
 /** Lieu du chapitre en cours : change le dessin des caisses. */
@@ -233,4 +252,6 @@ export const setPlace = k => {
   place = k ?? ''; if (!PLACES[place] || PIECES.has('11-1' + place)) return; // les caisses d'un chapitre sont dessinées à sa première partie
   document.head.append(Object.assign(document.createElement('style'), { textContent: [1, 2, 3].map(n => { const s = themedCrate(place, n); PIECES.set('11-' + n + place, s); return `.p-11-${n}${place}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`; }).join('') }));
 };
+/** Classes des pièces d'un plateau du lieu k, sans changer de lieu. */
+export const classesDe = (pieces, k) => { const avant = place; setPlace(k); const l = new Set(pieces.filter(Boolean).map(pieceClass)); place = avant; return [...l]; };
 export const pieceClass = p => 'p-' + p.c + (p.c === 11 ? '-' + Math.min(p.hp, 3) + place : p.c === 14 ? '-' + Math.min(p.hp, 2) : p.c === 17 ? '-' + Math.min(p.hp, 3) : p.c === 15 ? '-' + p.v : p.c === 19 ? '-' + (p.z ? 1 : 0) : p.c === 20 || p.c === 21 ? '-' + Math.min(p.hp, 2) : p.c === 22 ? '-' + (p.on ? 1 : 0) : p.s ?? '') + (p.b ? ' bf' : '') + (p.o ? ' no' : '') + (p.k ? ' k' + Math.min(p.k, 2) : p.t != null ? (p.t > 3 ? ' tm' : ' tm hot') : p.m != null ? ' cm m' + p.m : '');

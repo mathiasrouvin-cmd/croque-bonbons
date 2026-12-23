@@ -337,10 +337,18 @@ export const preparer = (w, nom, ...a) => garde(`o ${cleDe(nom, a)}`, async () =
     if (numeros.has(cle)) for (const e of document.querySelectorAll(`img[data-i="${numero(cle)}"]`)) e.src = u;
   } catch { /* le SVG suffit */ }
 });
+/** Attend que rien ne presse. */
+export const libre = () => new Promise(r => (globalThis.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 40)));
+/** Ouvre d'avance des images encore en SVG, une par une et quand rien ne presse : sinon la page les ouvre toutes d'un coup en arrivant sur un écran. */
+const tiedes = new Map(); let suite = Promise.resolve();
+export const tiedir = urls => { for (const u of urls) if (!tiedes.has(u)) { const i = new Image(); tiedes.set(u, i); suite = suite.then(libre).then(() => new Promise(r => { i.onload = i.onerror = r; i.src = u; })); } return suite; };
+/** Change des variables CSS de toute la page. Chaque changement fait recalculer tous les styles : ceux qui arrivent ensemble sont posés en une fois. */
+const lot = {}; let pose = 0;
+export const poserVariables = o => { Object.assign(lot, o); clearTimeout(pose); pose = setTimeout(() => { for (const k in lot) { document.documentElement.style.setProperty(k, lot[k]); delete lot[k]; } }, 250); };
 /** Pose les images communes en variables CSS (--r-…). Appelée une fois au démarrage. */
 export function poserRoyaume() {
-  const r = document.documentElement.style, poser = () => { r.setProperty('--r-feston', fond('feston')); r.setProperty('--r-eclats', fond('eclats')); }; poser(); Promise.all([preparer(80, 'feston'), preparer(430, 'eclats')]).then(poser);
-  peindre(390, 844, 'paysage', { z: 0 }).then(u => r.setProperty('--r-page', u));
+  const r = document.documentElement.style, poser = () => { r.setProperty('--r-feston', fond('feston')); r.setProperty('--r-eclats', fond('eclats')); }; poser(); Promise.all([preparer(80, 'feston'), preparer(430, 'eclats')]).then(() => poserVariables({ '--r-feston': fond('feston'), '--r-eclats': fond('eclats') }));
+  peindre(390, 844, 'paysage', { z: 0 }).then(u => poserVariables({ '--r-page': u }));
   // Les pièces d'une fenêtre commune, prêtes avant la première ouverture
   preparer(430, 'cielFenetre', ROYAUME); preparer(430, 'terresFenetre', ROYAUME, innerHeight > 700 ? null : ''); for (const t of ['violet', 'bleu']) preparer(188, 'cadre', t);
 }

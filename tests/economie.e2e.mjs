@@ -13,7 +13,7 @@ const page = async (store, size = [390, 844], time = null, reducedMotion = 'redu
   const c = await br.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: true, reducedMotion }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message)); p.size = size;
   if (time) await p.clock.setFixedTime(time);
   await p.addInitScript(([k, s]) => { globalThis.missing = new Set(); if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); }, [KEY, { tutos, ...store }]);
-  await p.goto(url); await p.locator('.node.now').waitFor(); await rig(p); return p;
+  await p.goto(url); await p.locator('.node.now').waitFor(); await p.locator('#accueil').waitFor({ state: 'detached' }); await rig(p); return p;
 };
 /** Partie truquée : après un coup, window.cheat = 'win' gagne et 'lose' vide les coups. */
 const rig = p => p.evaluate(async () => {

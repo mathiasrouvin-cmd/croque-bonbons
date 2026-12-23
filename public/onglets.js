@@ -1,5 +1,5 @@
 // Décors et objets des onglets (boutique, guilde, coupe, profil, paramètres), dans la matière de royaume.js.
-import { DESSINS, CADRES, ROYAUME, fond, peindre, defsDe, ciel, terre, colline, nuage, rayons, lointain, eclat, socle, sucette, gateau, touffe, fanion, tube, STAR, HEART, list, f } from './royaume.js';
+import { DESSINS, CADRES, ROYAUME, fond, peindre, poserVariables, defsDe, ciel, terre, colline, nuage, rayons, lointain, eclat, socle, sucette, gateau, touffe, fanion, tube, STAR, HEART, list, f } from './royaume.js';
 import { emblem } from './art.js';
 import { h } from './ui.js';
 import { tr } from './i18n.js';
@@ -65,8 +65,8 @@ export const cadreDe = teinte => `--cadre:${fond('cadre', teinte)};--ck:${CADRES
 /** Peint une scène une seule fois, puis la pose sur l'élément. */
 export const decorer = (el, ...a) => { peindre(480, 369, 'scene', ...a).then(u => el.style.setProperty('--scene', u)); return el; };
 if (typeof document !== 'undefined') {
-  const r = document.documentElement.style;
-  for (const [k, ...a] of [['auvent'], ['planche'], ['anneau', 'or'], ['anneau', 'argent'], ['anneau', 'bronze'], ['anneau', 'sucre'], ['berlingot', true], ['berlingot', false], ['socle'], ['colonne', 'or'], ['colonne', 'argent'], ['colonne', 'rose']]) r.setProperty(`--o-${[k, ...a].join('-')}`, fond(k, ...a));
+  // Après la carte : rien de tout cela n'y sert
+  setTimeout(() => poserVariables(Object.fromEntries( [['auvent'], ['planche'], ['anneau', 'or'], ['anneau', 'argent'], ['anneau', 'bronze'], ['anneau', 'sucre'], ['berlingot', true], ['berlingot', false], ['socle'], ['colonne', 'or'], ['colonne', 'argent'], ['colonne', 'rose']].map(([k, ...a]) => [`--o-${[k, ...a].join('-')}`, fond(k, ...a)]))), 60);
   // Les deux scènes communes, peintes d'avance quand rien ne presse : elles sont là dès l'ouverture d'un onglet
   setTimeout(() => (globalThis.requestIdleCallback ?? (f => f()))(() => peindre(480, 369, 'scene', 'jour').then(() => peindre(480, 369, 'scene', 'nuit'))), 2500);
 }
