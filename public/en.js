@@ -2494,5 +2494,53 @@ La gueule du four|The Mouth of the Oven
 Le volcan ouvre la bouche|The Volcano Opens Wide
 Trois chapitres redessinés : le marais (niveaux 150 à 160), la ferme de Marguerite (221 à 240) et la boulangerie du volcan (241 à 260).|Three redrawn chapters: the marsh (levels 150 to 160), Marguerite's farm (221 to 240) and the volcano bakery (241 to 260).
 Beaucoup moins de caisses, un caractère pour chaque plateau et une petite histoire avant chaque niveau.|Far fewer crates, a character for every board and a little story before each level.
+L'atoll tranquille|The Quiet Atoll
+Le voilier aux abeilles|The Bee Sailboat
+Les deux rives|The Two Shores
+Le bazar entre deux eaux|The Bazaar on the Tide
+La méduse gourmande|The Greedy Jellyfish
+La noix dans la passe|The Nut in the Strait
+Le goûter sous le cocotier|Snack Under the Coconut Tree
+L'escalier du phare|The Lighthouse Stairs
+La tortue-taxi|The Turtle Taxi
+Le poisson à rayures|The Striped Fish
+Le cargo des tropiques|The Tropical Freighter
+Coquille déjà prise|Shell Already Taken
+Le papillon des îles|The Island Butterfly
+Dans le bigorneau|Inside the Periwinkle
+Le ventre de la baleine|The Whale's Belly
+Tempête dans une tasse|Storm in a Teacup
+Le soleil se couche|The Sun Goes Down
+Le courant de cacao|The Cocoa Current
+Le Grand Tourbillon|The Great Whirlpool
+La herse|The Portcullis
+Les lucioles prêtent leur lampe|The Fireflies Lend a Light
+Le tri du courrier|Sorting the Mail
+La tasse du troll|The Troll's Mug
+Le grand escalier|The Grand Staircase
+Bonjour, monsieur le troll|Hello, Mister Troll
+La chauve-souris somnambule|The Sleepwalking Bat
+La chambre forte|The Strongroom
+Le sablier de confiture|The Jam Hourglass
+La tartine du mineur|The Miner's Toast
+Les dormeuses du plafond|The Ceiling Sleepers
+La couronne oubliée|The Forgotten Crown
+La lettre du colis|The Parcel's Letter
+Le geôlier enfermé|The Locked-In Jailer
+La source est fermée|The Spring Is Closed
+Larguez les amarres|Cast Off
+Le nid du martin-pêcheur|The Kingfisher's Nest
+L'éclusier fait la grasse matinée|The Lock-Keeper Sleeps In
+La colline de vase|The Mud Hill
+Le tourbillon de sirop|The Syrup Whirlpool
+Le nénuphar entamé|The Nibbled Lily Pad
+La bouteille de Tilou|Tilou's Bottle
+La demoiselle de la rivière|The River Damselfly
+Madame Cane couve|Mrs. Duck Is Brooding
+Les rapides|The Rapids
+Le gros cadenas|The Big Padlock
+Le mascaret|The Tidal Bore
+Trois chapitres redessinés : les îles Coco (niveaux 181 à 200), la grotte Praline (201 à 220) et la rivière Grenadine (261 à 280).|Three redrawn chapters: the Coco Isles (levels 181 to 200), Praline Cave (201 to 220) and Grenadine River (261 to 280).
+Tous les niveaux de 150 à 280 ont maintenant leur nouveau plateau.|Every level from 150 to 280 now has its new board.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

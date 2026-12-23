@@ -1,9 +1,9 @@
 {
-  "code": 28,
+  "code": 29,
   "shell": 5,
-  "name": "2.13.0",
+  "name": "2.14.0",
   "news": [
-    "Trois chapitres redessinés : le marais (niveaux 150 à 160), la ferme de Marguerite (221 à 240) et la boulangerie du volcan (241 à 260).",
-    "Beaucoup moins de caisses, un caractère pour chaque plateau et une petite histoire avant chaque niveau."
+    "Trois chapitres redessinés : les îles Coco (niveaux 181 à 200), la grotte Praline (201 à 220) et la rivière Grenadine (261 à 280).",
+    "Tous les niveaux de 150 à 280 ont maintenant leur nouveau plateau."
   ]
 }
