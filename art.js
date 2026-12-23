@@ -212,6 +212,7 @@ export function installPieces() {
   COLORS.forEach((c, i) => css.push(`.m${i}::after{background:#fff ${url(candy(i))} center/88% no-repeat}`)); // caméléon : le vrai bonbon qui vient, avec sa forme
   // Android : chaque bonbon garde sa surface de dessin toute la partie. Sinon une explosion en crée cinquante d'un coup et l'écran s'arrête (mesuré sur téléphone : 75 ms, 42 avec)
   if (PEINT) css.push('#game :is(.board,.cadre){will-change:transform}.stage .piece i{will-change:transform,opacity}');
+  for (const [k, s] of Object.entries({ k1: net(1), k2: net(2), tm: petard(0), hot: petard(1), bf: fly() })) PIECES.set(k, s); // les mêmes calques, pour PixiJS
   document.head.append(Object.assign(document.createElement('style'), { textContent: css.join('') }));
 }
 /** Quatre éclats découpés dans l'image d'un bonbon, pour qu'il vole vraiment en morceaux. null tant que l'image n'est pas prête. */
@@ -268,6 +269,10 @@ export function chauffer(classes) {
   libre(pas);
 }
 const PIECES = new Map();
+/** Dessin d'un bonbon ou d'un calque, par son nom. */
+export const dessin = k => PIECES.get(k);
+/** Noms de tout ce qui peut se poser sur le plateau du lieu en cours, médaillons des caméléons compris. */
+export const dessinsDuLieu = (lieu = place) => [...[...PIECES.keys()].filter(k => k !== 'rotor' && !/^\dg$/.test(k) && (!/^11-/.test(k) || k.slice(4) === (lieu ?? ''))), ...COLORS.map((_, c) => 'm' + c)];
 /** Lieu du chapitre en cours : change le dessin des caisses. */
 let place = '';
 export const setPlace = k => {

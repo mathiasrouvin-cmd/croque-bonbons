@@ -1,12 +1,13 @@
 import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE, KEY, BALLOON, BUBBLE, HEDGE, NUT, TIN, LAMP, GOLD, isBlock } from './engine.js';
-import { COLORS, ICON, boss, chauffer, classesDe, figerTout, goalIcon, pieceClass, setPlace, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt, henArt, PLACES } from './art.js';
+import { COLORS, ICON, boss, chauffer, classesDe, dessinsDuLieu, figerTout, goalIcon, pieceClass, setPlace, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt, henArt, PLACES } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
 import { S, reached, save, spend, stock, unsure } from './api.js';
 import { LEVELS } from './levels.js';
 import { play } from './sound.js';
 import { raw, tr } from './i18n.js';
-import { ouvrirFx, preparerFx, RAINBOW } from './fx.js';
+import { fissurer, ouvrirFx, preparerFx, RAINBOW } from './fx.js';
 import { adresse, autonome, cadrePlateau, fond, image, palette, peindre } from './royaume.js';
+import { ouvrirPlateau, VOULU } from './plateau.js';
 import { CHAPTERS, chapterOf, sceneOf } from './world.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -30,10 +31,15 @@ const chapitreDe = o => { const n = +/^Niveau (\d+)$/.exec(o.title)?.[1], c = n 
 
 /** Tous les bonbons que peut montrer un niveau à n couleurs. */
 const bonbons = n => ['p-10', 'p-rotor', ...Array.from({ length: Math.min(6, n) }, (_, c) => ['', 'h', 'v', 'w', 'f', 'g'].map(s => `p-${c}${s}`)).flat()];
+/** Côté d'une case : le dernier mesuré, sinon une estimation. */
+let mesuree = 0; const coteDe = () => mesuree || (innerWidth < 600 ? (innerWidth - 8) / W : Math.min((innerWidth - 36) / W, 104));
+/** Sans l'éclat des images clés : un filtre par bonbon coûterait une couche de dessin de plus par image. */
+const mat = images => images.map(({ filter, ...reste }) => reste);
 const gardees = []; // images du tableau de bord, lues une fois et gardées
 /** Prépare les dessins du niveau n pendant que la page est tranquille : la partie s'ouvre alors sans attendre. Sans effet la deuxième fois. */
 export function preparerPartie(n = Math.min(reached(), LEVELS.length)) {
   const L = LEVELS[n - 1]; if (!L) return; preparerFx(); chauffer([...classesDe(new Board(L, 1).cells, sceneOf(chapterOf(n))), ...bonbons(L.colors)]);
+  if (VOULU) ouvrirPlateau().then(P => P && !P.g && $('#game').hidden && P.preparer(dessinsDuLieu(sceneOf(chapterOf(n))), coteDe()));
   if (!gardees.length) for (const a of [['medaillon'], ['medaillon', true], ['mascotte', 'assis'], ['mascotte', 'joie'], ['mascotte', 'salut'], ['sortie'], ['son'], ['muet'], ['marteau'], ['melange']]) gardees.push(Object.assign(new Image(), { src: adresse(...a) }));
 }
 const plusTard = ms => setTimeout(() => (globalThis.requestIdleCallback ?? setTimeout)(() => $('#game').hidden && preparerPartie()), ms);
@@ -59,7 +65,7 @@ class Game {
     this.stats = { moved: 0, combos: 0 };
     this.finish = r => {
       const b = this.b; this.onend?.({ won: !!r?.won, moved: this.stats.moved, crates: b.broken, made: { ...b.made }, collected: [...b.collected], combos: this.stats.combos });
-      clearTimeout(this.hint); clearTimeout(this.rest); this.fx.stop(); this.dead = true;
+      clearTimeout(this.hint); clearTimeout(this.rest); this.fx.stop(); this.dead = true; this.P?.debrancher(this);
       removeEventListener('popstate', this.onpop); removeEventListener('resize', this.onsize); $('#game').removeEventListener('touchstart', this.onedge); $('#game').removeEventListener('click', this.onskip); if (this.trap) history.back();
       this.voile?.remove(); $('#game').hidden = true; $('#game').replaceChildren(); done(r); plusTard(3000);
     };
@@ -71,8 +77,9 @@ class Game {
     const t0 = performance.now(), p = palette(chapitreDe(this)), barre = h('i'), attends = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
     this.voile = h('.avantpartie', { role: 'status', 'aria-label': 'Chargement…', style: `--h:${p.ciel[0]};--b:${p.ciel.at(-2)}` }, h('.rayons'), h('.ami2', { html: image('mascotte', 'joie'), 'aria-hidden': 'true' }), h('p.nom', {}, this.title), h('.barre', {}, h('span', {}, barre)));
     document.body.append(this.voile); await image1();
-    const tout = figerTout([...new Set(s.cells.filter(Boolean).map(pieceClass)), ...bonbons(this.level.colors)]); barre.style.transform = 'translateX(-10%)'; // la barre avance d'un pas régulier
-    await Promise.race([Promise.all([tout, attends(AVANT)]), attends(AVANT_MAX - (performance.now() - t0))]); barre.style.cssText = 'transform:none;transition-duration:.15s';
+    const classes = [...new Set(s.cells.filter(Boolean).map(pieceClass))], volants = bonbons(this.level.colors);
+    let P = null; const tout = ouvrirPlateau().then(async p => { if (!p) return; await image1(); mesuree = this.board.clientWidth / W || coteDe(); await p.preparer(dessinsDuLieu(this.scene ?? ''), mesuree); P = p; }).catch(console.error).then(() => figerTout(P ? volants : [...classes, ...volants])); barre.style.transform = 'translateX(-10%)'; // la barre avance d'un pas régulier
+    await Promise.race([Promise.all([tout, attends(AVANT)]), attends(AVANT_MAX - (performance.now() - t0))]); barre.style.cssText = 'transform:none;transition-duration:.15s'; this.P = P;
   }
   /** L'écran d'avant partie s'efface sur le plateau vide, juste avant que les bonbons tombent. */
   lever() { const v = this.voile; if (!v) return; this.voile = null; v.classList.add('fini'); setTimeout(() => v.remove(), 260); }
@@ -81,13 +88,23 @@ class Game {
     const root = $('#game'), s = this.b.snapshot(); root.style.opacity = 0; const pret = this.charger(s); s.jelly.forEach((v, i) => this.jelly(i, v)); this.status(s);
     await image1(); if (this.dead) return; this.board.hidden = false;
     await image1(); if (this.dead) return; const fond = this.decor(root, palette(chapitreDe(this))); root.style.opacity = '';
-    await pret; if (this.dead) return; await Promise.race([fond, new Promise(r => setTimeout(r, 900))]); if (this.dead) return; await image1(); if (this.dead) return; this.lever();
+    await pret; if (this.dead) return; await Promise.race([fond, new Promise(r => setTimeout(r, 900))]); if (this.dead) return; await image1(); if (this.dead) return; if (this.P?.perdu) this.P = null; // perdu pendant le chargement
+    this.P?.brancher(this, calm.matches, () => this.secours()); this.fx.regler(!!this.P); this.lever();
     let t0; for (const bas of [false, true]) { // le haut du plateau, puis le bas une image plus tard, avancé d'autant : la chute est la même
       await image1(); if (this.dead) return; t0 ??= performance.now(); const avance = performance.now() - t0;
-      s.cells.forEach((p, i) => { const y = (i / W) | 0; if (p && (y > 4) === bas) this.drop(this.spawn(p, i, this.level.up ? y + H : y - H), i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14 - avance); });
+      s.cells.forEach((p, i) => { const y = (i / W) | 0; if (p && (y > 4) === bas) this.drop(this.els.get(p.id) ?? this.spawn(p, i, this.level.up ? y + H : y - H), i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14 - avance); });
     }
     this.busy = false; this.armHint();
   }
+  /** PixiJS a lâché en pleine partie : les bonbons redeviennent des éléments de la page, là où ils en étaient. */
+  secours() {
+    const P = this.P; if (!P || this.dead) return; this.P = null; P.debrancher(this); this.fx.regler(false);
+    this.els.clear(); this.shown.forEach((p, i) => p && this.spawn(p, i, (i / W) | 0)); if (this.sel != null) this.select(this.sel);
+  }
+  /** Pose un bonbon sur le plateau, ou le fait passer devant les autres. */
+  poser(el) { this.P ? this.P.ajouter(el) : this.board.append(el); }
+  /** Le bonbon affiché en case i, même s'il est en train de disparaître. */
+  en(i) { return this.P ? this.P.trouver(i) : this.board.querySelector(`.piece[data-i="${i}"]`); }
   build() {
     this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(image('etoile', false)))))) : '';
     this.movesEl = h('b'); this.scoreEl = h('b'); this.goalsEl = h('.goals');
@@ -130,7 +147,7 @@ class Game {
     this.stage.append(this.canvas); const jeton = this.movesEl.parentElement.style; jeton.setProperty('--disque', fond('medaillon')); jeton.setProperty('--alerte', fond('medaillon', true));
     const more = (this.level.boss ? (innerHeight < 740 ? 50 : innerWidth < 600 ? 72 : 56) : 0) + (this.level.up ? innerWidth < 600 ? 22 : 34 : 0); root.style.setProperty('--more', more + 'px'); // place prise au-dessus du plateau
     const vide = (y, d) => { let n = 0; while (n < 4 && Array.from({ length: W }, (_, x) => this.b.wall[(y + n * d) * W + x]).every(Boolean)) n++; return n; }; this.creux = [vide(0, 1), vide(H - 1, -1)];
-    (this.onsize = () => { this.fx.mesurer(); // tablette : les rangées vides du haut et du bas ne prennent pas de place, les cases en profitent
+    (this.onsize = () => { this.fx.mesurer(); requestAnimationFrame(() => this.P?.mesurer()); // tablette : les rangées vides du haut et du bas ne prennent pas de place, les cases en profitent
       const large = innerWidth >= 600, [a, b] = large ? this.creux : [0, 0]; root.style.setProperty('--r0', a); root.style.setProperty('--r1', b);
       root.classList.toggle('haut', !large && innerHeight - (innerWidth - 8) / 9 * 11 - more >= 250); })(); addEventListener('resize', this.onsize); // assez de hauteur pour les grands boutons ronds
     root.hidden = false; this.board.hidden = true;
@@ -192,10 +209,10 @@ class Game {
     if (this.sel == null) this.select(i);
   }
   select(i) {
-    this.board.querySelector('.sel')?.classList.remove('sel');
+    this.choisi?.classList.remove('sel'); this.choisi = null;
     this.sel = i;
     if (i != null) play('pick');
-    if (i != null) this.els.get(this.b.cells[i]?.id)?.classList.add('sel');
+    if (i != null) { this.choisi = this.els.get(this.b.cells[i]?.id); this.choisi?.classList.add('sel'); }
   }
   key(e) {
     const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.key];
@@ -307,7 +324,7 @@ class Game {
         const d = (from - to) * this.board.clientWidth / W; el.animate([{ translate: d + 'px 0' }, { translate: '0 0' }], { duration: 400, easing: 'ease-in-out' }); el.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-6%) rotate(-5deg)' }, { transform: 'none' }, { transform: 'translateY(-6%) rotate(5deg)' }, { transform: 'none' }], { duration: 400 }); }); }
       if (s.type === 'hop') this.buzz(s);
       if (s.type === 'attack') { play('spread'); this.bossEl?.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(22%) scale(1.15)' }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' }); if (!calm.matches) this.fx.bolt(3, s.at, '#d98a35', 0, 260); }
-      if (s.boom) { this.banner('Boum !'); play('wrap', 0); s.cells.forEach((p, i) => { if (p?.t === 0 && !calm.matches) this.fx.blast(i, 2, '#ff8a1e', 0, 1); }); }
+      if (s.boom) { this.banner('Boum !'); play('wrap', 0); s.cells.forEach((p, i) => { if (p?.t === 0 && !calm.matches) { this.fx.blast(i, 2, '#ff8a1e', 0, 1); this.fissurer(i, 2, 0); } }); }
       await this.pause(calm.matches ? ms * 0.6 : ms);
     }
   }
@@ -365,7 +382,7 @@ class Game {
     });
     s.fogs?.forEach((left, n) => {
       const f = this.fogEls[n]; if (!f) return; if (left) { if (f.num.textContent !== String(left)) { f.num.textContent = left; if (!calm.matches) f.num.animate([{ scale: 1 }, { scale: 1.35 }, { scale: 1 }], 260); } return; }
-      this.fogEls[n] = null; f.num.textContent = 0; play('make', 0.1, 2); setTimeout(() => f.lab.remove(), 260);
+      this.fogEls[n] = null; if (this.P) { f.lab.style.zIndex = 5; for (const el of f.cells) el.style.zIndex = 4; } f.num.textContent = 0; /* se lève devant la toile, même quand une bombe la fait monter */ play('make', 0.1, 2); setTimeout(() => f.lab.remove(), 260);
       f.cells.forEach((el, k) => { const t = 200 + k * 14; if (!calm.matches) el.animate([{ opacity: 1, scale: 1, translate: '0 0' }, { opacity: 0, scale: 1.7, translate: '0 -70%' }], { duration: 460, delay: t, easing: 'ease-out', fill: 'both' }); setTimeout(() => el.remove(), calm.matches ? 0 : t + 460); });
     });
     if (s.twin && !calm.matches) for (const i of s.twin) this.fx.bolt(i - i % W + W - 1 - i % W, i, '#9fe8ff', 0, TWIN); // le miroir renvoie l'alignement
@@ -433,9 +450,9 @@ class Game {
     el.animate([{ transform: f }, { transform: pos(a % W + dx, ((a / W) | 0) + dy), offset: 0.45 }, { transform: f }], { duration: 280, easing: 'ease-in-out' });
   }
   spawn(p, i, y) {
-    const el = h('div.piece', {}, h('i')); this.skin(el, p);
+    const el = this.P ? this.P.creer() : h('div.piece', {}, h('i')); this.skin(el, p);
     el.style.transform = pos(i % W, y); el.dataset.i = i;
-    this.els.set(p.id, el); this.board.append(el);
+    this.els.set(p.id, el); this.poser(el);
     return el;
   }
   skin(el, p) { const c = pieceClass(p), i = el.firstChild; if (p.t != null || p.o) i.dataset.t = p.o ? p.o : p.t; if (i.className !== c) { i.className = c; chauffer([c]); return true; } }
@@ -452,9 +469,10 @@ class Game {
     this.status(s);
   }
   jelly(i, v) { const c = 'jelly j' + v; if (this.jellies[i].className !== c) { this.jellies[i].className = c; return true; } }
-  // Jamais de filtre sur des bonbons animés en nombre : chacun coûterait une couche de dessin de plus par image. L'éclat vient de la toile des effets.
+  /** Images clés d'un bonbon : l'éclat n'est gardé qu'avec PixiJS, où il ne coûte rien. */
+  eclat(images) { return this.P ? images : mat(images); }
   grow(el, delay = 0) {
-    if (!calm.matches) el.firstChild.animate([{ transform: 'scale(.3)' }, { transform: 'scale(1.28)', offset: 0.55 }, { transform: 'scale(1)' }],
+    if (!calm.matches) el.firstChild.animate(this.eclat([{ transform: 'scale(.3)', filter: 'brightness(2.4)' }, { transform: 'scale(1.28)', filter: 'brightness(1.5)', offset: 0.55 }, { transform: 'scale(1)', filter: 'brightness(1)' }]),
       { duration: 340, delay, easing: 'ease-out', fill: 'backwards' });
   }
   /** Chute avec accélération, puis léger rebond à l'arrivée. */
@@ -514,18 +532,18 @@ class Game {
       if (goal != null && !s.fx.length) { // les bonbons alignés fusionnent dans le nouveau bonbon spécial
         life = MERGE; const gx = goal % W, gy = (goal / W) | 0, dx = i % W - gx, dy = ((i / W) | 0) - gy;
         el.animate(calm.matches ? [{ transform: el.style.transform }, { transform: pos(gx, gy) }] : Array.from({ length: 11 }, (_, n) => { const e = (n / 10) ** 2, c = Math.cos(e * 2.2) * (1 - e), v = Math.sin(e * 2.2) * (1 - e); return { transform: `${pos(gx + dx * c - dy * v, gy + dx * v + dy * c)} scale(${1 + 0.25 * Math.sin(Math.PI * n / 10) - 0.45 * e})` }; }), { duration: life, fill: 'forwards' });
-        el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: life, fill: 'forwards' });
+        el.animate(this.eclat([{ opacity: 1, filter: 'brightness(1)' }, { opacity: 1, filter: 'brightness(1.8)', offset: 0.8 }, { opacity: 0, filter: 'brightness(2.5)' }]), { duration: life, fill: 'forwards' });
       } else if (charged.has(i)) { // il se tasse, enfle en blanchissant, tremble, puis éclate
-        const c = charged.get(i) * k; life = c + 90; el.style.zIndex = 5; const big = s.fx.some(f => f.i === i && f.r === 4) ? 1.9 : 1.1; this.board.append(el); // la bombe passe devant tout
+        const c = charged.get(i) * k; life = c + 90; el.style.zIndex = 5; const big = s.fx.some(f => f.i === i && f.r === 4) ? 1.9 : 1.1; this.poser(el); // la bombe passe devant tout
         el.firstChild.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.84)', filter: 'brightness(1)', offset: 0.2 }, { transform: `scale(${1.25 * big}) rotate(-9deg)`, filter: 'brightness(1.3)', offset: 0.42 }, { transform: `scale(${1.45 * big}) rotate(9deg)`, filter: 'brightness(1.7)', offset: 0.56 }, { transform: `scale(${1.6 * big}) rotate(-7deg)`, filter: 'brightness(2.1)', offset: 0.68 }, { transform: `scale(${1.7 * big})`, opacity: 1, filter: 'brightness(3)', offset: 0.8 }, { transform: `scale(${2.1 * big})`, opacity: 0, filter: 'brightness(3)' }],
           { duration: life, delay: t, easing: 'ease-in', fill: 'both' });
         if (bits) this.fx.shatter(i, pieceClass(p ?? { c: 0 }), color, t + c, i % W + 0.5, ((i / W) | 0) + 0.5, 9);
       } else if (bits && p && blown.has(i)) { // soufflé par une bombe : il vole en morceaux
         const f = blown.get(i); life = 60;
-        el.firstChild.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: life, delay: t, fill: 'both' });
+        el.firstChild.animate(this.eclat([{ opacity: 1, filter: 'brightness(1)' }, { opacity: 1, filter: 'brightness(3)', offset: 0.7 }, { opacity: 0, filter: 'brightness(3)' }]), { duration: life, delay: t, fill: 'both' });
         this.fx.shatter(i, pieceClass(p), color, t + 30, f.i % W + 0.5, ((f.i / W) | 0) + 0.5, f.r > 4 ? 13 : f.r > 2 ? 14 : 10);
       } else {
-        el.firstChild.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.35 }, { transform: 'scale(.15)', opacity: 0 }],
+        el.firstChild.animate(this.eclat([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.2)', opacity: 1, filter: 'brightness(1.5)', offset: 0.35 }, { transform: 'scale(.15)', opacity: 0, filter: 'brightness(1.9)' }]),
           { duration: life, delay: t, easing: 'ease-out', fill: 'both' });
         if (bits) this.fx.burst(i, color, t + life * 0.3, bits);
       }
@@ -573,7 +591,7 @@ class Game {
     s.fx.forEach((f, n) => {
       const t = starts[n], p = this.shown?.[f.i], color = colorOf(p ?? { c: 9 });
       if (f.t === 'h' || f.t === 'v') { sound('stripe', t); if (!calm.matches && n < 30) this.fx.beam(f.i, f.t, color, t, power, 42 * k); }
-      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t, f.r > 2 ? 4 : f.r); if (f.r) { if (heard.wrap < 4) play('charge', Math.max(0, t - charging(f) * k) / 1000, charging(f) * k / 1000); if (!shake) quake = t; shake = Math.max(shake, f.r > 2 ? 4 : 2.4); } if (!calm.matches && n < 30) { if (f.r === 4) { this.fx.dim(0, t + 60, 0.25); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 4.5, ['#ffd23a', '#ff8a1e', '#ff4d6d'], t - MEGA * k, MEGA * k, 34); } if (f.r > 4) { this.fx.dim(0, t + 700, 0.75); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 7, RAINBOW, t - NOVA * k, NOVA * k, 50); } this.fx.blast(f.i, f.r, color, t, power); if (f.r && ++waves < 4) this.ripple(f.i, f.r, t); } }
+      else if (f.t === 'w') { sound(f.r ? 'wrap' : 'crate', t, f.r > 2 ? 4 : f.r); if (f.r) { if (heard.wrap < 4) play('charge', Math.max(0, t - charging(f) * k) / 1000, charging(f) * k / 1000); if (!shake) quake = t; shake = Math.max(shake, f.r > 2 ? 4 : 2.4); } if (!calm.matches && n < 30) { if (f.r === 4) { this.fx.dim(0, t + 60, 0.25); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 4.5, ['#ffd23a', '#ff8a1e', '#ff4d6d'], t - MEGA * k, MEGA * k, 34); } if (f.r > 4) { this.fx.dim(0, t + 700, 0.75); this.fx.gather(f.i % W + 0.5, ((f.i / W) | 0) + 0.5, 7, RAINBOW, t - NOVA * k, NOVA * k, 50); } this.fx.blast(f.i, f.r, color, t, power); if (f.r && ++waves < 4) { this.ripple(f.i, f.r, t); if (f.r < 5) this.fissurer(f.i, f.r, t); } } }
       else if (f.t === 'f') { if (f.to >= 0) { sound('fly', t); this.fly(f, p?.c < 6 ? p.c : 0, t, FLY * k); } }
       else {
         sound('bomb', t, f.to.length); if (!shake) quake = t + ZAP * k; shake = Math.max(shake, 1);
@@ -581,18 +599,20 @@ class Game {
         f.to.forEach((j, m) => {
           const lag = m * 30 * k;
           if (!calm.matches) { this.fx.bolt(f.i, j, RAINBOW[m % 6], t + 200 * k + lag, 180 * k); this.shiver(j, t + 200 * k, lag + 180 * k); }
-          const el = f.as && this.board.querySelector(`.piece[data-i="${j}"]`); // bombe + spécial : les bonbons se transforment
+          const el = f.as && this.en(j); // bombe + spécial : les bonbons se transforment
           if (el) setTimeout(() => { el.firstChild.className = pieceClass({ ...this.shownBefore[j], s: f.as[m] }); }, t + lag + 330 * k);
         });
       }
     });
-    // Un simple déplacement : tourner ou agrandir le plateau obligerait à redessiner tout ce qu'il porte
-    if (shake && !calm.matches) for (const el of [this.board, this.cadre]) el.animate([[0, 0], [-0.3, 1], [0.8, -0.8], [-0.7, 0.5], [0.45, -0.35], [-0.25, 0.2], [0.1, -0.1], [0, 0]].map(([x, y]) => ({ transform: `translate(${x * shake * 5.5}px,${y * shake * 5.5}px)` })), { duration: 520, delay: quake, easing: 'ease-out' });
+    // Affichage ordinaire : un simple déplacement. Tourner ou agrandir le plateau obligerait à redessiner tout ce qu'il porte
+    if (shake && !calm.matches) for (const el of [this.board, this.cadre]) el.animate([[0, 0], [-0.3, 1], [0.8, -0.8], [-0.7, 0.5], [0.45, -0.35], [-0.25, 0.2], [0.1, -0.1], [0, 0]].map(([x, y]) => ({ transform: this.P ? `translate(${x * shake * 5}px,${y * shake * 5}px) rotate(${x * shake * 0.45}deg) scale(${1 + y * shake * 0.018})` : `translate(${x * shake * 5.5}px,${y * shake * 5.5}px)` })), { duration: 520, delay: quake, easing: 'ease-out' });
     return shake;
   }
+  /** Le sol se casse sous une bombe : par-dessus la confiture, sous les bonbons. */
+  fissurer(i, r, delay) { fissurer(this.board, (this.jams ?? this.jellies).at(-1).nextSibling, i, r, j => !this.b.wall[j], delay); }
   /** Visé par la foudre : le bonbon tremble jusqu'à l'impact. */
   shiver(i, delay, dur) {
-    const el = this.board.querySelector(`.piece[data-i="${i}"]`); if (!el) return;
+    const el = this.en(i); if (!el) return;
     el.animate([{ translate: '0 0' }, { translate: '3% -2%' }, { translate: '-3% 2%' }, { translate: '2% 3%' }, { translate: '0 0' }], { duration: 110, delay, iterations: Math.ceil(dur / 110) });
   }
   /** Hélice : décolle, prend de la hauteur, puis plonge sur sa cible avec son éventuel chargement. */
@@ -664,7 +684,7 @@ class Game {
   tidy() {
     this.stage.querySelectorAll('.soon').forEach(el => el.classList.remove('soon'));
     const live = new Set(this.els.values());
-    this.stage.querySelectorAll('.piece,.flyer').forEach(el => { if (!live.has(el)) el.remove(); else if (el.style.zIndex) el.style.zIndex = ''; });
+    this.stage.querySelectorAll('.piece,.flyer').forEach(el => { if (!live.has(el)) el.remove(); else if (el.style.zIndex) el.style.zIndex = ''; }); this.P?.ranges(live);
     // Une seule question pour tout le plateau ; sauf l'indice, animé par la feuille de style
     for (const a of this.stage.getAnimations?.({ subtree: true }) ?? []) { const x = a.effect?.target; if (!a.animationName && x && (live.has(x) || live.has(x.parentElement))) a.cancel(); }
   }
