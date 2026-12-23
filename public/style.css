@@ -254,3 +254,4 @@ dialog h2{font-size:30px;margin-inline:34px}.close{position:absolute;right:8px;t
 .mirror{position:absolute;left:50%;top:0;bottom:0;width:calc(var(--s)*1.06);margin-left:calc(var(--s)*-.53);pointer-events:none;border:solid #ffcf2e;border-width:0 3px;background:linear-gradient(115deg,#d9f6ff66 0 30%,#ffffffb0 31% 38%,#d9f6ff66 39% 55%,#ffffff90 56% 60%,#d9f6ff66 61%);box-shadow:0 0 0 1.5px #b87900}
 .conte{margin:-6px 0 0;text-align:center;font-size:17px;line-height:1.35}
 .nom{margin:-6px 0 0;text-align:center;font:400 19px/1.2 Lilita,sans-serif;color:var(--berry)}
+.board.up .p-18{rotate:180deg}

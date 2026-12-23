@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const out = process.argv[2], srv = serve(await openDb()); await new Promise(r => srv.listen(0, r));
 const br = await chromium.launch(), errs = [], seen = new Set();
 // Un niveau par bloc nouveau et par chapitre, choisi parmi les niveaux dessinés
-const want = []; for (const k of ['treasures', 'giants', 'flies', 'jam', 'belts', 'keys', 'vases', 'timers', 'up', 'eggs']) for (let n = 101 + 190 * want.length; n <= 2000; n++) { const l = designed(n); if (l?.[k] && !want.some(w => w[0] === n)) { want.push([n, l]); break; } }
+const want = []; for (const k of ['treasures', 'giants', 'flies', 'jam', 'belts', 'keys', 'vases', 'timers', 'up', 'eggs', 'balloons', 'bubbles', 'alive']) for (let n = k === 'balloons' ? 301 : k === 'bubbles' ? 401 : k === 'alive' ? 361 : 101 + 190 * want.length; n <= 2000; n++) { const l = designed(n); if (l?.[k] && !want.some(w => w[0] === n)) { want.push([n, l]); break; } }
 if (process.env.VOIR) console.log("choix", want.map(w => w[0]).join(" "), Math.round(performance.now()));
 const pages = await Promise.all([0, 1, 2, 3].map(async () => { const p = await (await br.newContext({ viewport: { width: 390, height: 780 } })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(`http://localhost:${srv.address().port}/`); return p; }));
 await Promise.all(pages.map(async (p, lane) => {

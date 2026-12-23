@@ -1,10 +1,10 @@
 {
-  "code": 25,
+  "code": 26,
   "shell": 5,
-  "name": "2.10.0",
+  "name": "2.11.0",
   "news": [
-    "Niveaux 1301 à 2000 entièrement redessinés à la main : 35 nouveaux chapitres, chacun avec son histoire et son gardien.",
-    "Cap sur l'espace : à partir du niveau 1801, dix chapitres de la Lune jusqu'au Royaume Sucré.",
-    "Une grande finale vous attend au niveau 2000."
+    "Blocs inédits : le ballon à gonfler (niveau 301), les géants vivants (361) et les bulles qui montent (401), chacun avec son mini-tuto.",
+    "Niveaux 301 à 500 refaits : beaucoup moins de gros blocs à taper, plus de choses à chercher.",
+    "Ces dix chapitres ont chacun leurs couleurs, leur emblème et une petite histoire avant chaque niveau."
   ]
 }

@@ -1,9 +1,33 @@
-// Chapitre 16, Falaises Berlingot : l'ascension de la falaise, des galets du matin jusqu'au nid du Grand Goéland.
-// Confiture = la marée qui monte et colorie la roche ; monde à l'envers = le vent de mer, qui frappe la falaise et emporte tout vers le haut.
+// Chapitre 16, Falaises Berlingot : Ploum, un macareux qui n'a jamais osé voler, monte la falaise à la force du souffle.
+// Des galets du matin (301) au nid du Grand Goéland (320), il gonfle des ballons ; tout en haut, il n'en aura plus besoin.
+// Ballon = le souffle de Ploum, un outil autant qu'un but ; confiture = la marée qui colorie la roche ; monde à l'envers = le vent de mer.
 const R = '.........', _ = '_________'; // ligne vide d'un calque ; rangée pleine de bonbons
+export const habillage = {
+  vedettes: ['balloons', 'jam'],
+  couleurs: { cadre: '#a5ece2', ombre: '#1d7f8a', panneau: '#4fbcbc', ciel: '#e9fbff', ciel2: '#ffe9d2', sol: '#f4b98a', contour: '#1b8494', carte: ['#7fe0d8', '#e98a4e'] },
+  // le berlingot rayé orange et blanc, avec ses deux bouts pincés
+  embleme: '<path d="M44 7 95 60 50 94 5 68Z" fill="#fff6e6" INK/><path d="M44 7 48 40 24 37ZM10 60 5 68 50 94 50 72Z" fill="#ff7a1f"/><path d="M44 7 48 40 72 36ZM50 94 50 72 87 52 95 60Z" fill="#e2551a"/><path d="M44 7 95 60 50 94 5 68ZM44 7 50 94" fill="none" INK/>',
+};
 export default [
-  // 1 — Au pied de la falaise
-  { nom: 'Marée basse', idee: 'La confiture dort dans deux flaques au pied des rochers : joue à leur bord pour faire monter la marée.', couleurs: 5, coups: 17, buts: { jam: 75 },
+  // 1 — Première rencontre avec le ballon
+  { nom: 'Le premier ballon', en: 'The First Balloon', idee: 'Trois ballons sont posés sur trois marches : aligne trois fois à côté de chacun et regarde-le éclater.', couleurs: 5, coups: 15, buts: { balloons: true },
+    conte: ['Ploum le macareux n\'a jamais osé voler. Mais pour souffler, il est très fort !', 'Ploum the puffin has never dared to fly. But he sure can blow!'],
+    plan: [
+      '  _____  ',
+      ' _______ ',
+      _,
+      _,
+      _,
+      _,
+      '_O_____O_',
+      '  _____  ',
+      '  _____  ',
+      '  __O__  ',
+      '         '] },
+
+  // 2 — La confiture
+  { nom: 'Marée basse', en: 'Low Tide', idee: 'La confiture dort dans deux flaques au pied des rochers : joue à leur bord pour faire monter la marée.', couleurs: 5, coups: 19, buts: { jam: 79 },
+    conte: ['La mer rose dort encore entre les galets. C\'est l\'heure de partir, Ploum !', 'The pink sea is still asleep among the pebbles. Time to go, Ploum!'],
     plan: [
       '  _____  ',
       ' _______ ',
@@ -16,37 +40,27 @@ export default [
       _,
       '____ ____',
       '___   ___'],
-    fond: [R, R, R, R, R, R, R, R, R, 'cc.....cc', 'cc.....cc'] },
+    fond: [R, R, R, R, R, R, R, R, R, R, 'cc.....cc'] },
 
-  // 2 — Le vent
-  { nom: 'Le vent de la falaise', idee: 'Le vent de mer emporte tout vers le haut : trois rayures de gelée à effacer, et celle du sommet est coupée en trois cheminées.', couleurs: 5, coups: 20, buts: { jelly: true }, envers: true,
+  // 3 — Réaction en chaîne
+  { nom: 'Cinq ballons sur un fil', en: 'Five Balloons on a String', idee: 'Un ballon qui éclate gonfle ses voisins : prépare-les tous un peu, puis fais partir la chaîne par un bout.', couleurs: 5, coups: 18, buts: { balloons: true, crates: true },
+    conte: ['Il en accroche cinq à un fil. Pan, pan, pan… la falaise applaudit !', 'He ties five to a string. Pop, pop, pop… the whole cliff claps!'],
     plan: [
-      '__ ___ __',
-      '__ ___ __',
-      '__ ___ __',
+      ' _______ ',
       _,
       _,
       _,
       _,
       _,
-      _,
-      _,
-      ' _______ '],
-    fond: [
-      'JJ.JJJ.JJ',
-      'jj.jjj.jj',
-      R,
-      R,
-      R,
-      'JJJJJJJJJ',
-      R,
-      R,
-      R,
-      'JJJJJJJJJ',
-      R] },
+      '333___333',
+      'O33___33O',
+      '  O333O  ',
+      '    O    ',
+      '         '] },
 
-  // 3 — Les deux ensemble
-  { nom: 'L\'escalier des embruns', idee: 'La marée part de la marche la plus basse et le vent souffle vers la plus haute : monte marche par marche sans laisser de coin sec.', couleurs: 5, coups: 18, buts: { jam: 64 }, envers: true,
+  // 4 — La marée et le vent
+  { nom: 'L\'escalier des embruns', en: 'The Sea Spray Stairs', idee: 'La marée part de la marche la plus basse et le vent souffle vers la plus haute : monte marche par marche sans laisser de coin sec.', couleurs: 5, coups: 18, buts: { jam: 64 }, envers: true,
+    conte: ['Le vent de mer se lève et pousse tout vers le haut, même les chaussettes de Ploum.', 'The sea wind rises and pushes everything up, even Ploum\'s socks.'],
     plan: [
       '      ___',
       '      ___',
@@ -61,40 +75,25 @@ export default [
       '____     '],
     fond: [R, R, R, R, R, R, R, R, R, 'cc.......', 'cc.......'] },
 
-  // 4 — Escale au sec
-  { nom: 'L\'arche rayée', idee: 'L\'arche a deux piliers, un coffre au pied de chacun : creuse les deux de front, ou finis un pilier avant de passer à l\'autre ?', couleurs: 5, coups: 20, buts: { treasures: true, crates: true },
+  // 5 — Le piège : gonfler trop tôt
+  { nom: 'Pas si vite, Ploum !', en: 'Not So Fast, Ploum!', idee: 'Ici les ballons montent : gonflé trop bas, un ballon est perdu. Casse au-dessus de lui pour l\'amener sous la roche, puis gonfle.', couleurs: 5, coups: 22, buts: { crates: true }, envers: true,
+    conte: ['S\'il souffle trop tôt, le ballon éclate pour rien. Patience, petit bec !', 'Blow too soon and the balloon pops for nothing. Patience, little beak!'],
     plan: [
+      '222222222',
+      '222222222',
+      ' 11___11 ',
       '  _____  ',
       ' _______ ',
       _,
       _,
       _,
-      '____ ____',
-      '___   ___',
-      '____ ____',
-      '_111 111_',
-      '_111 111_',
-      '_111 111_'],
-    fond: [R, R, R, R, R, R, R, R, R, '.jjj.jjj.', '.jjj.jjj.'],
-    tresors: [[1, 9, 3, 2], [5, 9, 3, 2]] },
-
-  // 5 — L'ascension
-  { nom: 'La cordée des cerises', idee: 'Les cerises grimpent avec le vent : au milieu le sommet est haut et bouché, sur les côtés les corniches sont proches mais étroites.', couleurs: 5, coups: 19, buts: { cherries: 5 }, envers: true, cerises: 5,
-    plan: [
-      '   222   ',
-      '   222   ',
-      '  2___2  ',
-      '  _____  ',
-      '11_____11',
       _,
-      _,
-      _,
-      _,
-      _,
-      _] },
+      '_O__O__O_',
+      '_________'] },
 
   // 6 — Les galets
-  { nom: 'Les trois galets géants', idee: 'Trois galets sèchent au milieu de la crique : la marée ne couvrira tout que si tu les fais rouler.', couleurs: 5, coups: 20, buts: { jam: 70, giants: true },
+  { nom: 'Les deux galets géants', en: 'The Two Giant Pebbles', idee: 'Deux galets sèchent dans la crique : la marée ne couvrira tout que si tu les fais rouler.', couleurs: 5, coups: 18, buts: { jam: 74, giants: true },
+    conte: ['Deux gros galets ronflent au soleil. Une petite vague, et ils font place.', 'Two big pebbles are snoring in the sun. One little wave and they budge.'],
     plan: [
       '   ___   ',
       '  _____  ',
@@ -107,13 +106,14 @@ export default [
       _,
       ' _______ ',
       '  _____  '],
-    fond: ['....c....', '....c....', R, R, R, R, R, R, R, R, R],
-    geants: [[3, 3, 3, 2, 14], [0, 6, 3, 2, 14], [6, 6, 3, 2, 14]] },
+    fond: ['....c....', R, R, R, R, R, R, R, R, R, R],
+    geants: [[1, 4, 2, 3, 8], [6, 4, 2, 3, 8]] },
 
   // 7 — Difficile
-  { nom: 'La cheminée du vertige', idee: 'La salle du haut est murée et une cheminée étroite y mène : fais monter tes bonbons spéciaux par là, la gelée est derrière le mur.', couleurs: 5, coups: 25, buts: { jelly: true, crates: true }, envers: true,
+  { nom: 'La cheminée du vertige', en: 'The Dizzy Chimney', idee: 'Une salle murée, une cheminée étroite, un ballon tout en bas : guide-le jusqu\'au mur avant de le gonfler.', couleurs: 5, coups: 29, buts: { jelly: true, crates: true }, envers: true,
+    conte: ['La cheminée est étroite : le ballon passe, et Ploum rentre le ventre.', 'The chimney is narrow: the balloon fits, and Ploum sucks in his tummy.'],
     plan: [
-      '111111111',
+      '222222222',
       '111111111',
       '111___111',
       '   ___   ',
@@ -121,13 +121,14 @@ export default [
       '  _____  ',
       ' _______ ',
       _,
-      _,
+      '____O____',
       _,
       ' _______ '],
     fond: ['JJJJJJJJJ', 'JJJJJJJJJ', R, R, R, R, R, R, R, R, R] },
 
   // 8 — Repos
-  { nom: 'Pique-nique sur la corniche', idee: 'La nappe est mise face à la mer : du rouge, du jaune, et le temps d\'admirer la vue.', couleurs: 5, coups: 18, buts: { collect: { 0: 60, 2: 60 } },
+  { nom: 'Pique-nique sur la corniche', en: 'Picnic on the Ledge', idee: 'La nappe est mise face à la mer : du rouge, du jaune, et le temps d\'admirer la vue.', couleurs: 5, coups: 18, buts: { collect: { 0: 60, 2: 60 } },
+    conte: ['Pause sardines à la fraise. Ploum regarde en bas, puis regarde vite ailleurs.', 'Strawberry sardine break. Ploum looks down, then quickly looks away.'],
     plan: [
       '_        ',
       '___      ',
@@ -141,23 +142,25 @@ export default [
       '_______  ',
       '_____    '] },
 
-  // 9 — Les nids
-  { nom: 'Les nids des macareux', idee: 'Trois nids sont accrochés sous le surplomb : ouvre leur coquille de caisses par en dessous, chaque œuf offre un bonbon spécial pour le suivant.', couleurs: 5, coups: 21, buts: { eggs: true, crates: true }, envers: true,
+  // 9 — Deux chemins au choix
+  { nom: 'À gauche ou à droite ?', en: 'Left or Right?', idee: 'À gauche, un éboulis tendre à creuser couche par couche ; à droite, de la roche dure mais deux ballons dedans. Choisis où faire descendre les cerises.', couleurs: 5, coups: 25, buts: { cherries: 3 }, cerises: 3,
+    conte: ['Un panneau, deux flèches, et trois cerises qui discutent du chemin.', 'One signpost, two arrows, and three cherries arguing about the way.'],
     plan: [
-      '2F 2F2 F2',
-      '2F 2F2 F2',
-      '22 222 22',
-      _,
-      _,
-      _,
-      _,
-      _,
-      _,
       ' _______ ',
-      '  _____  '] },
+      _,
+      _,
+      _,
+      _,
+      _,
+      _,
+      '222233O33',
+      '222233333',
+      '111133O33',
+      '111133333'] },
 
   // 10 — Le grand tableau
-  { nom: 'Le grand berlingot', idee: 'La falaise entière est un berlingot rayé : la confiture part d\'une rayure, la gelée tient les autres. Un coup au croisement fait avancer les deux.', couleurs: 5, coups: 18, buts: { jam: 69, jelly: true },
+  { nom: 'Le grand berlingot', en: 'The Great Striped Candy', idee: 'La falaise entière est un berlingot rayé : la confiture part d\'une rayure, la gelée tient les autres. Un coup au croisement fait avancer les deux.', couleurs: 5, coups: 18, buts: { jam: 69, jelly: true },
+    conte: ['De loin, enfin, il la voit : la falaise entière est un berlingot rayé !', 'From afar he finally sees it: the whole cliff is one striped candy!'],
     plan: [
       '   ___   ',
       '  _____  ',
@@ -183,24 +186,26 @@ export default [
       '....JJ...',
       '...JJ....'] },
 
-  // 11 — Les abeilles dans le vent
-  { nom: 'Les abeilles face au vent', idee: 'Le vent pousse l\'essaim contre deux surplombs : attends les abeilles sous la roche au lieu de leur courir après.', couleurs: 5, coups: 17, buts: { flies: true, crates: true }, envers: true,
+  // 11 — Course contre les mèches
+  { nom: 'Pschitt sur les mèches', en: 'Fizzle Go the Fuses', idee: 'Les mèches brûlent au fond de deux criques barrées de caisses : un ballon gonflé à temps les souffle toutes d\'un coup. Laquelle d\'abord ?', couleurs: 5, coups: 20, buts: { timers: true, crates: true, balloons: true }, meche: 15,
+    conte: ['Qui a laissé des pétards allumés sur la plage ? Vite, Ploum, souffle dessus !', 'Who left lit firecrackers on the beach? Quick, Ploum, blow them out!'],
     plan: [
-      '222___222',
-      '222___222',
-      '_________',
+      '   ___   ',
+      ' _______ ',
       _,
       _,
       _,
       _,
       _,
-      _,
+      '222_ _222',
       '___   ___',
-      '__     __'],
-    sur: [R, R, 'b.b...b.b', R, 'b.b.b.b.b', R, 'bb.b.b.bb', R, R, R, R] },
+      '___   ___',
+      '_O_   _O_'],
+    sur: [R, R, R, R, R, R, R, R, 't.t...t.t', '.t.....t.', 't.t...t.t'] },
 
-  // 12 — La grotte
-  { nom: 'La grotte à marée haute', idee: 'La marée attend derrière les grilles : les deux clés sont aux deux bouts de la plage, et tant qu\'il en reste une rien ne bouge.', couleurs: 5, coups: 18, buts: { keys: true, jam: 80 },
+  // 12 — Le ballon comme clé
+  { nom: 'La grotte à marée haute', en: 'The High-Tide Cave', idee: 'La marée attend derrière les grilles et les clés sont sous la roche dure : un ballon bien gonflé atteint la clé deux étages plus bas.', couleurs: 5, coups: 20, buts: { keys: true, jam: 80 },
+    conte: ['La marée tape à la grille : « Ouvrez, j\'ai oublié mes clés dehors ! »', 'The tide knocks at the gate: "Open up, I left my keys outside!"'],
     plan: [
       ' _______ ',
       _,
@@ -210,30 +215,32 @@ export default [
       _,
       '__GGGGG__',
       '__GGGGG__',
-      '__GGGGG__',
+      'O_GGGGG_O',
       '33GGGGG33',
       'K3GGGGG3K'],
     fond: [R, R, R, R, R, R, R, '...ccc...', '...ccc...', R, R] },
 
   // 13 — Difficile
-  { nom: 'L\'aiguille de sucre', idee: 'Une aiguille géante coupe le vent en deux courants étroits : use-la des deux côtés, la gelée du sommet attend derrière elle.', couleurs: 5, coups: 21, buts: { giants: true, jelly: true }, envers: true,
+  { nom: 'L\'aiguille de sucre', en: 'The Sugar Needle', idee: 'Une aiguille géante coupe le vent en deux courants étroits : use-la des deux côtés, la gelée du sommet attend derrière elle.', couleurs: 5, coups: 20, buts: { giants: true, jelly: true }, envers: true,
+    conte: ['L\'aiguille de sucre chatouille les nuages. Ploum ferme un œil, puis l\'autre.', 'The sugar needle tickles the clouds. Ploum shuts one eye, then the other.'],
     plan: [
+      '222___222',
       _,
-      _,
-      _,
-      _,
-      _,
-      _,
-      _,
+      ' _______ ',
+      ' _______ ',
+      ' _______ ',
+      ' _______ ',
+      ' _______ ',
       _,
       _,
       ' _______ ',
       '  _____  '],
-    fond: ['JJJJJJJJJ', 'JJJJJJJJJ', '...JJJ...', '...JJJ...', '...JJJ...', '...JJJ...', '...JJJ...', R, R, R, R],
-    geants: [[3, 2, 3, 5, 15]] },
+    fond: ['jjjjjjjjj', 'JJJJJJJJJ', '...JJJ...', '...JJJ...', '...JJJ...', '...JJJ...', '...JJJ...', R, R, R, R],
+    geants: [[3, 2, 3, 5, 8]] },
 
   // 14 — Repos
-  { nom: 'Le goûter du gardien de phare', idee: 'Une tartine, une flaque de confiture au milieu, et personne pour te presser : étale !', couleurs: 5, coups: 16, buts: { jam: 77 },
+  { nom: 'Le goûter du gardien de phare', en: 'The Lighthouse Keeper\'s Snack', idee: 'Une tartine, une flaque de confiture au milieu, et personne pour te presser : étale !', couleurs: 5, coups: 16, buts: { jam: 77 },
+    conte: ['Le gardien du phare offre une tartine plus grande que Ploum. Étalons !', 'The lighthouse keeper offers a slice bigger than Ploum. Let\'s spread!'],
     plan: [
       ' ___ ___ ',
       _,
@@ -248,13 +255,14 @@ export default [
       ' _______ '],
     fond: [R, R, R, R, R, '...ccc...', R, R, R, R, R] },
 
-  // 15 — Les bouteilles
-  { nom: 'Bouteilles soufflées par la mer', idee: 'Le vent a coincé les flacons sous le toit et ta réserve est au centre : pousse chaque couleur vers le bord où son flacon l\'attend.', couleurs: 5, coups: 19, buts: { vases: true }, envers: true,
+  // 15 — Deux outils : la couleur ou le souffle
+  { nom: 'Bouteilles à la mer', en: 'Messages in Bottles', idee: 'Chaque flacon veut sa couleur, sauf si un ballon s\'en charge : dégage les ballons pour les bouteilles les mieux cachées.', couleurs: 5, coups: 19, buts: { vases: true }, envers: true,
+    conte: ['Dans chaque bouteille, le même mot : « Monte, je t\'attends. Le Goéland. »', 'In every bottle, the same note: "Come up, I\'m waiting. The Gull."'],
     plan: [
       'abcdedcba',
-      'ebdacadbe',
-      'cdeabaedc',
-      _,
+      'eOdacadOe',
+      'cdebObedc',
+      'abcd_dcba',
       _,
       ' _______ ',
       ' _______ ',
@@ -263,56 +271,58 @@ export default [
       '  _____  ',
       '  _____  '] },
 
-  // 16 — Les stalactites
-  { nom: 'Les stalactites de cacao', idee: 'Trois stalactites de chocolat gouttent du plafond et la confiture arrive d\'en bas : grignote une pointe à chaque coup, ou elles gagnent du terrain.', couleurs: 5, coups: 17, buts: { choco: true, jam: 84 }, envers: true,
+  // 16 — Course contre la montée
+  { nom: 'Trois ballons dans le cacao', en: 'Three Balloons in the Cocoa', idee: 'Le chocolat monte à chaque coup et trois ballons y sont pris : gonfle-les avant qu\'il ne les entoure, chacun nettoie sa crique.', couleurs: 5, coups: 16, buts: { choco: true, balloons: true },
+    conte: ['La marée d\'aujourd\'hui est au chocolat. Délicieux, mais elle monte !', 'Today\'s tide is chocolate. Delicious, but it\'s rising!'],
     plan: [
-      'XX_XXX_XX',
-      'XX_XXX_XX',
-      'XX_XXX_XX',
-      'X__XXX__X',
-      '____X____',
-      _,
-      _,
-      _,
-      _,
+      '  _____  ',
       ' _______ ',
-      '  _____  '],
-    fond: [R, R, R, R, R, R, R, R, R, R, '...ccc...'] },
+      _,
+      _,
+      _,
+      '_XX___XX_',
+      'XOXXOXXOX',
+      'XXXXXXXXX',
+      'XXXXXXXXX',
+      'XXXXXXXXX',
+      'XXXXXXXXX'] },
 
   // 17 — Super difficile
-  { nom: 'La nuit des grandes vagues', idee: 'Tout arrive en même temps : la marée part des deux coins, deux rochers bloquent le passage, les cerises cherchent la brèche. Ouvre un seul côté, mais à fond.', couleurs: 5, coups: 23, buts: { cherries: 3, jam: 72, giants: true }, envers: true, cerises: 3,
+  { nom: 'La nuit des grandes vagues', en: 'The Night of the Big Waves', idee: 'La marée doit passer dans les deux parois : quatre ballons y sont coincés, joue au bord du couloir pour les atteindre.', couleurs: 5, coups: 18, buts: { jam: 80, balloons: true, crates: true },
+    conte: ['Les vagues grondent. Ploum se fait tout petit et souffle très fort.', 'The waves are roaring. Ploum makes himself tiny and blows very hard.'],
     plan: [
-      '222222222',
-      '222_2_222',
+      ' _______ ',
       _,
       _,
       _,
-      _,
-      _,
-      _,
-      _,
-      '___   ___',
-      '___   ___'],
-    fond: [R, R, R, R, R, R, R, R, R, 'c.......c', 'c.......c'],
-    geants: [[1, 4, 2, 3, 10], [6, 4, 2, 3, 10]] },
+      '322___223',
+      '22O___O22',
+      '322___223',
+      '322___223',
+      '22O___O22',
+      '222___222',
+      '222___222'],
+    fond: [R, R, R, R, R, R, R, R, R, '...ccc...', '...ccc...'] },
 
-  // 18 — Repos
-  { nom: 'Feux de joie sur la grève', idee: 'La mer s\'est calmée, on allume des feux : un alignement en L ou en T fait un explosif, et la plage est grande.', couleurs: 5, coups: 18, buts: { special: { w: 5 } },
+  // 18 — Repos : le bouquet
+  { nom: 'Le bouquet de ballons', en: 'The Balloon Bouquet', idee: 'Douze ballons presque prêts : allume un coin et profite du spectacle.', couleurs: 5, coups: 16, buts: { balloons: true, collect: { 0: 80, 2: 80, 4: 80 } },
+    conte: ['Au matin la mer s\'est calmée. Tous les macareux sont venus souffler avec lui !', 'By morning the sea is calm. Every puffin has come to blow along with him!'],
     plan: [
-      '__     __',
-      '___   ___',
-      _,
-      _,
-      _,
-      _,
-      _,
-      _,
+      '  _____  ',
       ' _______ ',
-      ' _______ ',
-      '   ___   '] },
+      _,
+      _,
+      _,
+      _,
+      '_o_o_o_o_',
+      _,
+      '_o_o_o_o_',
+      _,
+      ' o_o_o_o '] },
 
   // 19 — Presque en haut
-  { nom: 'Le trésor des contrebandiers', idee: 'Trois cachettes à trois hauteurs dans la paroi, chacune sous ses filets : la plus haute est la moins nourrie, commence par elle.', couleurs: 5, coups: 23, buts: { treasures: true, cages: true },
+  { nom: 'Le trésor des contrebandiers', en: 'The Smugglers\' Treasure', idee: 'Trois cachettes à trois hauteurs dans la paroi, chacune sous ses filets : la plus haute est la moins nourrie, commence par elle.', couleurs: 5, coups: 23, buts: { treasures: true, cages: true },
+    conte: ['Tout près du sommet, trois vieux coffres. Dedans : des cartes postales du ciel.', 'Near the top, three old chests. Inside: postcards from the sky.'],
     plan: [
       '____     ',
       '____     ',
@@ -330,10 +340,11 @@ export default [
     tresors: [[0, 0, 3, 2], [3, 4, 3, 3], [6, 9, 3, 2]] },
 
   // 20 — Gardien
-  { nom: 'Le Grand Goéland', idee: 'Le gardien plane au sommet et le vent est pour toi : les bonbons spéciaux le blessent, et la marée doit monter jusque sous ses ailes.', couleurs: 5, coups: 18, buts: { boss: 24, jam: 72 }, envers: true,
+  { nom: 'Le Grand Goéland', en: 'The Great Gull', idee: 'Chaque ballon qui éclate touche aussi le gardien : garde-les pour les murs de ses ailes, et fais monter la marée derrière eux.', couleurs: 5, coups: 18, buts: { boss: 24, balloons: true, jam: 68 }, envers: true,
+    conte: ['« Lâche tes ballons, dit le Grand Goéland. Et saute. » Et Ploum… vole !', '"Let go of your balloons," says the Great Gull. "Now jump." And Ploum… flies!'],
     plan: [
-      '22     22',
-      '222   222',
+      '33     33',
+      '3O2   2O3',
       '222___222',
       _,
       _,
@@ -341,7 +352,7 @@ export default [
       _,
       _,
       _,
-      _,
+      '_O_____O_',
       '  _____  '],
     fond: [R, R, R, R, R, R, R, R, R, R, '..ccccc..'] },
 ];

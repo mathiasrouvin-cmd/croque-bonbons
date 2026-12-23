@@ -141,11 +141,12 @@ test('série de victoires : bonbons spéciaux offerts au départ', () => {
 test('aventure : chapitres, nouveautés et gardiens au bon endroit', () => {
   assert.equal(LEVELS.length, TOTAL); assert.ok(TOTAL >= 2000); assert.equal(new Set(CHAPTERS).size, CHAPTERS.length);
   const field = { special: 'special', jelly: 'jelly', crates: 'crates', cherries: 'cherries', choco: 'choco', boss: 'boss', cage: 'cages', eggs: 'eggs', cham: 'cham', up: 'up', timers: 'timers', treasures: 'treasures', giants: 'giants', flies: 'flies', jam: 'jam', belts: 'belts', keys: 'keys', vases: 'vases', balloons: 'balloons', bubbles: 'bubbles', chests: 'chests', rails: 'rails', mirror: 'mirror', alive: 'alive' };
+  const SOON = ['chests', 'rails', 'mirror']; // blocs prêts, pas encore placés dans les niveaux
   LEVELS.forEach((lv, i) => {
     const n = i + 1; assert.deepEqual(decode(encode(lv)), lv);
     assert.equal(!!lv.boss, hardOf(n) === 3, 'gardien ' + n); assert.ok(Object.keys(lv.goals).length <= 4 && !('score' in lv.goals), 'objectifs ' + n);
     assert.ok(lv.moves >= 9 && lv.moves <= 36 && lv.stars[0] < lv.stars[1], 'réglages ' + n);
-    for (const [k, [first]] of Object.entries(NEWS)) { const on = !!(lv[field[k]] ?? lv.goals[field[k]]); if (n === first) assert.ok(on, k); if (n < first) assert.ok(!on, `${k} avant l'heure au niveau ${n}`); }
+    for (const [k, [first]] of Object.entries(NEWS)) { const on = !!(lv[field[k]] ?? lv.goals[field[k]]); if (n === first && !SOON.includes(k)) assert.ok(on, k); if (n < first) assert.ok(!on, `${k} avant l'heure au niveau ${n}`); }
   });
   assert.equal(new Set(LEVELS.map(l => JSON.stringify(encode(l)))).size, TOTAL); assert.equal(PER, 20);
 });

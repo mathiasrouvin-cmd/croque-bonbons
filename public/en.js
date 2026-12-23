@@ -2390,5 +2390,61 @@ Un gâteau de cent étages|A Hundred-Storey Cake
 Zig brille, Baoum gronde|Zig Shines, Baoum Rumbles
 Un trône pour tout le monde|A Throne for Everyone
 La dernière part est pour toi|The Last Slice Is for You
+Blocs inédits : le ballon à gonfler (niveau 301), les géants vivants (361) et les bulles qui montent (401), chacun avec son mini-tuto.|Brand new blocks: the balloon you pump up (level 301), living giants (361) and rising bubbles (401), each with its mini tutorial.
+Niveaux 301 à 500 refaits : beaucoup moins de gros blocs à taper, plus de choses à chercher.|Levels 301 to 500 remade: far fewer big blocks to hit, more to figure out.
+Ces dix chapitres ont chacun leurs couleurs, leur emblème et une petite histoire avant chaque niveau.|These ten chapters each have their own colours, emblem and a little story before every level.
+Le premier ballon|The First Balloon
+Cinq ballons sur un fil|Five Balloons on a String
+Pas si vite, Ploum !|Not So Fast, Ploum!
+Les deux galets géants|The Two Giant Pebbles
+À gauche ou à droite ?|Left or Right?
+Pschitt sur les mèches|Fizzle Go the Fuses
+Bouteilles à la mer|Messages in Bottles
+Trois ballons dans le cacao|Three Balloons in the Cocoa
+Le bouquet de ballons|The Balloon Bouquet
+La première montgolfière|The First Hot-Air Balloon
+La pelle qui fait boum|The Shovel That Goes Boom
+Le chapelet de Mamie Zahra|Granny Zahra's Garland
+Le bouchon du puits|The Plug in the Well
+Les torches du temple|The Temple Torches
+Le bivouac sous les toiles|Camping Under the Canvas
+Chut, le sable dort|Hush, the Sand Is Asleep
+Lâchez les amarres !|Cast Off!
+Le nez du Sphinx|The Sphinx's Nose
+Bonjour, Largesse !|Hello, Bounty!
+Trottin fait les cent pas|Trotter Paces About
+La pyramide du marché|The Market Pyramid
+Moitié coincée dans la haie|Halfsie Stuck in the Hedge
+Trottin dans son enclos|Trotter in His Pen
+Moitié bouche l'allée|Halfsie Blocks the Aisle
+Les rouleaux à pâtisserie|The Rolling Pins
+Largesse cernée par le caramel|Bounty in the Caramel
+Les bouées en balade|Buoys on Parade
+Livraison par les deux bouts|Delivery at Both Ends
+Le distributeur de bouées|The Buoy Dispenser
+Quatre bouées, pas une de plus|Four Buoys, Not One More
+Le cacao sur les quais|Cocoa on the Quays
+Les conteneurs somnambules|The Sleepwalking Containers
+Les trois sources bouchées|Three Plugged Springs
+Le Grand Geyser|The Great Geyser
+Le savon à la violette|Violet Soap
+Les cloches du jardinier|The Gardener's Cloches
+La haie de bulles|The Bubble Hedge
+La statue qui s'étire|The Stretching Statue
+La statue généreuse|The Generous Statue
+Les outres du cellier|The Cellar Wineskins
+La ronde du labyrinthe|The Maze Patrol
+La cheminée aux étoiles|The Star Shaft
+La citerne|The Cistern
+La statue qui range tout|The Tidy Statue
+Le linteau endormi|The Sleepy Lintel
+La traînée de poudre|The Powder Trail
+Ses toutes premières bulles|Her Very First Bubbles
+Le couvercle de vase|A Lid of Mud
+L'ascenseur à cerises|The Cherry Lift
+Pouf, les lanternes du thé|Poof, the Tea Lanterns
+Le ballet des carpes|The Carp Ballet
+Le grand plongeon|The Big Dive
+Le manège des bulles|The Bubble Carousel
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
