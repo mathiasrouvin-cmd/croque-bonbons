@@ -39,7 +39,7 @@ export default [
       '_________',
       '2o2___2o2',
       '222___222',
-      '232_O_232',
+      '222_O_222',
       '333_2_333'] },
   // 3 — Le hangar : ballons + monde à l'envers
   { nom: 'Le toit du hangar à bateaux', en: 'The boathouse roof',
