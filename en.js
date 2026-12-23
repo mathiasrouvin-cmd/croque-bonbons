@@ -2771,5 +2771,7 @@ Les explosions et les fins de partie sont plus fluides.|Explosions and end-of-le
 Toutes les pages sont prêtes dès l'ouverture : guilde, coupe, boutique, missions, cadeau.|Every page is ready as soon as the game opens: guild, cup, shop, missions, gift.
 Des explosions bien plus légères pour le téléphone, surtout bombe et rayé ensemble.|Much lighter explosions for your phone, especially wrapped and striped together.
 Un écran de chargement avant chaque partie : tout est prêt avant le premier coup.|A loading screen before each game: everything is ready before your first move.
+1500 niveaux redessinés, du chapitre 26 au chapitre 100.|1500 redesigned levels, from chapter 26 to chapter 100.
+Neuf nouveaux blocs : brume, hérissons, coffres, noix, poules, rails, boîtes, miroir et lampes.|Nine new blocks: mist, hedgehogs, chests, nuts, hens, rails, tins, mirror and lamps.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

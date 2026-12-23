@@ -1,10 +1,9 @@
 {
-  "code": 36,
+  "code": 37,
   "shell": 5,
-  "name": "3.0.3",
+  "name": "3.1.0",
   "news": [
-    "Des explosions bien plus légères pour le téléphone, surtout bombe et rayé ensemble.",
-    "Un écran de chargement avant chaque partie : tout est prêt avant le premier coup.",
-    "Toutes les pages sont prêtes dès l'ouverture : guilde, coupe, boutique, missions, cadeau."
+    "1500 niveaux redessinés, du chapitre 26 au chapitre 100.",
+    "Neuf nouveaux blocs : brume, hérissons, coffres, noix, poules, rails, boîtes, miroir et lampes."
   ]
 }
