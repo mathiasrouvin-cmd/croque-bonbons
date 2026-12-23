@@ -2542,5 +2542,24 @@ Le gros cadenas|The Big Padlock
 Le mascaret|The Tidal Bore
 Trois chapitres redessinés : les îles Coco (niveaux 181 à 200), la grotte Praline (201 à 220) et la rivière Grenadine (261 à 280).|Three redrawn chapters: the Coco Isles (levels 181 to 200), Praline Cave (201 to 220) and Grenadine River (261 to 280).
 Tous les niveaux de 150 à 280 ont maintenant leur nouveau plateau.|Every level from 150 to 280 now has its new board.
+La grande pharmacie|The Big Pharmacy
+Le camion de livraison|The Delivery Truck
+Le manège de la place|The Merry-Go-Round
+Le rond-point fleuri|The Flowery Roundabout
+La clé du grand hôtel|The Grand Hotel Key
+Le peintre change d'avis|The Painter Changes His Mind
+La valise du passager|The Passenger's Suitcase
+Le nœud papillon|The Bow Tie
+La roue de la fête|The Ferris Wheel
+Les lumières de la ville|City Lights
+La fontaine de cacao|The Cocoa Fountain
+La vague emporte tout|The Wave Takes It All
+Le bateau du pêcheur|The Fisherman's Boat
+Les balcons fleuris|The Flowery Balconies
+Le dernier palier|The Last Landing
+La tournée de sirop|Syrup on the House
+Des abeilles en moufles|Bees in Mittens
+L'igloo bourdonnant|The Buzzing Igloo
+Trois chapitres redessinés : le tramway de la cité Nougat (niveaux 281 à 300), les falaises Berlingot (301 à 320) et la banquise des manchots (341 à 360).|Three redrawn chapters: the Nougat City tram (levels 281 to 300), the Berlingot Cliffs (301 to 320) and the penguins' ice floe (341 to 360).
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
