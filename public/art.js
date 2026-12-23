@@ -1,3 +1,4 @@
+import { HABITS } from './habits.js';
 // Toutes les illustrations sont des SVG dessinés ici.
 // Cinq couleurs très éloignées ; l'orange, trop proche du rouge et du jaune, n'est plus tiré par les niveaux.
 export const COLORS = ['#ee1c2e', '#ff4fc8', '#ffc107', '#17b52b', '#1668ff', '#ff7a0a'];
@@ -47,7 +48,7 @@ export const PLACES = {
   l: ['#d9d4e2', '#807892', '#b0a8c2', 'tower', '#f3f0fa', '#dcd4ec', '#c4bad9', '#75689a'], s: ['#8f9cf5', '#3b3f9c', '#5e67cf', 'planet', '#e6e3ff', '#c3bcf5', '#a79df0', '#4b46ad'],
 };
 const INK = 'stroke="#3a1024" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
-const EMBLEM = {
+export const EMBLEM = {
   shell: `<path d="M50 84 38 78 14 48C12 26 32 12 50 12S88 26 86 48L62 78Z" fill="#ff9fb8" ${INK}/><path d="M50 78V18M44 76 29 24M56 76 71 24M40 74 17 42M60 74 83 42" fill="none" stroke="#c9486f" stroke-width="4" stroke-linecap="round"/>`,
   flake: '<g stroke="#2f7fc0" stroke-width="13" stroke-linecap="round"><path d="M50 12V88M17 31 83 69M83 31 17 69"/></g><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M50 12V88M17 31 83 69M83 31 17 69M40 18 50 28 60 18M40 82 50 72 60 82M17 44 30 40 26 27M83 56 70 60 74 73M83 44 70 40 74 27M17 56 30 60 26 73"/></g>',
   lily: `<path d="M50 60 92 46C92 76 72 90 50 90S8 76 8 50C8 34 24 22 40 24Z" fill="#54b56a" ${INK}/><path d="M56 56C38 46 40 28 46 20 52 28 54 32 56 38 60 24 68 18 74 16 78 30 74 40 72 44 80 40 88 40 92 42 86 56 72 62 56 56Z" fill="#ffc2dd" ${INK}/><circle cx="64" cy="48" r="6" fill="#ffd02e"/>`,
@@ -60,6 +61,7 @@ const EMBLEM = {
   tower: `<path d="M20 90V44H14V14H28V24H42V14H58V24H72V14H86V44H80V90Z" fill="#c9bfe0" ${INK}/><path d="M38 90V68A12 12 0 0 1 62 68V90Z" fill="#6c4a2c" ${INK}/><path d="M40 40H60" ${INK}/>`,
   planet: `<circle cx="50" cy="50" r="29" fill="#ffb13d" ${INK}/><path d="M26 40Q50 50 76 38M24 56Q50 66 76 56" fill="none" stroke="#e5761a" stroke-width="6"/><path d="M22 58C-4 74 10 84 50 62 92 38 100 20 76 32" fill="none" stroke="#3a1024" stroke-width="11" stroke-linecap="round"/><path d="M22 58C-4 74 10 84 50 62 92 38 100 20 76 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
 };
+for (const c in HABITS) { PLACES['c' + c] = HABITS[c].p; EMBLEM['c' + c] = HABITS[c].e; } // chapitres qui ont leur propre décor
 export const emblemOf = k => svg(EMBLEM[PLACES[k][3]]);
 /** Caisse au thème du chapitre. Deux coups : cerclée de métal ; trois coups : cerclée d'or. */
 const themedCrate = (k, hp) => { const [a, d, i, e] = PLACES[k], rim = hp > 2 ? ['#a86a00', '#ffcf3a'] : hp > 1 ? ['#55687f', '#c3d2e4'] : [d, a]; return svg(`<rect x="2" y="2" width="96" height="96" rx="17" fill="${rim[0]}"/><rect x="4" y="3" width="92" height="90" rx="15" fill="${rim[1]}"/><rect x="17" y="16" width="66" height="66" rx="11" fill="${d}"/><rect x="18" y="19" width="64" height="62" rx="10" fill="${i}"/><g transform="translate(26 25) scale(.48)">${EMBLEM[e]}</g>${hp > 1 ? `<g fill="${rim[0]}"><circle cx="11" cy="10" r="4.5"/><circle cx="89" cy="10" r="4.5"/><circle cx="11" cy="86" r="4.5"/><circle cx="89" cy="86" r="4.5"/></g>` : ''}`); };
@@ -143,7 +145,7 @@ export const boss = tier => {
 export function installPieces() {
   const css = [], add = (k, s) => PIECES.set(String(k), s) && css.push(`.p-${k}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`);
   for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f', 'g']) add(c + s, candy(c, s || null));
-  add('rotor', svg(ROTOR)); add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add('11-3', themedCrate('p', 3)); for (let c = 0; c < 6; c++) add('15-' + c, vase(c)); add(16, key()); for (const n of [1, 2, 3]) add('17-' + n, balloon(n)); add(18, bubble()); for (const k in PLACES) for (const n of [1, 2, 3]) add('11-' + n + k, themedCrate(k, n)); add(12, cherry()); add(13, choco()); add('14-1', egg(1)); add('14-2', egg(2));
+  add('rotor', svg(ROTOR)); add(10, bomb()); add('11-1', crate(1)); add('11-2', crate(2)); add('11-3', themedCrate('p', 3)); for (let c = 0; c < 6; c++) add('15-' + c, vase(c)); add(16, key()); for (const n of [1, 2, 3]) add('17-' + n, balloon(n)); add(18, bubble()); for (const k in PLACES) if (!HABITS[k.slice(1)]) for (const n of [1, 2, 3]) add('11-' + n + k, themedCrate(k, n)); add(12, cherry()); add(13, choco()); add('14-1', egg(1)); add('14-2', egg(2));
   // Calques posés sur un bonbon : sucre filé, pétard, caméléon
   const url = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   css.push(`.k1::after,.k2::after{content:"";position:absolute;inset:0;background:${url(net(1))} center/contain no-repeat}.k2::after{background-image:${url(net(2))}}`);
@@ -168,5 +170,8 @@ export function shards(cls) {
 const PIECES = new Map();
 /** Lieu du chapitre en cours : change le dessin des caisses. */
 let place = '';
-export const setPlace = k => (place = k ?? '');
+export const setPlace = k => {
+  place = k ?? ''; if (!PLACES[place] || PIECES.has('11-1' + place)) return; // les caisses d'un chapitre sont dessinées à sa première partie
+  document.head.append(Object.assign(document.createElement('style'), { textContent: [1, 2, 3].map(n => { const s = themedCrate(place, n); PIECES.set('11-' + n + place, s); return `.p-11-${n}${place}{background-image:url("data:image/svg+xml,${encodeURIComponent(s)}")}`; }).join('') }));
+};
 export const pieceClass = p => 'p-' + p.c + (p.c === 11 ? '-' + Math.min(p.hp, 3) + place : p.c === 14 ? '-' + Math.min(p.hp, 2) : p.c === 17 ? '-' + Math.min(p.hp, 3) : p.c === 15 ? '-' + p.v : p.s ?? '') + (p.b ? ' bf' : '') + (p.k ? ' k' + Math.min(p.k, 2) : p.t != null ? (p.t > 3 ? ' tm' : ' tm hot') : p.m != null ? ' cm m' + p.m : '');

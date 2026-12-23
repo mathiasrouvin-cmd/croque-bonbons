@@ -4,7 +4,9 @@ import { LEVELS } from './levels.js';
 import { Board } from './engine.js';
 import { freshLesson, lessonsFor, showLesson } from './tuto.js';
 import { NOMS } from './noms.js';
-import { placeOf, duoOf, BLOCKS, NEW_FROM, PER, CHAPTERS, HARD, hardOf, colorsOf, chapterOf, bonusOf, toolOf } from './world.js';
+import { CONTES } from './habits.js';
+import { raw, lang } from './i18n.js';
+import { sceneOf, duoOf, BLOCKS, NEW_FROM, PER, CHAPTERS, HARD, hardOf, colorsOf, chapterOf, bonusOf, toolOf } from './world.js';
 import { S, save, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, buy, stock, COST, gift, giftReady, online, finishGoogle } from './api.js';
 import { playGame } from './game.js';
 import { play } from './sound.js';
@@ -58,8 +60,8 @@ function mapView(root) {
     const got = Array.from({ length: PER }, (_, k) => pr[w * PER + k + 1]?.stars ?? 0).reduce((x, y) => x + y, 0);
     el.replaceChildren(
       h('div', { html: `<svg class="road" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${hills}" fill="${b}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="22" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d81e5b" stroke-width="22" stroke-dasharray="11 15" vector-effect="non-scaling-stroke"/></svg>` }),
-      ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const i = w * PER + 1 + k * 2.4, x = xAt(Math.round(i)); return h('span.deco', { style: `left:${x > 50 ? 12 : 88}%;bottom:${(Math.round(i) - w * PER + .3) * STEP}px;--t:${(k * 47) % 40 - 20}deg`, html: k % 2 ? placeOf(w) ? emblemOf(placeOf(w)) : candy((w + k) % 6, 'whvf'[w % 4]) : lolly(w + k) }); }),
-      h('h2', {}, h('small', {}, w + 1), CHAPTERS[w], h('span', {}, ico(ICON.star), `${got} / ${PER * 3}`), NOMS[w * PER + 1] ? h('span.duo', {}, duoOf(w).map(k => blockIcon(k, placeOf(w)))) : ''),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const i = w * PER + 1 + k * 2.4, x = xAt(Math.round(i)); return h('span.deco', { style: `left:${x > 50 ? 12 : 88}%;bottom:${(Math.round(i) - w * PER + .3) * STEP}px;--t:${(k * 47) % 40 - 20}deg`, html: k % 2 ? sceneOf(w) ? emblemOf(sceneOf(w)) : candy((w + k) % 6, 'whvf'[w % 4]) : lolly(w + k) }); }),
+      h('h2', {}, h('small', {}, w + 1), CHAPTERS[w], h('span', {}, ico(ICON.star), `${got} / ${PER * 3}`), NOMS[w * PER + 1] ? h('span.duo', {}, duoOf(w).map(k => blockIcon(k, sceneOf(w)))) : ''),
       ...Array.from({ length: PER }, (_, k) => {
         const n = w * PER + k + 1, st = pr[n]?.stars ?? 0, open = n <= cur, hard = hardOf(n);
         return h('button.node' + (hard ? '.h' + hard : '') + (n === cur ? '.now' : open ? '' : '.shut'), { style: `left:${xAt(n - 1)}%;bottom:${(k + 0.5) * STEP}px`, disabled: !open, 'aria-label': `Niveau ${n}${hard ? ', ' + HARD[hard] : ''}${open ? `, ${st} étoile${st > 1 ? 's' : ''}` : ', verrouillé'}`, onclick: () => start(n) },
@@ -91,15 +93,15 @@ const goalText = g => ORDERS[g.k] ? `Crée ${g.need} ${ORDERS[g.k][+(g.need > 1)
 async function start(n) {
   if (!(await mayPlay())) return;
   const L = LEVELS[n - 1], news = freshLesson(n, L, reached()), lessons = lessonsFor(n, L);
-  const ch = chapterOf(n), place = placeOf(ch);
+  const ch = chapterOf(n), place = sceneOf(ch);
   if (NOMS[n] && n % PER === 1 && !progress()[n]) await modal(CHAPTERS[ch], h('.stack.chap', { style: `--a:${colorsOf(ch)[0]};--b:${colorsOf(ch)[1]}` }, h('.crest', {}, ico(emblemOf(place))), h('p.center', {}, `Chapitre ${ch + 1}`), h('ul.goallist', {}, duoOf(ch).map(k => h('li', {}, blockIcon(k, place), BLOCKS[k])))), [{ label: 'En route !', value: true }]);
   if (news) await showLesson(news, true);
   const goals = new Board(L, 1).goals(), hard = hardOf(n), tier = tierOf(n), streak = Math.min(3, S.streak ?? 0);
-  const ok = await modal('Niveau ' + n, h('.stack', {}, NOMS[n] ? h('p.nom', {}, NOMS[n]) : null, hard ? h('p.badge.b' + hard, {}, hard === 3 ? NOMS[n] ? 'Gardien' : 'Gardien : ' + BOSSES[tier - 1] : HARD[hard], progress()[n] ? null : h('span', {}, ico(ICON.coin), '+' + bonusOf(n))) : null, h('ul.goallist', {}, goals.map(g => h('li', {}, ico(g.k === 'boss' ? boss(tier) : goalIcon(g.k, placeOf(chapterOf(n)))), goalText(g)))), h('p.center', {}, h('b', {}, L.moves + ' coups'), h('br'), h('span.small', {}, `Chaque coup économisé : +${nf(new Board(L, 1).movePoints())} points`)), streak ? h('p.streak', {}, ico(ICON.gift), `Série de ${S.streak} victoire${S.streak > 1 ? 's' : ''} : ${streak} bonbon${streak > 1 ? 's' : ''} spécia${streak > 1 ? 'ux offerts' : 'l offert'}`) : null, toolOf(n) && !progress()[n] ? h('p.streak', {}, ico(ICON[toolOf(n)]), `À gagner : ${TOOLS[toolOf(n)][2]}`) : null, progress()[n] ? h('p.small', {}, 'Record : ' + nf(progress()[n].score)) : null), [lessons.length && { label: 'Revoir l\'explication', value: 'help', kind: 'ghost' }, { label: 'Jouer', value: true }].filter(Boolean));
+  const ok = await modal('Niveau ' + n, h('.stack', {}, NOMS[n] ? h('p.nom', {}, NOMS[n]) : null, CONTES[n] ? h('p.conte', {}, raw(CONTES[n][+(lang === 'en')])) : null, hard ? h('p.badge.b' + hard, {}, hard === 3 ? NOMS[n] ? 'Gardien' : 'Gardien : ' + BOSSES[tier - 1] : HARD[hard], progress()[n] ? null : h('span', {}, ico(ICON.coin), '+' + bonusOf(n))) : null, h('ul.goallist', {}, goals.map(g => h('li', {}, ico(g.k === 'boss' ? boss(tier) : goalIcon(g.k, sceneOf(chapterOf(n)))), goalText(g)))), h('p.center', {}, h('b', {}, L.moves + ' coups'), h('br'), h('span.small', {}, `Chaque coup économisé : +${nf(new Board(L, 1).movePoints())} points`)), streak ? h('p.streak', {}, ico(ICON.gift), `Série de ${S.streak} victoire${S.streak > 1 ? 's' : ''} : ${streak} bonbon${streak > 1 ? 's' : ''} spécia${streak > 1 ? 'ux offerts' : 'l offert'}`) : null, toolOf(n) && !progress()[n] ? h('p.streak', {}, ico(ICON[toolOf(n)]), `À gagner : ${TOOLS[toolOf(n)][2]}`) : null, progress()[n] ? h('p.small', {}, 'Record : ' + nf(progress()[n].score)) : null), [lessons.length && { label: 'Revoir l\'explication', value: 'help', kind: 'ghost' }, { label: 'Jouer', value: true }].filter(Boolean));
   if (ok === 'help') { for (const k of lessons) await showLesson(k); return start(n); }
   if (!ok) return;
   const r = await playGame({
-    level: { ...L, gift: streak }, stars: L.stars, tier, scene: placeOf(chapterOf(n)), title: 'Niveau ' + n, boosters: true,
+    level: { ...L, gift: streak }, stars: L.stars, tier, scene: sceneOf(chapterOf(n)), title: 'Niveau ' + n, boosters: true,
     lose: async g => {
       for (;;) {
         const v = await modal(g.b.boom ? 'Le pétard a explosé !' : 'Plus de coups !', h('.stack', {}, h('ul.goallist', {}, h('li', {}, g.b.boom ? 'Continue : 5 coups et des mèches plus longues.' : 'Tu y étais presque.')), h('p.small', {}, `Tu as ${nf(player().coins)} pièces.`)),

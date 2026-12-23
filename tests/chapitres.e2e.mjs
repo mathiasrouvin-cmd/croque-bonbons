@@ -12,7 +12,7 @@ if (process.env.VOIR) console.log("choix", want.map(w => w[0]).join(" "), Math.r
 const pages = await Promise.all([0, 1, 2, 3].map(async () => { const p = await (await br.newContext({ viewport: { width: 390, height: 780 } })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(`http://localhost:${srv.address().port}/`); return p; }));
 await Promise.all(pages.map(async (p, lane) => {
   for (const [k, [n, l]] of want.entries()) if (k % 4 === lane) {
-    await p.evaluate(async ([n, l]) => { const { playGame } = await import('./game.js'), w = await import('./world.js'); playGame({ level: { ...l, moves: 60 }, seed: n, title: 'Niveau ' + n, boosters: true, tier: 1, scene: w.placeOf(w.chapterOf(n)), onstart: g => (window.partie = g) }); }, [n, l]);
+    await p.evaluate(async ([n, l]) => { const { playGame } = await import('./game.js'), w = await import('./world.js'); playGame({ level: { ...l, moves: 60 }, seed: n, title: 'Niveau ' + n, boosters: true, tier: 1, scene: w.sceneOf(w.chapterOf(n)), onstart: g => (window.partie = g) }); }, [n, l]);
     if (process.env.VOIR) console.log("ouvert", n, Math.round(performance.now()));
     if (l.keys) { // la dernière clé ouvre toutes les portes
       const left = await p.evaluate(async () => { const g = window.partie, b = g.b; for (let i = 0; i < 99; i++) if (b.cells[i]?.c === 16) { const s = b.hammer(i); await g.run(s); i = -1; if (g.ending) break; } await new Promise(r => setTimeout(r, 1200)); return [g.board.querySelectorAll('.gate').length, b.gates.filter(i => b.hole[i]).length, b.cells.filter(p => p?.c === 16).length]; });

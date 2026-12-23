@@ -10,11 +10,19 @@ Un chapitre = un lieu, deux blocs vedettes et 20 niveaux qui racontent quelque c
 - `coups` : 14 à 36, le plus souvent 18 à 28.
 - `buts` : 1 à 4 buts, 1 ou 2 le plus souvent. `{ collect: { 0: 40 }, special: { r: 4 }, jelly: true, crates: true, choco: true, eggs: true, cages: true, flies: true, vases: true, keys: true, giants: true, treasures: true, timers: true, jam: 50, cherries: 2, boss: 15 }`
   - collect : couleur (0 rouge, 1 rose, 2 jaune, 3 vert, 4 bleu) et nombre (80 au plus). special : r rayé, w explosif, f hélice, b boule magique.
+- `conte` : `['français', 'english']`, UNE phrase affichée à la joueuse avant le niveau, 90 caractères au plus. C'est l'histoire qui avance, drôle ou tendre, au présent, avec le héros du chapitre ; pas une consigne. `en` : le nom du niveau en anglais.
 - `plan` : 11 lignes de 9 caractères. Espace = trou ; `_` bonbon ; `1` `2` `3` caisse à 1, 2, 3 coups ; `X` chocolat (s'étend) ; `E` `F` œuf à 1, 2 coups ; `K` clé ; `G` case fermée par une porte ; `a` `b` `c` `d` `e` flacon rouge, rose, jaune, vert, bleu ; `O` ballon à gonfler 3 fois, `o` 2 fois (dès 301) ; `U` bulle (dès 401).
 - `sur` (facultatif) : 11 x 9, ce qui est posé sur un bonbon. `.` rien ; `k` `K` prison à 1, 2 couches ; `b` abeille ; `m` caméléon ; `t` pétard (donner aussi `meche: 6 à 15`).
 - `fond` (facultatif) : 11 x 9. `.` rien ; `j` `J` gelée à 1, 2 couches ; `c` confiture de départ.
 - `coffres: [[x, y, [couleurs]]]` (2 x 2 cases, 1 à 3 cadenas, dès 501), `rails: [[[x, y], [x, y], …]]` (les coins du trajet ; le train part du premier et doit arriver au dernier, dès 601), `miroir: true` (dès 701). Buts : `balloons`, `bubbles`, `chests`, `rails` à `true` ; le miroir n'est pas un but.
 - `geants: [[x, y, largeur, hauteur, coups 1-8, pouvoir]]` (pouvoir facultatif, dès 361 : `'marche'`, `'cadeau'` ou `'double'`), `tresors: [[x, y, largeur, hauteur]]` (entièrement sous la gelée), `tapis: [[ligne, 1 ou -1]]` (rangée entière de 9 cases sans trou), `cerises: n`, `envers: true` (tout tombe vers le haut). x de 0 à 8, y de 0 (haut) à 10.
+
+## Habillage du chapitre
+Le fichier exporte aussi `export const habillage = { vedettes: ['balloons', 'jam'], couleurs: { cadre, ombre, panneau, ciel, ciel2, sol, contour, carte: ['#…', '#…'] }, embleme: '…' }`.
+- Les caisses et les géants du chapitre sont peints avec : `cadre` (clair), `ombre` (la même teinte, foncée), `panneau` (entre les deux), et l'emblème au centre. `ciel`, `ciel2` (très clairs) et `sol` font le fond d'écran, `contour` le bord du plateau, `carte` le dégradé du chapitre sur la carte.
+- `embleme` : l'intérieur d'un SVG de 100 x 100, L'OBJET du chapitre (pas le lieu en général) : un dessin très simple, 2 à 5 formes pleines, vives, reconnaissable à 20 pixels de large, contour avec le mot INK (`<path d="…" fill="#ff7a1f" INK/>`), 1600 caractères au plus. path, circle, ellipse, rect, polygon, g seulement.
+- Le tout doit se distinguer du chapitre d'avant et de celui d'après, et des cinq bonbons (cœur rouge, hexagone rose, étoile jaune, carré vert, goutte bleue) : pas de forme ni de couleur qu'on prendrait pour un bonbon.
+- Regarde ton emblème en vrai avant de rendre : `node tools/chapitres/apercu.mjs NN fichier.png` puis ouvre l'image. Vérifie avec `node tools/gen-habits.mjs --essai NN`.
 
 ## Règles du jeu utiles
 - Les bonbons tombent et traversent les trous, les géants et les portes fermées. Caisses, œufs, clés, flacons et chocolat sont des blocs : ils tombent aussi, ne s'échangent pas et se cassent par un alignement juste à côté ou un bonbon spécial. **Ils traversent eux aussi les trous, les géants et les portes : seul le bas de la colonne les retient** (le haut si `envers`). Un bloc avec un bonbon quelque part dessous descendra dès qu'on y joue (permis si c'est voulu). Les prisons tombent avec leur bonbon : un motif de prisons se déforme en jouant.
