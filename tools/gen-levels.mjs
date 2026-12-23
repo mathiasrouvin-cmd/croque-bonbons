@@ -231,8 +231,8 @@ if (dry) writeFileSync(new URL('../data/essai-niveaux.json', import.meta.url), J
 if (!dry) {
   writeFileSync(new URL('../public/levels.js', import.meta.url),
     '// Fichier généré par tools/gen-levels.mjs — ne pas modifier à la main. Format : voir encode() dans world.js.\nimport { decode } from \'./world.js\';\nexport const LEVELS = [\n' + levels.map(l => JSON.stringify(encode(l))).join(',\n') + ',\n].map(decode);\n');
-  // Seuils d'étoiles lus par le serveur (supabase/migrations/013_chapitres.sql)
-  writeFileSync(new URL('../supabase/migrations/013_chapitres.sql', import.meta.url),
+  // Seuils d'étoiles lus par le serveur (supabase/migrations/014_chapitres.sql)
+  writeFileSync(new URL('../supabase/migrations/014_chapitres.sql', import.meta.url),
     '-- Fichier généré par tools/gen-levels.mjs\ninsert into game.levels (id, star2, star3) values\n' + levels.map((l, i) => `(${i + 1},${l.stars[0]},${l.stars[1]})`).join(',\n') +
     '\non conflict (id) do update set star2 = excluded.star2, star3 = excluded.star3;\n');
 }
