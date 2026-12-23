@@ -1,6 +1,7 @@
 // Propose la mise à jour quand le site publie une version plus récente que celle qui tourne.
 // L'APK embarque son propre version.json ; le site sert celui de la dernière version publiée.
 import { $, h, modal } from './ui.js';
+import { image } from './royaume.js';
 import { SITE } from './config.js';
 import { inApp } from './api.js';
 const EVERY = 60e3, LATER = 3600e3; // entre deux vérifications en changeant d'onglet ; rappel d'une version reportée
@@ -38,9 +39,9 @@ async function look(asked) {
   if (state !== 'ready' && state !== 'apk') return `La version ${v.name} n'a pas pu être téléchargée. Réessaie dans un moment.`;
   if (busy()) { last = 0; return null; }
   const apk = state === 'apk';
-  const ok = await modal(apk ? 'Mise à jour disponible' : 'Nouvelle version prête', h('.stack', {}, h('p.center', {}, h('b', {}, 'Version ' + v.name)), h('ul.news', {}, (v.news ?? []).map(t => h('li', {}, t))),
+  const ok = await modal(apk ? 'Mise à jour disponible' : 'Nouvelle version prête', h('.stack.maj', {}, h('.livraison', { html: image('mascotte', 'joie') + image('cadeau', 'rose', '#8c0a4c'), 'aria-hidden': 'true' }), h('p.badge.new', {}, 'Version ' + v.name), h('ul.news', {}, (v.news ?? []).map(t => h('li', {}, t))),
     apk ? h('p.small', {}, 'Le fichier se télécharge dans ton navigateur : ouvre-le pour l\'installer. Ta progression est conservée.') : null),
-  [{ label: 'Plus tard', value: false, kind: 'ghost' }, { label: apk ? 'Télécharger' : 'Mettre à jour', value: true }]);
+  [{ label: 'Plus tard', value: false, kind: 'ghost' }, { label: apk ? 'Télécharger' : 'Mettre à jour', value: true }], { enseigne: 'menthe', cadre: 'menthe' });
   if (!ok) { later = Date.now(); skipped = v.code; }
   else if (apk) location.href = `${SITE}croque-bonbons.apk?v=${v.code}`; else location.reload();
   return null;

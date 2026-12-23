@@ -1,10 +1,12 @@
-import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE, KEY, BALLOON, BUBBLE, isBlock } from './engine.js';
-import { COLORS, ICON, boss, goalIcon, pieceClass, shards, setPlace, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt, PLACES } from './art.js';
+import { Board, W, H, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE, KEY, BALLOON, BUBBLE, HEDGE, NUT, TIN, LAMP, GOLD, isBlock } from './engine.js';
+import { COLORS, ICON, boss, goalIcon, pieceClass, shards, setPlace, giantArt, lootArt, chestArt, trainArt, trackArt, flagArt, henArt, PLACES } from './art.js';
 import { $, h, ico, nf, toast, confirmBox, guard } from './ui.js';
-import { S, save, spend, stock } from './api.js';
+import { S, save, spend, stock, unsure } from './api.js';
 import { play } from './sound.js';
 import { raw, tr } from './i18n.js';
 import { Fx, RAINBOW } from './fx.js';
+import { autonome, cadrePlateau, fond, image, palette, peindre } from './royaume.js';
+import { CHAPTERS, chapterOf, sceneOf } from './world.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,7 +20,11 @@ const MERGE = 300; // les bonbons alignés tourbillonnent jusqu'au bonbon spéci
 const TWIN = 260; // le miroir répond un peu après
 const FUSE = 460; // deux bonbons spéciaux échangés fusionnent
 const special = p => p && (p.s || p.c === BOMB), charging = f => f.r > 4 ? NOVA : f.r > 2 ? MEGA : CHARGE;
-const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : p.c === CHOCO ? '#7d4327' : p.c === EGG ? '#fff1c9' : p.c === VASE ? COLORS[p.v] : p.c === KEY ? '#ffcf2e' : p.c === BALLOON ? '#ff5a3c' : p.c === BUBBLE ? '#8fdcff' : '#ffd98a');
+const colorOf = p => COLORS[p.c] ?? (p.c === CRATE ? '#d98a35' : p.c === CHOCO ? '#7d4327' : p.c === EGG ? '#fff1c9' : p.c === VASE ? COLORS[p.v] : p.c === KEY ? '#ffcf2e' : p.c === BALLOON ? '#ff5a3c' : ({ [BUBBLE]: '#8fdcff', [HEDGE]: '#8a5a42', [NUT]: '#c98d4e', [TIN]: '#9fc0de', [LAMP]: '#ff8a1e', [GOLD]: '#ffc31f' })[p.c] ?? '#ffd98a');
+
+const CASE = 42, MARGE = 11; // le cadre est dessiné pour des cases de 42, puis mis à l'échelle
+/** Chapitre dont on prend les couleurs : celui du niveau, sinon le premier du même lieu ; null hors de l'aventure. */
+const chapitreDe = o => { const n = +/^Niveau (\d+)$/.exec(o.title)?.[1], c = n ? chapterOf(n) : -1; if (CHAPTERS[c] && (!o.scene || sceneOf(c) === o.scene)) return c; const l = o.scene ? CHAPTERS.findIndex((_, i) => sceneOf(i) === o.scene) : -1; return l < 0 ? null : l; };
 
 /** Lance une partie. opts : { level, seed, title, boosters, lose(view) }. Résout { won, score } ou null si abandon. */
 export function playGame(opts) { return new Promise(done => { const g = new Game(opts, done); opts.onstart?.(g); }); }
@@ -29,28 +35,28 @@ class Game {
     setPlace(this.scene); this.b = new Board(o.level, o.seed ?? (Math.random() * 2 ** 32) >>> 0);
     this.els = new Map(); this.busy = false; this.sel = null; this.tool = null; this.cur = null;
     this.build();
-    // Glisser depuis le bord de l'écran ou presser « retour » ne fait rien pendant un niveau : seule la flèche en haut fait quitter.
+    // Glisser depuis le bord de l'écran ou presser « retour » ne fait rien pendant un niveau : seule la flèche en bas à gauche fait quitter.
     // iPhone, icône sur l'écran d'accueil : sans page précédente, le geste n'existe même pas.
     this.trap = !navigator.standalone; if (this.trap) history.pushState({ game: 1 }, '');
     this.onpop = () => { history.pushState({ game: 1 }, ''); };
     this.onedge = e => { const x = e.touches[0]?.clientX; if (e.cancelable && (x < 18 || x > innerWidth - 18) && !e.target.closest('button')) e.preventDefault(); };
     if (this.trap) addEventListener('popstate', this.onpop);
     $('#game').addEventListener('touchstart', this.onedge, { passive: false });
+    this.stats = { moved: 0, combos: 0 };
     this.finish = r => {
+      const b = this.b; this.onend?.({ won: !!r?.won, moved: this.stats.moved, crates: b.broken, made: { ...b.made }, collected: [...b.collected], combos: this.stats.combos });
       clearTimeout(this.hint); clearTimeout(this.rest); this.fx.stop(); this.dead = true;
-      removeEventListener('popstate', this.onpop); $('#game').removeEventListener('touchstart', this.onedge); $('#game').removeEventListener('click', this.onskip); if (this.trap) history.back();
+      removeEventListener('popstate', this.onpop); removeEventListener('resize', this.onsize); $('#game').removeEventListener('touchstart', this.onedge); $('#game').removeEventListener('click', this.onskip); if (this.trap) history.back();
       $('#game').hidden = true; $('#game').replaceChildren(); done(r);
     };
     this.sync(this.b.snapshot(), true); this.armHint(); this.b.cells.forEach(p => p && shards(pieceClass(p))); for (let c = 0; c < 6; c++) for (const s of ['', 'h', 'v', 'w', 'f']) if (c < this.level.colors) shards(`p-${c}${s}`); // images prêtes avant la première explosion
   }
   build() {
-    this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(ICON.starOff))))) : '';
+    this.gauge = this.stars ? h('.gauge', { role: 'img' }, h('.track', {}, h('i'), [6, 55, 96].map(x => h('span', { style: `left:${x}%` }, ico(image('etoile', false)))))) : '';
     this.movesEl = h('b'); this.scoreEl = h('b'); this.goalsEl = h('.goals');
     this.board = h(this.level.up ? '.board.up' : '.board', { tabindex: 0, role: 'application', 'aria-label': 'Plateau de bonbons. Flèches pour se déplacer, Entrée pour choisir, puis une flèche pour échanger.' });
-    this.stage = h('.stage', {}, this.board); this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas, this.stage);
+    this.cadre = h('.cadre'); this.stage = h('.stage', {}, this.board, this.cadre); this.canvas = h('canvas.fx'); this.fx = new Fx(this.canvas, this.stage);
     this.jellies = [];
-    for (let i = 0; i < W * H; i++) if (!this.b.wall[i]) this.board.append(h('.rim', { style: `--x:${i % W};--y:${(i / W) | 0}` })); // contour du plateau, sous toutes les cases
-    for (let i = 0; i < W * H; i++) if (!this.b.wall[i]) this.board.append(h('.cell', { style: `--x:${i % W};--y:${(i / W) | 0}` }));
     for (let i = 0; i < W * H; i++) {
       const at = `--x:${i % W};--y:${(i / W) | 0}`;
       this.jellies.push(this.board.appendChild(h('.jelly', { style: at })));
@@ -58,7 +64,7 @@ class Game {
     // Sous les bonbons : tapis, trésors, confiture. Par-dessus : portes et géants, qui prennent plusieurs cases.
     const box = (cls, i, w = 1, t = 1, html = '') => this.board.appendChild(h(cls, { style: `--x:${i % W};--y:${(i / W) | 0};--w:${w};--h:${t}`, html }));
     for (const [y, d] of this.level.belts ?? []) for (let x = 0; x < W; x++) this.board.insertBefore(h('.belt' + (d < 0 ? '.left' : ''), { style: `--x:${x};--y:${y}` }), this.jellies[0]);
-    this.loot = this.b.treasures.map((t, n) => { const el = box('.loot', t.i, t.w, t.h, lootArt(n, t.w, t.h)); this.board.insertBefore(el, this.jellies[0]); return el; });
+    this.loot = this.b.treasures.map((t, n) => { const el = box('.loot', t.i, t.w, t.h, lootArt(n, t.w, t.h)); this.board.insertBefore(el, this.jellies[0]); el.voile = box('.voile', t.i, t.w, t.h, lootArt(n, t.w, t.h, true)); return el; });
     for (const [y, d] of this.level.belts ?? []) this.board.append(h('.rail' + (d < 0 ? '.left' : ''), { style: `--y:${y}` }));
     this.jams = this.b.jam?.map((v, i) => box('.jam' + (v ? '.on' : ''), i));
     this.gateEls = this.b.gates.map(i => [i, box('.gate', i)]);
@@ -68,28 +74,61 @@ class Game {
       t.path.forEach((i, k) => { const d = j => j == null ? null : [j % W - i % W, ((j / W) | 0) - ((i / W) | 0)]; this.board.insertBefore(h('.track', { style: `--x:${i % W};--y:${(i / W) | 0}`, html: trackArt(d(t.path[k - 1]), d(t.path[k + 1])) }), this.jellies[0]); });
       const flag = box('.depot', t.path.at(-1), 1, 1, flagArt()), el = box('.train', 0, 1, 1, trainArt()); el.style.transform = pos(t.path[0] % W, (t.path[0] / W) | 0); el.append(h('b', {}, t.path.length - 1)); el.flag = flag; this.face(el, t.path, 0); return el;
     });
+    this.henEls = this.b.hens.map(g => { const el = box('.hen', g.i, g.w, g.h, henArt(g.k)); el.dataset.k = g.k; return el; });
+    this.fogEls = this.b.fogs.map(f => { // une nappe, et une seule étiquette au milieu : la couleur à récolter et le compte
+      const xs = f.cells.map(i => i % W), ys = f.cells.map(i => (i / W) | 0), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x + 1, t = Math.max(...ys) - y + 1;
+      const lab = box('.foglab', y * W + x, w, t), num = h('b', {}, f.n); lab.append(h('span', {}, ico(goalIcon('c' + f.c)), num)); return { cells: f.cells.map(i => box('.fog', i)), lab, num };
+    });
     if (this.level.mirror) this.board.append(h('.mirror'));
-    const mute = h('button.round', { 'aria-label': 'Son', html: S.mute ? ICON.mute : ICON.sound, onclick: () => { S.mute = !S.mute; save(); mute.innerHTML = S.mute ? ICON.mute : ICON.sound; play('tap'); } });
-    const tool = (k, label) => h('button.tool', { 'data-k': k, onclick: e => this.useTool(k, e.currentTarget) }, ico(ICON[k]), h('span', {}, label), h('span.cost'));
-    this.tools = h('.tools', {}, this.boosters ? [tool('hammer', 'Marteau'), tool('shuffle', 'Mélange')] : h('p', {}, this.note));
+    const mute = h('button.rond', { 'aria-label': 'Son', html: image(S.mute ? 'muet' : 'son'), onclick: () => { S.mute = !S.mute; save(); mute.innerHTML = image(S.mute ? 'muet' : 'son'); play('tap'); } });
+    const tool = (k, label, dessin, teinte) => h('button.tool.' + teinte, { 'data-k': k, onclick: e => this.useTool(k, e.currentTarget) }, h('span.face.rond.' + teinte, { html: image(dessin), 'aria-hidden': 'true' }), h('span.nom-outil', {}, label), h('span.cost.nb'));
+    this.tools = h('.tools', {}, this.boosters ? [tool('hammer', 'Marteau', 'marteau', 'rose'), tool('shuffle', 'Mélange', 'melange', 'miel')] : h('p', {}, this.note));
     this.count();
-    const root = $('#game'), P = PLACES[this.scene]; root.classList.toggle('themed', !!P); if (P) ['--sky', '--sky2', '--land', '--rim'].forEach((v, k) => root.style.setProperty(v, P[4 + k])); else root.removeAttribute('style');
+    const root = $('#game'), p = palette(chapitreDe(this)); root.removeAttribute('style');
     root.replaceChildren(
-      h('.hud', {}, h('button.round', { 'aria-label': 'Quitter la partie', html: ICON.back, onclick: () => this.quit() }), h('.card', {}, this.goalsEl, h('.stat.moves', {}, this.movesEl, h('span', {}, 'Coups'))), mute),
-      h('.bar', {}, h('h1', {}, this.title), this.gauge, h('.stat.points', { 'aria-label': 'Score', role: 'img' }, this.scoreEl)),
-      h('.bwrap', {}, this.level.boss ? (this.bossEl = h('.guard', {}, ico(boss(this.tier ?? 1)), h('.life', {}, h('i')))) : '', this.level.up ? h('p.upnote', {}, 'Monde à l\'envers : tout tombe vers le haut') : '', this.stage), this.tools);
+      h('.hud', {}, h('h1.titre', {}, this.title), h('.buts', {}, this.goalsEl), h('.stat.moves', {}, this.movesEl, h('span', {}, 'coups'))),
+      h('.bar', {}, h('.stat.points', { 'aria-label': 'Score', role: 'img' }, this.scoreEl), this.gauge),
+      h('.bwrap', {}, this.level.boss ? (this.bossEl = h('.guard', {}, ico(boss(this.tier ?? 1)), h('.life', {}, h('i')))) : '', this.level.up ? h('p.upnote', {}, 'Monde à l\'envers : tout tombe vers le haut') : '', this.stage),
+      this.dock = h('.dock', {}, h('button.rond.sortie', { 'aria-label': 'Quitter la partie', html: image('sortie'), onclick: () => this.quit() }), this.tools, mute));
     this.stage.append(this.canvas);
-    root.style.setProperty('--more', (this.level.boss ? (innerHeight < 740 ? 50 : 72) : 0) + (this.level.up ? 22 : 0) + 'px'); // place prise au-dessus du plateau
-    root.hidden = false;
+    const more = (this.level.boss ? (innerHeight < 740 ? 50 : innerWidth < 600 ? 72 : 56) : 0) + (this.level.up ? innerWidth < 600 ? 22 : 34 : 0); root.style.setProperty('--more', more + 'px'); // place prise au-dessus du plateau
+    const vide = (y, d) => { let n = 0; while (n < 4 && Array.from({ length: W }, (_, x) => this.b.wall[(y + n * d) * W + x]).every(Boolean)) n++; return n; }; this.creux = [vide(0, 1), vide(H - 1, -1)];
+    (this.onsize = () => { // tablette : les rangées vides du haut et du bas ne prennent pas de place, les cases en profitent
+      const large = innerWidth >= 600, [a, b] = large ? this.creux : [0, 0]; root.style.setProperty('--r0', a); root.style.setProperty('--r1', b);
+      root.classList.toggle('haut', !large && innerHeight - (innerWidth - 8) / 9 * 11 - more >= 250); })(); addEventListener('resize', this.onsize); // assez de hauteur pour les grands boutons ronds
+    root.hidden = false; this.decor(root, p);
     this.board.addEventListener('pointerdown', e => this.down(e));
     this.board.addEventListener('pointermove', e => this.move(e));
     for (const t of ['pointerup', 'pointercancel']) this.board.addEventListener(t, () => (this.drag = null));
     this.board.addEventListener('keydown', e => this.key(e));
   }
+  /** Paysage du chapitre, cadre en sucre d'orge qui suit la découpe du plateau, comptoir des outils et mascotte : des images préparées une seule fois. */
+  decor(root, p) {
+    const mur = i => this.b.wall[i], mask = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => !mur(y * W + x))), s = this.board.clientWidth / W || CASE, large = (innerWidth - W * s) / 2 * CASE / s > 8;
+    this.cadre.style.cssText = `--m:${MARGE / CASE};--hc:${(H * CASE + 2 * MARGE + 14) / CASE};background-image:url("data:image/svg+xml,${encodeURIComponent(autonome(cadrePlateau(mask, CASE, MARGE, large ? {} : { e: 1.3, w: 4.4, o: .7 })))}")`;
+    root.style.setProperty('--disque', fond('medaillon')); root.style.setProperty('--alerte', fond('medaillon', true)); root.style.background = `linear-gradient(${p.ciel.join()})`; this.paysage(root, p, s);
+    const d = this.dock.getBoundingClientRect(); this.dock.style.setProperty('--comptoir', fond('comptoir', Math.round((d.height + 26) * 390 / d.width)));
+    // Croquin s'assoit dans un coin découpé du plateau ; sans coin libre, il se tient sur le comptoir s'il y a la place
+    const assise = x => { let y = 0; while (y < H && mur(y * W + x)) y++; return y > +root.style.getPropertyValue('--r0') && y < 5 ? y : 0; }, x = assise(0) ? 0 : assise(W - 1) ? W - 1 : -1;
+    this.ami = h('.ami' + (x < 0 ? '.debout' : x ? '.droite' : ''), { 'aria-hidden': 'true', style: x < 0 ? '' : `--x:${x};--y:${assise(x)}`, html: image('mascotte', x < 0 ? 'salut' : 'assis') + image('mascotte', 'joie') }); if (x >= 0 || d.height > 108 || innerWidth >= 700) (x < 0 ? this.dock : this.stage).append(this.ami);
+  }
+  /** Le décor suit la mise en page : château posé dans la plus grande échancrure du haut du plateau, collines jusqu'au comptoir. */
+  paysage(root, p, s) {
+    const u = 844 / innerHeight, l = innerWidth * u, y = q => root.querySelector(q).getBoundingClientRect(), t0 = this.board.getBoundingClientRect().top, bar = y('.bar').bottom, [r0, r1] = this.creux, mur = Array.from({ length: W }, (_, x) => { let n = 0; while (n < H && this.b.wall[n * W + x]) n++; return n; });
+    let best = { v: 0 }; for (let a = 0; a < W; a++) for (let b = a; b < W; b++) { const n = Math.min(...mur.slice(a, b + 1)), e = (b - a + 1) * s, v = Math.min(e * .86, t0 + n * s - bar + 14, 190); if (b - a < 4 && (!a && mur[0] || b === W - 1 && !mur[0])) continue; const c = (a + b + 1) / 2 - W / 2; if (v - Math.abs(c) > best.v) best = { v: v - Math.abs(c), t: v, x: (innerWidth - W * s) / 2 + (a + b + 1) / 2 * s, y: t0 + n * s + 6 }; }
+    if (!(best.t > 62)) { const b = t0 + r0 * s + 14; best = { x: innerWidth / 2, y: b, t: Math.max(80, b - y('.hud').bottom - 2) }; }
+    const n = v => Math.round(v * u), haut = innerWidth > 800 ? 800 : innerWidth;
+    peindre(haut, Math.round(haut * innerHeight / innerWidth), 'fondPartie', p, Math.round(l), [n(y('.hud').bottom), n(t0 + r0 * s), n(t0 + (H - r1) * s)], { x: Math.round(best.x * u + 195 - l / 2), y: n(best.y), t: n(best.t) }).then(i => this.dead || (root.style.backgroundImage = `${i}, linear-gradient(${p.ciel.join()})`, root.style.backgroundSize = 'cover', root.style.backgroundPosition = '50% 0'));
+  }
+  /** Croquin se réjouit un instant, d'un petit bond. */
+  joie(ms = 1500) {
+    if (!this.ami || this.ending) return; clearTimeout(this.content); this.ami.classList.add('gai'); this.content = setTimeout(() => this.ending || this.ami.classList.remove('gai'), ms);
+    if (!calm.matches) this.ami.animate([{ translate: '0 0' }, { translate: '0 -16%', offset: 0.35 }, { translate: '0 0', offset: 0.7 }, { translate: '0 -5%', offset: 0.85 }, { translate: '0 0' }], { duration: 620, easing: 'ease-in-out' });
+  }
   /** Le train regarde du côté où il va. */
   face(el, path, k) { const d = path[k + 1] % W - path[k] % W; if (d) el.classList.toggle('left', d < 0); }
   /** Nombre d'outils restants sur chaque bouton. */
-  count() { this.tools.querySelectorAll('.tool').forEach(el => { const n = stock(el.dataset.k); el.lastChild.textContent = n ? 'x ' + n : tr('Aucun'); el.classList.toggle('none', !n); }); }
+  count() { this.tools.querySelectorAll('.tool').forEach(el => { const n = stock(el.dataset.k); el.lastChild.replaceChildren(...(n ? [h('i', {}, raw('x ')), String(n)] : [tr('Aucun')])); el.classList.toggle('none', !n); }); }
   cellAt(e) {
     const r = this.board.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H);
     return x < 0 || y < 0 || x >= W || y >= H ? null : y * W + x;
@@ -147,15 +186,16 @@ class Game {
       if (!isBlock(this.b.cells[a]) && !isBlock(this.b.cells[z])) { this.nudge(p, a, z); this.nudge(q, z, a); await wait(300); }
       this.busy = false; return this.armHint();
     }
-    p.style.zIndex = 1; // le bonbon déplacé passe au-dessus
+    this.stats.moved++; this.onmove?.(); p.style.zIndex = 1; // le bonbon déplacé passe au-dessus
     play('swap');
+    if (special(pa) && special(pz)) this.stats.combos++;
     if (special(pa) && special(pz) && !pa.k && !pz.k && !calm.matches) this.duo = { a, z, p, q, ca: colorOf(pa), cz: colorOf(pz), nova: pa.c === BOMB && pz.c === BOMB, mega: pa.s === 'w' && pz.s === 'w' };
     await this.run(steps); await this.check();
   }
   async useTool(k, btn) {
     if (this.busy) return;
     if (this.tool) { this.tool = null; this.board.classList.remove('aim'); return btn.classList.remove('on'); }
-    if (!stock(k)) return toast(`Plus de ${k === 'hammer' ? 'marteau' : 'mélange'}. Gagne-en dans l'aventure ou passe à la boutique.`);
+    if (!stock(k) && !unsure('spend', k)) return toast(`Plus de ${k === 'hammer' ? 'marteau' : 'mélange'}. Gagne-en dans l'aventure ou passe à la boutique.`);
     if (k === 'hammer') { this.tool = k; btn.classList.add('on'); this.board.classList.add('aim'); return toast('Touche la case à écraser.'); }
     this.busy = true;
     if (await guard(btn, async () => { await spend(k); this.count(); return true; })) await this.run(this.b.shuffle());
@@ -170,18 +210,20 @@ class Game {
     this.busy = false;
   }
   async quit() {
-    if (this.ending) return this.skip(); // la partie est finie : on ne peut plus la perdre
+    if (this.ending || this.b.won()) return this.skip(); // la partie est gagnée, même si la cascade n'est pas finie : on ne peut plus la perdre
     if (this.asking || this.dead) return;
     this.asking = true;
-    const ok = await confirmBox('Quitter la partie ?', this.quitText ?? 'Ta progression dans ce niveau sera perdue.', 'Quitter');
+    const ok = await confirmBox('Quitter la partie ?', (typeof this.quitText === 'function' ? this.quitText() : this.quitText) ?? 'Ta progression dans ce niveau sera perdue.', 'Quitter');
     this.asking = false;
-    if (ok && !this.dead) this.finish(null);
+    if (!ok || this.dead) return;
+    if (this.ending || this.b.won()) return this.skip(); // gagnée pendant que la question était posée
+    this.finish(null);
   }
   /** Partie terminée : un toucher n'importe où passe les animations. Le score est déjà acquis, il ne change pas. */
   end() {
-    this.ending = true;
+    this.joie(1e6); this.ending = true;
     this.tools.replaceChildren(h('p.skip', {}, 'Touche l\'écran pour passer'));
-    this.onskip = e => { if (!e.target.closest('.hud .round')) this.skip(); };
+    this.onskip = e => { if (!e.target.closest('.dock .rond')) this.skip(); };
     $('#game').addEventListener('click', this.onskip);
   }
   skip() { this.skipped = true; this.wake?.(); }
@@ -204,6 +246,7 @@ class Game {
     if (!b.goals().length) { this.end(); this.banner('Terminé !'); await this.pause(1000); if (!this.dead) this.finish({ won: true, score: b.score }); return; }
     play('lose'); await wait(400);
     if (this.dead) return;
+    this.asking = false; // la boîte qui suit remplace une éventuelle « Quitter la partie ? »
     if (await this.lose(this)) { b.extend(5); this.sync(b.snapshot()); this.busy = false; return this.armHint(); }
     if (!this.dead) this.finish({ won: false, score: b.score });
   }
@@ -215,7 +258,7 @@ class Game {
     for (const s of steps) {
       if (this.dead || this.skipped) return;
       if (this.duo && s.type === 'clear') { await this.merge(this.duo); this.duo = null; if (this.dead || this.skipped) return; }
-      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 230, shuffle: 660, convert: 480, spread: 380, flip: 430, attack: 520, belt: 380, rise: 440, walk: 480, hop: 430, tick: s.boom ? 700 : 120 }[s.type]);
+      const ms = s.type === 'clear' ? this.clear(s) : s.type === 'fall' ? this.fall(s) : (this.sync(s), { swap: 230, shuffle: 660, convert: 480, spread: 380, flip: 430, attack: 520, belt: 380, rise: 440, walk: 480, hop: 430, doze: 260, tick: s.boom ? 700 : 120 }[s.type]);
       if (s.type === 'shuffle') { this.banner('On mélange !'); play('shuffle'); }
       if (s.type === 'convert') play('make');
       if (s.type === 'spread') play('spread');
@@ -279,11 +322,20 @@ class Game {
       }, calm.matches ? 0 : ms);
     });
     if (s.trains) this.trainAt = [...s.trains];
+    s.hens?.forEach((k, n) => {
+      const el = this.henEls[n], o = this.b.hens[n]; if (+el.dataset.k === k && !s.laid) return; const hit = +el.dataset.k !== k; el.dataset.k = k; if (!hit) return;
+      const t = Math.min(...o.cells.flatMap(i => [i, ...this.b.sides(i)]).map(when)); setTimeout(() => { if (this.dead) return; el.innerHTML = henArt(k); play('crate', 0); if (!calm.matches) el.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-9%) rotate(-5deg)' }, { transform: 'translateY(0) rotate(4deg)' }, { transform: 'none' }], { duration: 360 }); }, t);
+    });
+    s.fogs?.forEach((left, n) => {
+      const f = this.fogEls[n]; if (!f) return; if (left) { if (f.num.textContent !== String(left)) { f.num.textContent = left; if (!calm.matches) f.num.animate([{ scale: 1 }, { scale: 1.35 }, { scale: 1 }], 260); } return; }
+      this.fogEls[n] = null; f.num.textContent = 0; play('make', 0.1, 2); setTimeout(() => f.lab.remove(), 260);
+      f.cells.forEach((el, k) => { const t = 200 + k * 14; if (!calm.matches) el.animate([{ opacity: 1, scale: 1, translate: '0 0' }, { opacity: 0, scale: 1.7, translate: '0 -70%' }], { duration: 460, delay: t, easing: 'ease-out', fill: 'both' }); setTimeout(() => el.remove(), calm.matches ? 0 : t + 460); });
+    });
     if (s.twin && !calm.matches) for (const i of s.twin) this.fx.bolt(i - i % W + W - 1 - i % W, i, '#9fe8ff', 0, TWIN); // le miroir renvoie l'alignement
     if (s.twin) play('miroir');
     if (s.open && this.gateEls.length && s.open.includes(this.gateEls[0][0])) { this.gateEls.forEach(([i, el], n) => { if (!calm.matches) { el.firstChild; el.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: '1 0' }], { duration: 360, delay: 160 + n * 12, easing: 'ease-in', fill: 'forwards' }); } setTimeout(() => el.remove(), 540 + n * 12); }); this.gateEls = []; this.banner('Ouvert !'); play('make', 0.15, 2); }
     for (const n of s.found ?? []) if (this.loot[n]) {
-      const el = this.loot[n]; this.loot[n] = null; el.classList.add('won'); play('coin');
+      const el = this.loot[n]; this.loot[n] = null; el.voile.remove(); el.classList.add('won'); play('coin');
       const goal = this.goalEls?.[s.goals.findIndex(g => g.k === 'treasures')]?.firstChild, a = el.getBoundingClientRect(), z = goal?.getBoundingClientRect();
       setTimeout(() => el.remove(), 1000); if (calm.matches || !z) continue;
       const base = getComputedStyle(el).transform, to = `translate(${z.left + z.width / 2 - a.left - a.width / 2}px,${z.top + z.height / 2 - a.top - a.height / 2}px)`; this.stage.append(el);
@@ -322,10 +374,10 @@ class Game {
     s.goals.forEach((g, n) => {
       if (g.have <= (this.haves?.[n] ?? 0)) return;
       const gone = i => this.shown[i] && this.shown[i].id !== s.cells[i]?.id, made = s.made.map(m => m.at);
-      const ok = g.k === 'boss' ? s.fx.map(f => f.i) : g.k[0] === 's' ? made : this.shown.flatMap((p, i) => p && (g.k === 'jelly' ? s.jelly[i] < this.jellyShown[i] : g.k === 'cages' ? p.k && (gone(i) || !s.cells[i].k) : g.k === 'jam' ? s.jam[i] && !this.jams[i].classList.contains('on') : g.k === 'flies' ? p.b && gone(i) : gone(i) && (/^c\d$/.test(g.k) ? p.c === +g.k[1] : p.c === { crates: CRATE, choco: CHOCO, eggs: EGG, cherries: CHERRY, vases: VASE, keys: KEY, balloons: BALLOON, bubbles: BUBBLE }[g.k])) ? [i] : []);
+      const ok = g.k === 'boss' ? s.fx.map(f => f.i) : g.k[0] === 's' ? made : this.shown.flatMap((p, i) => p && (g.k === 'jelly' ? s.jelly[i] < this.jellyShown[i] : g.k === 'cages' ? p.k && (gone(i) || !s.cells[i].k) : g.k === 'jam' ? s.jam[i] && !this.jams[i].classList.contains('on') : g.k === 'flies' ? p.b && gone(i) : gone(i) && (/^c\d$/.test(g.k) ? p.c === +g.k[1] : p.c === { crates: CRATE, choco: CHOCO, eggs: EGG, cherries: CHERRY, vases: VASE, keys: KEY, balloons: BALLOON, bubbles: BUBBLE, hedgehogs: HEDGE, nuts: NUT, tins: TIN, lamps: LAMP, golden: GOLD }[g.k])) ? [i] : []);
       const el = g.k === 'boss' ? this.bossEl.firstChild : this.goalEls[n].firstChild;
       ok.slice(0, 6).forEach((i, m) => {
-        const t = when(i) + 120 + m * 55, p = this.shown[i]; this.fx.orb(i, el, g.k === 'jelly' ? '#ff9cc3' : p ? colorOf(p) : '#ffd45a', t, 620);
+        const t = when(i) + 120 + m * 55, p = this.shown[i]; this.fx.orb(i, el, g.k === 'jelly' ? '#7fe9f5' : p ? colorOf(p) : '#ffd45a', t, 620);
         if (g.k !== 'boss') el.animate([{ transform: 'none' }, { transform: 'scale(1.4) rotate(-8deg)', offset: 0.35 }, { transform: 'none' }], { duration: 260, delay: t + 600, easing: 'ease-out' });
       });
     });
@@ -349,14 +401,14 @@ class Game {
     this.els.set(p.id, el); this.board.append(el);
     return el;
   }
-  skin(el, p) { const c = pieceClass(p), i = el.firstChild; if (p.t != null) i.dataset.t = p.t; if (i.className !== c) { i.className = c; return true; } }
+  skin(el, p) { const c = pieceClass(p), i = el.firstChild; if (p.t != null || p.o) i.dataset.t = p.o ? p.o : p.t; if (i.className !== c) { i.className = c; return true; } }
   /** Aligne l'affichage sur un état du moteur (échange, mélange, début de partie). */
   sync(s, first) {
     s.cells.forEach((p, i) => {
       if (!p) return;
       const y = (i / W) | 0, el = this.els.get(p.id) ?? this.spawn(p, i, first ? (this.level.up ? y + H : y - H) : y);
       el.classList.remove('hinted');
-      if (this.skin(el, p) && (s.type === 'convert' || s.type === 'spread' || s.type === 'flip' || s.type === 'attack')) this.grow(el);
+      if (this.skin(el, p) && (s.type === 'convert' || s.type === 'spread' || s.type === 'flip' || s.type === 'attack' || s.type === 'doze')) this.grow(el);
       if (s.type === 'belt' && Math.abs(el.dataset.i % W - i % W) > 1) el.style.transform = pos(i % W ? W : -1, y); // sort d'un côté, revient de l'autre
       if (first) this.drop(el, i, H, (this.level.up ? y + 1 : H - y) * 28 + (i % W) * 14); else this.place(el, i, s.type === 'shuffle' ? 560 : 220);
     });
@@ -450,6 +502,7 @@ class Game {
         if (calm.matches || !special(p)) this.grow(born, t); else { this.hatch(born, t); this.fx.birth(i, p.c === BOMB ? 'b' : p.s, p.c === BOMB ? '#ffb3f2' : colorOf(p), m && !s.fx.length ? m.cells : [], t); }
         play('make', calm.matches ? 0 : t / 1000, p.c === BOMB ? 2 : 1); end = Math.max(end, calm.matches ? 400 : t + 430); continue;
       }
+      if (s.laid?.includes(i)) { const t = 300 + when(s.at); setTimeout(() => this.dead || this.skin(el, p), t); this.hatch(el, t); play('make', t / 1000); end = Math.max(end, t + 430); continue; } // la poule a pondu ici
       if (s.thrown?.includes(i)) { const t = 260 + when(i); setTimeout(() => this.dead || this.skin(el, p), t); this.hatch(el, t); this.fx.birth(i, p.s, colorOf(p), [], t); play('make', t / 1000); end = Math.max(end, t + 430); continue; } // cadeau du géant
       if (+el.dataset.i !== i) this.place(el, i, 300, when(i)); // le train est passé : ce bonbon se retrouve derrière lui
       if (p.c === BALLOON && pieceClass(p) !== el.firstChild.className) { // un coup de pompe
@@ -467,7 +520,7 @@ class Game {
     const shake = this.effects(s, starts, k);
     this.fused?.forEach(([el, anim]) => { if (el.isConnected && !el.classList.contains('gone')) anim.cancel(); }); this.fused = null;
     if (s.cherry) play('cherry'); else if (s.removed) play('pop', s.mult, s.removed);
-    if (s.mult === 4) this.banner('Délicieux !');
+    if (s.mult === 4) { this.banner('Délicieux !'); this.joie(); }
     if (s.mult === 6) this.banner('Divin !');
     if (s.gain) {
       const x = Math.min(W - 1, Math.max(1, s.at % W + 0.5)), el = h('.gain', { style: `left:${x / W * 100}%;top:${((s.at / W) | 0) / H * 100}%` }, '+' + nf(s.gain));
@@ -496,7 +549,7 @@ class Game {
         });
       }
     });
-    if (shake && !calm.matches) this.board.animate([[0, 0], [-0.3, 1], [0.8, -0.8], [-0.7, 0.5], [0.45, -0.35], [-0.25, 0.2], [0.1, -0.1], [0, 0]].map(([x, y]) => ({ transform: `translate(${x * shake * 5}px,${y * shake * 5}px) rotate(${x * shake * 0.45}deg) scale(${1 + y * shake * 0.018})` })), { duration: 520, delay: quake, easing: 'ease-out' });
+    if (shake && !calm.matches) for (const el of [this.board, this.cadre]) el.animate([[0, 0], [-0.3, 1], [0.8, -0.8], [-0.7, 0.5], [0.45, -0.35], [-0.25, 0.2], [0.1, -0.1], [0, 0]].map(([x, y]) => ({ transform: `translate(${x * shake * 5}px,${y * shake * 5}px) rotate(${x * shake * 0.45}deg) scale(${1 + y * shake * 0.018})` })), { duration: 520, delay: quake, easing: 'ease-out' });
     return shake;
   }
   /** Visé par la foudre : le bonbon tremble jusqu'à l'impact. */
@@ -529,7 +582,7 @@ class Game {
     this.scoreEl.textContent = nf(s.score);
     if (this.stars) this.fillGauge(s.score, s.goals.every(g => g.have >= g.need));
     if (!this.goalEls) {
-      this.goalEls = s.goals.map(g => this.goalsEl.appendChild(h('.goal', {}, ico(g.k === 'boss' ? boss(this.tier ?? 1) : goalIcon(g.k, this.scene)), h('b'))));
+      this.goalsEl.classList.toggle('peu', s.goals.length < 4); this.goalsEl.classList.toggle('duo', s.goals.length > 0 && s.goals.length < 3); this.goalsEl.style.setProperty('--n', s.goals.length || 1); this.goalEls = s.goals.map(g => this.goalsEl.appendChild(h('.goal', {}, ico(g.k === 'boss' ? boss(this.tier ?? 1) : goalIcon(g.k, this.scene)), h('b'))));
       if (!s.goals.length) this.goalsEl.append(h('p', {}, 'Fais le plus gros score !'));
     }
     if (this.bossEl) {
@@ -539,7 +592,7 @@ class Game {
     }
     s.goals.forEach((g, i) => {
       const left = g.need - g.have;
-      this.goalEls[i].lastChild.textContent = left ? nf(left) : 'OK'; this.goalEls[i].classList.toggle('ok', !left);
+      this.goalEls[i].lastChild.textContent = left ? nf(left) : 'OK'; if (!left && !this.goalEls[i].classList.contains('ok')) this.joie(); this.goalEls[i].classList.toggle('ok', !left);
     });
   }
   /** Jauge d'étoiles : la première vient avec la victoire, les deux autres avec le score. */
@@ -552,7 +605,7 @@ class Game {
     [won, lit > 1, lit > 2].forEach((ok, i) => {
       const el = bar.children[i + 1];
       if (!ok || el.classList.contains('on')) return;
-      el.classList.add('on'); el.firstChild.innerHTML = ICON.star; play('star', 0);
+      el.classList.add('on'); el.firstChild.innerHTML = image('etoile', true); play('star', 0);
       if (!calm.matches) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.9) rotate(-18deg)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
     });
   }

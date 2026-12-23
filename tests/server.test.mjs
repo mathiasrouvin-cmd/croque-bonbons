@@ -30,17 +30,18 @@ test('les tables et fonctions internes sont inaccessibles au public', async () =
 test('progression : verrou, étoiles, pièces, bonus', async () => {
   await fails(call('submit_level', 'Alice', { p_level: 2, p_score: 5000 }), /verrouillé/);
   let me = await call('submit_level', 'Alice', { p_level: 1, p_score: 300000 });
-  assert.equal(me.progress[1].stars, 3); assert.equal(me.coins, 260);
+  assert.equal(me.progress[1].stars, 3); assert.equal(me.coins, 230);
   me = await call('submit_level', 'Alice', { p_level: 1, p_score: 10 });
-  assert.equal(me.progress[1].stars, 3); assert.equal(me.coins, 260);
+  assert.equal(me.progress[1].stars, 3); assert.equal(me.coins, 230);
   await fails(call('spend', 'Alice', { p_item: 'hammer' }), /Plus de marteau/);
   await fails(call('buy', 'Alice', { p_item: 'hammer' }), /Pas assez/);
   await fails(call('buy', 'Alice', { p_item: 'moves' }), /inconnu/);
-  me = await call('buy', 'Alice', { p_item: 'shuffle' }); assert.equal(me.coins, 60); assert.equal(me.shuffle, 1);
-  me = await call('spend', 'Alice', { p_item: 'shuffle' }); assert.equal(me.coins, 60); assert.equal(me.shuffle, 0);
+  await db.query('update game.users set coins = 260 where lower(name) = $1', ['alice']);
+  me = await call('buy', 'Alice', { p_item: 'shuffle2' }); assert.equal(me.coins, 10); assert.equal(me.shuffle, 1);
+  me = await call('spend', 'Alice', { p_item: 'shuffle' }); assert.equal(me.coins, 10); assert.equal(me.shuffle, 0);
   await fails(call('spend', 'Alice', { p_item: 'shuffle' }), /Plus de mélange/);
   await db.query('update game.users set coins = 200 where lower(name) = $1', ['alice']);
-  assert.equal((await call('gift', 'Alice')).coins, 250);
+  assert.equal((await call('gift', 'Alice')).coins, 230);
   await fails(call('gift', 'Alice'), /déjà/);
 });
 test('guilde : création, adhésion, rôles', async () => {
@@ -73,7 +74,7 @@ test('raid : quota, dégâts partagés, boss vaincu, coffre unique', async () =>
   assert.equal((await atk('Bob', 45000)).defeated, true);
   const g = await call('guild_get', 'Alice');
   assert.equal(g.raid.tier, 2); assert.equal(g.raid.hp, 90000); assert.equal(g.raid.left, 2);
-  assert.equal((await call('raid_claim', 'Alice', { p_raid: g.chests[0].raid })).coins, 350);
+  assert.equal((await call('raid_claim', 'Alice', { p_raid: g.chests[0].raid })).coins, 330);
   await fails(call('raid_claim', 'Alice', { p_raid: g.chests[0].raid }), /déjà/);
   await fails(call('raid_claim', 'Chloe', { p_raid: g.chests[0].raid }), /Aucun/);
   await atk('Alice', 1000); await atk('Alice', 1000);

@@ -13,11 +13,14 @@ const trajet = pts => { const out = [pts[0][1] * W + pts[0][0]]; for (let k = 1;
 export function compile(d) {
   const read = (g, name, ok) => { if (!g) return Array.from({ length: H }, () => Array(W).fill('.')); if (g.length !== H || g.some(r => r.length !== W)) throw new Error(`${name} : il faut ${H} lignes de ${W} caractères`); g.forEach((r, y) => [...r].forEach((c, x) => { if (!ok.includes(c)) throw new Error(`${name} : caractère « ${c} » inconnu ligne ${y + 1}, colonne ${x + 1}`); })); return g.map(r => [...r]); };
   if (!d.plan) throw new Error('plan manquant');
-  const p = read(d.plan, 'plan', ' _123XEFKabcdeGOoU'), s = read(d.sur, 'sur', '.kKbmt'), f = read(d.fond, 'fond', '.jJc'), L = { colors: d.couleurs, moves: d.coups, goals: d.buts };
+  const p = read(d.plan, 'plan', ' _123XEFKabcdeGOoUhHNTIL'), s = read(d.sur, 'sur', '.kKbmt'), f = read(d.fond, 'fond', '.jJc'), L = { colors: d.couleurs, moves: d.coups, goals: d.buts };
   if (p.flat().includes(' ')) L.mask = p.map(r => r.map(c => (c === ' ' ? '.' : '#')).join(''));
   const put = (k, v) => { if (v) L[k] = v; };
   put('crates', num(p, c => +c || 0)); put('choco', num(p, c => +(c === 'X'))); put('eggs', num(p, c => 'EF'.indexOf(c) + 1)); put('keys', num(p, c => +(c === 'K'))); put('gates', num(p, c => +(c === 'G'))); put('vases', num(p, c => 'abcde'.indexOf(c) + 1));
   put('balloons', num(p, c => (c === 'O' ? 3 : c === 'o' ? 2 : 0))); put('bubbles', num(p, c => +(c === 'U')));
+  put('hedgehogs', num(p, c => 'hH'.indexOf(c) + 1)); put('nuts', num(p, c => +(c === 'N'))); put('tins', num(p, c => 'TI'.indexOf(c) + 1)); put('lamps', num(p, c => +(c === 'L')));
+  if (d.brume) { const z = read(d.brume.zone, 'brume', '.123'); L.fogs = d.brume.compte.map(([c, n], k) => { const cells = z.flatMap((r, y) => r.flatMap((v, x) => (+v === k + 1 ? [y * W + x] : []))); if (!cells.length) throw new Error(`brume : aucune case ${k + 1} dans la zone`); return [c, n, cells]; }); }
+  if (d.poules) L.hens = d.poules.map(([x, y]) => [y * W + x, 2, 2]);
   put('cages', num(s, c => 'kK'.indexOf(c) + 1)); put('flies', num(s, c => +(c === 'b'))); put('cham', num(s, c => +(c === 'm'))); put('timers', num(s, c => +(c === 't')));
   put('jelly', num(f, c => 'jJ'.indexOf(c) + 1)); put('jam', num(f, c => +(c === 'c')));
   const at = ([x, y, ...r]) => [y * W + x, ...r];

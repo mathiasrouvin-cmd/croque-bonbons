@@ -46,8 +46,8 @@ async function member() {
 }
 async function english() {
   const pr = Object.fromEntries(Array.from({ length: 119 }, (_, i) => [i + 1, { stars: 2, score: 5 }]));
-  const p = await page({ guest: { coins: 100, gift: null, hammer: 1, shuffle: 0, progress: pr } }); await p.goto(url); await nav(p, 5);
-  await p.getByRole('button', { name: 'Langue' }).click(); await p.getByRole('button', { name: 'English' }).click(); await p.locator('#nav').getByText('Settings').waitFor(); await nav(p, 5); await shot(p, 'anglais');
+  const p = await page({ auto: new Date().toISOString().slice(0, 10), guest: { coins: 100, gift: null, hammer: 1, shuffle: 0, progress: pr } }); await p.goto(url); await nav(p, 5);
+  await p.getByRole('button', { name: 'Langue' }).click(); await p.getByRole('button', { name: 'English' }).click(); await p.locator('#nav').getByRole('button', { name: 'Settings' }).waitFor(); await nav(p, 5); await shot(p, 'anglais');
   for (const i of [1, 2, 3, 4, 5, 0]) { await nav(p, i); await p.waitForTimeout(250); }
   await p.click('.node.now'); await shot(p, 'anglais-niveau'); await p.getByRole('button', { name: 'Play' }).click(); await p.waitForTimeout(500); await shot(p, 'anglais-partie'); await p.locator('[data-k=shuffle]').click(); await p.getByRole('button', { name: 'Leave the game' }).click(); await p.locator('.mbtns').getByText('Leave').click();
   const m = new Set(await p.evaluate(() => [...missing]));
@@ -56,7 +56,7 @@ async function english() {
   await p.getByRole('heading', { name: 'Jouer' }).waitFor(); await p.getByText('Niveau 5').first().waitFor(); // textes des joueurs jamais traduits
   await p.getByRole('button', { name: 'Guild options' }).click(); await p.getByRole('button', { name: 'Close' }).click(); await nav(p, 3); await p.waitForTimeout(300); await nav(p, 4); await p.waitForTimeout(200);
   // Textes de tous les niveaux et de tous les refus du serveur
-  const sql = (await Promise.all(['001_init', '003_google', '004_google_direct', '006_progression', '009_boutique'].map(f => readFile(new URL(`../supabase/migrations/${f}.sql`, import.meta.url), 'utf8')))).join();
+  const sql = (await Promise.all(['001_init', '003_google', '004_google_direct', '006_progression', '009_boutique', '022_economie'].map(f => readFile(new URL(`../supabase/migrations/${f}.sql`, import.meta.url), 'utf8')))).join();
   const texts = [...sql.matchAll(/(?:exception|'error',) '((?:[^']|'')+)'/g)].map(x => x[1].replaceAll("''", "'")).filter(x => x !== 'SESSION');
   const late = await p.evaluate(async t => { const { tr } = await import('./i18n.js'), w = await import('./world.js'); missing.clear?.call; [...t, ...Object.values(w.TIPS), ...w.HARD, ...Object.values((await import('./tuto.js')).LESSONS).map(l => l.title)].forEach(tr); return [...missing]; }, texts);
   late.forEach(x => m.add(x)); const { CHAPTERS } = await import('../public/world.js'), { BOSSES } = await import('../public/art.js');

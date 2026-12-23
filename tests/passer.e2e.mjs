@@ -34,14 +34,14 @@ async function play(how) {
     for (let a = null, b; !(await p.locator('.skip').count()) && (b = await calm()) !== a; a = b) await p.waitForTimeout(450);
   }
   if (!(await p.locator('.skip').count()) && await open()) { await p.close(); return play(how); } // le robot joue sans regarder l'objectif : il perd parfois, on refait une partie
-  await p.locator('.skip').waitFor(); const t = Date.now(), shown = +(await p.locator('.points b').innerText()).replace(/\D/g, '');
+  await p.locator('.skip').waitFor(); const t = Date.now(), [shown, reste] = await p.evaluate(() => ['.points b', '.moves b'].map(q => +document.querySelector(q).textContent.replace(/\D/g, '')));
   if (out) await p.screenshot({ path: `${out}/${how}.png` });
   if (how === 'toucher') { const { x, y, width } = await p.locator('.board').boundingBox(); await p.mouse.dblclick(x + width / 2, y + width * .8); }
   if (how === 'retour') await p.getByRole('button', { name: 'Quitter la partie' }).click();
   await p.locator('#modal .bigscore').waitFor(); const ms = Date.now() - t; await p.waitForTimeout(500);
   assert.ok(await p.locator('#modal .bigscore').isVisible(), 'la boîte de résultat reste ouverte');
   const { score, stars } = await p.evaluate(() => JSON.parse(localStorage.getItem('croque-bonbons')).guest.progress[1]);
-  assert.equal(+(await p.locator('.bigscore').innerText()).replace(/\D/g, ''), score); assert.ok(score > shown, 'prime des coups restants comptée');
+  assert.equal(+(await p.locator('.bigscore').innerText()).replace(/\D/g, ''), score); assert.ok(reste ? score > shown : score >= shown, 'prime des coups restants comptée'); // gagné au tout dernier coup : pas de prime
   return { how, ms, shown, score, stars };
 }
 const r = await Promise.all(['attendre', 'toucher', 'retour'].map(play)); console.log(r);
@@ -60,7 +60,7 @@ assert.ok(r[1].ms < 900 && r[2].ms < 900 && r[0].ms > 1500 && r[0].ms < 13000, '
   const p = await (await br.newContext({ viewport: { width: 360, height: 640 } })).newPage(), url = `http://localhost:${srv.address().port}/`; p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
   const go = () => p.locator('.node.now').dispatchEvent('click'), got = p.getByRole('button', { name: 'J\'ai compris' }), title = () => p.locator('#modal h2').innerText();
   await p.goto(url); await go(); await p.locator('.demo .piece').first().waitFor(); assert.equal(await title(), 'Aligner 3 bonbons');
-  assert.ok(await p.locator('#modal').evaluate(d => d.scrollHeight <= d.clientHeight + 1), 'le tuto tient sur un petit écran');
+  assert.ok(await p.locator('#modal').evaluate(d => [d, d.querySelector('.mbody')].every(e => e.scrollHeight <= e.clientHeight + 1)), 'le tuto tient sur un petit écran');
   await p.waitForTimeout(300); await got.click(); await p.getByText('Niveau 1', { exact: true }).waitFor(); await p.waitForTimeout(300); await p.getByRole('button', { name: 'Fermer' }).click();
   await go(); await p.getByRole('button', { name: 'Jouer', exact: true }).waitFor(); assert.equal(await p.locator('.demo').count(), 0, 'montré une seule fois');
   await p.waitForTimeout(300); await p.getByRole('button', { name: 'Revoir' }).click(); await p.locator('.demo').waitFor();

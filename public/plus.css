@@ -1,0 +1,47 @@
+/* Vies, bonus de départ, événements, album et écrans d'avant et d'après niveau. Chargé après style.css. */
+/* Boutons au bas de la carte */
+.shelf{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;justify-content:center;padding:8px;background:#fff;border-top:3px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -4px 14px #43122a26}
+.shelf button{position:relative;flex:1 1 0;max-width:150px;min-height:78px;display:grid;justify-items:center;align-content:center;gap:1px;border:0;border-radius:14px;background:#ffeef4;padding:5px 2px;color:var(--ink);line-height:1.15}.shelf button:active{background:#ffd3e1}
+.shelf .ico{width:36px;height:36px}.shelf b{font-size:clamp(16px,4.4vw,17px)}.shelf span:not(.ico){font-size:16px;color:var(--soft);white-space:nowrap}
+.shelf i{position:absolute;right:4px;top:3px;min-width:28px;height:28px;padding:0 6px;display:grid;place-items:center;border-radius:99px;background:var(--berry);border:2px solid #fff;color:#fff;font:400 18px/1 Lilita,sans-serif}
+.shelf button:only-child{max-width:none;min-height:56px;grid-auto-flow:column;gap:10px;align-items:center;justify-content:center}.shelf button:only-child b{font-size:19px}
+/* Images d'outils */
+.pic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:var(--mint);color:#fff;font-size:24px}.pic .ico svg{overflow:visible}
+.pic-coin,.pic-boule,.pic-duo{background:none}.pic-coin .ico,.pic-boule .ico{width:100%;height:100%}.pic-duo{position:relative}.pic-duo .ico{position:absolute;width:66%;height:66%;left:0;top:0}.pic-duo .ico+.ico{left:auto;top:auto;right:0;bottom:0}
+.shop .pic-boule,.shop .pic-duo{background:#ffe3ee}.shop .pic-boule .ico{width:82%;height:82%}.shop .pic-duo .ico{width:58%;height:58%;left:4px;top:4px}.shop .pic-duo .ico+.ico{right:4px;bottom:4px;left:auto;top:auto}
+.shop .free,.shop .item p{font-size:16px}.shop .own{font-size:18px}.shop .btn{min-height:52px;font-size:20px}.shop .btn:disabled{opacity:1;color:var(--ink)}
+.streak .pic{width:36px;height:36px;font-size:20px}
+.prizes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px}.prize{display:inline-flex;align-items:center;gap:5px}.prize b{font-size:20px}.prize .pic{width:32px;height:32px;border-radius:9px;font-size:19px}
+.tick{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:6px;border-radius:50%;background:var(--mint);color:#fff}.tick svg{display:block;width:100%}
+/* Avant le niveau */
+.sheet{background:#fff;border-radius:18px;padding:12px;display:grid;gap:10px}.sheet .goallist{padding:0;background:none}.goallist li{justify-content:flex-start;text-align:left;font-size:18px;line-height:1.2}.goallist .ico{font-size:28px}
+.nmoves{padding-top:10px;border-top:2px solid var(--line)}.nmoves b{font:400 24px/1 Lilita,sans-serif;color:var(--berry)}
+.boosts{display:flex;gap:10px}.boost{position:relative;flex:1;display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;text-align:left;min-height:72px;padding:8px 10px;border:3px solid var(--soft);border-radius:18px;background:#fff;color:var(--ink);line-height:1.1}
+.boost .pic{grid-row:1/3}.boost b{font-size:17px;align-self:end}.boost .have{font-size:17px;font-weight:900;color:var(--soft);align-self:start}.boost .box{position:absolute;right:-7px;top:-9px;width:32px;height:32px;padding:4px;border:3px solid var(--soft);border-radius:10px;background:#fff;color:#0000}.boost .box svg{display:block}
+.boost[aria-checked=true]{border-color:var(--mint);background:#d3f3ea}.boost[aria-checked=true] .box{background:var(--mint);border-color:var(--mint);color:#fff}
+.boost .plus{justify-self:start;display:grid;place-items:center;width:32px;height:28px;border-radius:9px;background:var(--mint);color:#fff;font:400 24px/1 Lilita,sans-serif}.boost.none .pic{filter:grayscale(.7);opacity:.75}
+.serie{display:grid;gap:7px}.serie .pips{display:flex;align-items:center;justify-content:center;gap:7px}.serie i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#e8d3c3}.serie i.on{background:var(--mint)}
+.serie i:has(.ico){width:34px;height:34px;background:#f3e3d3}.serie i.on:has(.ico){background:var(--mint)}.serie .ico{width:25px;height:25px}.serie i:not(.on) .ico{filter:grayscale(.8);opacity:.6}.serie p{font-size:16px}
+@media(max-width:380px){.boosts{gap:8px}.boost{padding:6px;gap:0 6px}.boost .pic{width:38px;height:38px}.boost b{font-size:16px}}
+/* Après le niveau */
+.wins{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.win{display:inline-flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 14px 6px 8px;animation:pop .4s .5s backwards}.win b{font:400 25px/1 Lilita,sans-serif;min-width:1.2em;text-align:left}.win>.ico{width:38px;height:38px}.win .pic{width:38px;height:38px;font-size:22px}
+.result .mission,.result .wins{width:100%}.souv{display:flex;align-items:center;gap:10px}.souv .ico{width:52px;height:52px}
+.goallist.missing{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px}.missing .ico{font-size:34px}.missing b{font:400 23px/1 Lilita,sans-serif}.missing li{white-space:nowrap}
+.purse{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900}
+.hearts{display:flex;justify-content:center;gap:4px}.hearts .ico{width:44px;height:44px}.lostlife{display:grid;gap:4px}
+.lifebox .count,.sum .count{font:400 46px/1 Lilita,sans-serif;color:var(--berry);font-variant-numeric:tabular-nums}
+/* Événements */
+.feast{display:grid;gap:12px}.ends{color:var(--soft)}.ends b{color:var(--ink)}.big{width:96px;height:96px}.intro{justify-items:center}.intro .big{width:130px;height:130px}.intro p{font-size:19px;line-height:1.35}
+.got{display:grid;gap:8px;justify-items:center;background:var(--lemon);border-radius:16px;padding:12px;animation:pop .35s}
+.mission{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;text-align:left}.mission .mpic{width:40px;height:40px;color:var(--berry)}.mission strong{font-size:17px;line-height:1.2}.mission .grow{gap:6px}.mission.ok{border-color:var(--mint);background:#e9faf5}
+.pbar{position:relative;height:26px;border-radius:99px;background:#f0dccb;overflow:hidden}.pbar i{position:absolute;inset:0;background:#ffc62b;transform-origin:0 50%}.ok .pbar i{background:#6fdcc3}.pbar b{position:relative;display:block;text-align:center;font-size:17px;line-height:26px;color:var(--ink)}
+.tiers{display:grid;gap:6px}.tier{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:5px 12px;background:#fff;border:2px solid var(--line);border-radius:14px}.tier strong{display:flex;align-items:center;gap:6px;font-size:20px;text-align:left}.tier strong .ico{width:28px;height:28px}.tier.won{background:#fff0bd;border-color:#e0a800}.tier.done{background:#e9faf5;border-color:#a9dccd}.tier.all strong{font-size:18px}
+.sum{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
+.stairs{display:grid;grid-template-columns:repeat(8,1fr);align-items:end;gap:0;padding:8px 8px 0;background:linear-gradient(#bfe6fb,#eef9ff);border-radius:18px;overflow:hidden}.stair{display:grid;justify-items:center}.stair .ico{width:min(38px,10vw);height:min(38px,10vw);margin-bottom:-2px}.stair b{width:100%;height:calc(30px + var(--k)*15px);padding-top:4px;background:#ff8fb8;border-top:5px solid #fff;font:400 20px/1.1 Lilita,sans-serif;color:var(--ink)}.stair:first-child b{background:#8fcf6b;border-color:#c7eeab}.stair.on b{background:#4cc9ae}
+/* Calendrier */
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.day{display:grid;gap:6px;justify-items:center;align-content:center;min-height:86px;padding:8px 4px;background:#fff;border:3px solid var(--line);border-radius:16px}.day strong{font-size:16px}.day .prizes{justify-content:center}.day:last-child{grid-column:1/-1;min-height:74px}.day.now{background:var(--lemon);border-color:var(--ink)}.day.done{background:#e9faf5;border-color:#a9dccd}
+/* Album */
+.album{display:grid;grid-template-columns:1fr 1fr;gap:10px}.souvenir{display:grid;justify-items:center;align-content:center;gap:4px;min-height:158px;padding:10px 6px;background:#fff;border:2px solid #e0a800;border-radius:16px;box-shadow:inset 0 0 0 4px #fff3c4}.souvenir .ico{width:76px;height:76px}.souvenir b{font-size:17px;line-height:1.15}.souvenir span:last-child{font-size:16px;color:var(--soft)}
+.souvenir.off{background:#efe4da;border-color:#d8c6b6;box-shadow:none}.souvenir.off .ico{filter:grayscale(1);opacity:.45}.souvenir.off b{color:var(--soft)}
+@media(max-height:700px){.sheet .goallist{gap:6px}.sheet .goallist .ico{font-size:24px}.sum .big{width:72px;height:72px}.serie{gap:3px}.stack.before{gap:9px}.boost{min-height:62px}.stars3 .ico{width:62px;height:62px}.bigscore{font-size:36px}}
+@media(prefers-reduced-motion:reduce){.win,.got{animation:none}}

@@ -41,12 +41,12 @@ const DUO = [];
 }
 /** [vedette, second bloc] du chapitre. */
 export const duoOf = c => HABITS[c + 1]?.v ?? DUO[c];
-export const BLOCKS = { treasures: 'Trésors cachés', giants: 'Géants', flies: 'Abeilles', jam: 'Confiture', belts: 'Tapis roulants', keys: 'Clés et portes', vases: 'Flacons', timers: 'Pétards', cage: 'Prisons de sucre', eggs: 'Œufs surprise', cham: 'Caméléons', choco: 'Chocolat', up: 'Monde à l\'envers', balloons: 'Ballons', bubbles: 'Bulles', chests: 'Coffres', rails: 'Petits trains', mirror: 'Miroir' };
+export const BLOCKS = { treasures: 'Trésors cachés', giants: 'Géants', flies: 'Abeilles', jam: 'Confiture', belts: 'Tapis roulants', keys: 'Clés et portes', vases: 'Flacons', timers: 'Pétards', cage: 'Prisons de sucre', eggs: 'Œufs surprise', cham: 'Caméléons', choco: 'Chocolat', up: 'Monde à l\'envers', balloons: 'Ballons', bubbles: 'Bulles', chests: 'Coffres', rails: 'Petits trains', mirror: 'Miroir', fogs: 'Brume', hedgehogs: 'Hérissons', nuts: 'Noix', hens: 'Poules', tins: 'Boîtes en fer', lamps: 'Lampions' };
 /** 0 normal, 1 difficile, 2 super difficile, 3 gardien (dernier niveau du chapitre). Même règle côté serveur (cb_submit_level). */
 export const hardOf = n => { const p = n % PER; return p === 0 ? 3 : n < PER ? 0 : p === 17 ? 2 : p === 7 || p === 13 ? 1 : 0; };
 export const HARD = ['', 'Difficile', 'Super difficile', 'Gardien'];
 /** Pièces offertes à la première réussite. */
-export const bonusOf = n => [0, 10, 20, 100][hardOf(n)];
+export const bonusOf = n => [0, 20, 40, 100][hardOf(n)];
 /** Outil offert à la première réussite : un mélange au milieu du chapitre, un marteau pour le gardien. Même règle côté serveur. */
 export const toolOf = n => ({ 10: 'shuffle', 0: 'hammer' })[n % PER] ?? null;
 /** Niveau où chaque nouveauté apparaît, avec son conseil. */
@@ -72,9 +72,15 @@ export const NEWS = {
   balloons: [301, 'Chaque alignement à côté gonfle le ballon. Au troisième coup, il éclate et casse tout autour de lui !'],
   alive: [361, 'Certains géants sont vivants ! L\'un marche après chaque coup, l\'un lance un bonbon spécial quand on le touche, l\'autre se coupe en deux.'],
   bubbles: [401, 'La bulle monte d\'une case après chaque coup. Éclate-la avec un alignement à côté : arrivée en haut, elle repart d\'en bas !'],
-  chests: [501, 'Chaque cadenas s\'ouvre avec un alignement de sa couleur, juste à côté. Le coffre ouvert t\'offre deux bonbons spéciaux !'],
-  rails: [601, 'Le train avance d\'une case à chaque alignement fait à côté de lui. Conduis-le jusqu\'au drapeau vert !'],
-  mirror: [701, 'Le miroir recopie ton alignement de l\'autre côté du plateau. Joue à gauche pour casser à droite !'],
+  fogs: [501, 'La brume cache une partie du plateau. Récolte les bonbons de sa couleur : à zéro, elle se lève et montre sa surprise !'],
+  hedgehogs: [561, 'Le hérisson dort un coup sur deux. En boule, rien ne l\'atteint : attrape-le avec un alignement voisin quand il est réveillé !'],
+  chests: [621, 'Chaque cadenas s\'ouvre avec un alignement de sa couleur, juste à côté. Le coffre ouvert t\'offre deux bonbons spéciaux !'],
+  nuts: [681, 'Un premier alignement à côté ouvre la noix. Croque-la avec un second avant qu\'elle se referme : le chiffre montre les coups qui restent.'],
+  hens: [761, 'Tous les 3 coups reçus, la poule pond 3 œufs dorés sur le plateau. Ramasse-les avec des alignements à côté !'],
+  rails: [841, 'Le train avance d\'une case à chaque alignement fait à côté de lui. Conduis-le jusqu\'au drapeau vert !'],
+  tins: [921, 'La boîte en fer résiste aux alignements. Seul un bonbon spécial peut l\'ouvrir !'],
+  mirror: [1021, 'Le miroir recopie ton alignement de l\'autre côté du plateau. Joue à gauche pour casser à droite !'],
+  lamps: [1121, 'Un alignement à côté allume le lampion. Quand toute la guirlande brille, elle s\'envole et laisse deux bonbons spéciaux !'],
 };
 export const TIPS = { 1: 'Glisse un bonbon vers son voisin pour en aligner 3.', 7: 'Un L ou un T donne un bonbon explosif : une petite bombe qui souffle tout autour d\'elle.', 5: '5 alignés donnent une boule magique : échange-la avec une couleur pour tout retirer.',
   6: 'Échange deux bonbons spéciaux entre eux pour un effet géant.', 8: 'Forme un carré de 4 : le bonbon-hélice s\'envole vers la case la plus utile. Échange-le avec un rayé ou un explosif pour qu\'il l\'emporte !' };
@@ -83,8 +89,8 @@ for (const [n, tip] of Object.values(NEWS)) TIPS[n] = tip;
 // Grilles compactes : 2 bits par case, soit un chiffre hexadécimal pour deux cases, ligne après ligne.
 export const pack = g => (g.join('') + '0').match(/../g).map(q => (+q[0] * 4 + +q[1]).toString(16)).join('');
 const unpack = s => { const d = [...s].map(x => parseInt(x, 16).toString(4).padStart(2, '0')).join(''); return Array.from({ length: H }, (_, y) => d.substr(y * W, W)); };
-const GRIDS = { j: 'jelly', c: 'crates', h: 'choco', e: 'eggs', k: 'cages', m: 'cham', t: 'timers', y: 'keys', a: 'gates', p: 'jam', b: 'flies', o: 'balloons', u: 'bubbles' };
-const LISTS = ['cherries', 'up', 'boss', 'fuse', 'giants', 'treasures', 'belts', 'chests', 'rails', 'mirror', 'alive'];
+const GRIDS = { j: 'jelly', c: 'crates', h: 'choco', e: 'eggs', k: 'cages', m: 'cham', t: 'timers', y: 'keys', a: 'gates', p: 'jam', b: 'flies', o: 'balloons', u: 'bubbles', d: 'hedgehogs', n: 'nuts', i: 'tins', l: 'lamps' };
+const LISTS = ['cherries', 'up', 'boss', 'fuse', 'giants', 'treasures', 'belts', 'chests', 'rails', 'mirror', 'alive', 'fogs', 'hens'];
 export function encode(L) {
   const o = { C: L.colors, M: L.moves, S: L.stars, G: L.goals };
   if (L.mask) o.x = pack(L.mask.map(r => [...r].map(c => (c === '.' ? 1 : 0)).join('')));

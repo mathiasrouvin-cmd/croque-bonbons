@@ -10,8 +10,8 @@ p.on('pageerror', e => errs.push(e.message));
 const shot = n => out && p.screenshot({ path: `${out}/${n}.png` });
 const url = `http://localhost:${srv.address().port}/`;
 // Ancienne partie d'invité : 20 niveaux faits, pas encore de stock
-await p.addInitScript(() => { if (!localStorage.getItem('croque-bonbons')) localStorage.setItem('croque-bonbons', JSON.stringify({ guest: { coins: 550, gift: null, progress: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [i + 1, { stars: 1, score: 1 }])) } })); });
-await p.goto(url);
+await p.addInitScript(() => { if (!localStorage.getItem('croque-bonbons')) localStorage.setItem('croque-bonbons', JSON.stringify({ guest: { coins: 650, gift: null, progress: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [i + 1, { stars: 1, score: 1 }])) } })); });
+await p.goto(url); await p.getByRole('button', { name: 'Plus tard' }).click(); // 21e niveau : présentation du premier événement
 const guest = () => p.evaluate(() => JSON.parse(localStorage.getItem('croque-bonbons')).guest);
 const shop = () => p.locator('#nav').getByText('Boutique').click();
 await shop(); await p.waitForTimeout(300); await shot('boutique');
@@ -30,7 +30,7 @@ await p.mouse.click(r.x + r.width * .56, r.y + r.height * .56); await p.waitForT
 g = await guest(); assert.deepEqual([g.coins, g.hammer, g.shuffle], [250, 1, 0]);
 // Avec un compte : même chose, décidé par le serveur
 const q = async (fn, a) => (await fetch(`${url}rest/v1/rpc/cb_${fn}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(a) })).json();
-const acc = await q('register', { p_name: 'Boutik', p_password: 'motdepasse', p_avatar: 0 });
+const acc = await q('register', { p_name: 'Boutik', p_password: 'motdepasse', p_avatar: 0 }); await db.exec('update game.users set coins = 250'); acc.me.coins = 250;
 await p.evaluate(a => localStorage.setItem('croque-bonbons', JSON.stringify({ token: a.token, me: a.me })), acc); await p.reload(); await p.waitForTimeout(500);
 await shop(); await p.getByRole('button', { name: /Acheter un mélange/ }).click(); await p.getByText('Tu en as 1').waitFor();
 const me = await q('me', { p_token: acc.token }); assert.deepEqual([me.coins, me.hammer, me.shuffle], [0, 0, 1]);

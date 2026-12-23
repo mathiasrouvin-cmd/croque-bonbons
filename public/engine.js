@@ -2,13 +2,15 @@
 // En plus sur un bonbon : k = couches de sucre filé (immobile), t = compte à rebours, m = prochaine couleur (caméléon).
 // b = une abeille posée dessus. VASE : flacon, v = seule couleur qui le casse. KEY : clé ; toutes ramassées, les portes s'ouvrent.
 // BALLOON : ballon, hp = coups de pompe avant d'éclater en soufflant 5 x 5. BUBBLE : bulle, monte d'une case après chaque coup.
+// HEDGE : hérisson, z = 1 quand il dort ; il change d'humeur après chaque coup et ne s'attrape que réveillé. NUT : noix, s'ouvre puis se referme (o = coups restants).
+// TIN : boîte en fer, seul un bonbon spécial la cabosse. LAMP : lampion, on = allumé ; tous allumés, la guirlande s'envole. GOLD : œuf doré pondu par une poule.
 // Une pièce : { id, c, s, hp } — c : 0..5 couleur, BOMB, CRATE, CHERRY, CHOCO, EGG, VASE ou KEY ; s : null | 'h' | 'v' | 'w' | 'f' (hélice)
 export const W = 9, H = 11;
-export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13, EGG = 14, VASE = 15, KEY = 16, BALLOON = 17, BUBBLE = 18;
+export const BOMB = 10, CRATE = 11, CHERRY = 12, CHOCO = 13, EGG = 14, VASE = 15, KEY = 16, BALLOON = 17, BUBBLE = 18, HEDGE = 19, NUT = 20, TIN = 21, LAMP = 22, GOLD = 23;
 /** Portée du bonbon explosif, en cases : 2 donne un carré de 5 x 5 ; deux explosifs ensemble vont deux fois plus loin (9 x 9). */
 const BLAST = 2;
 const isColor = c => c < 10;
-export const isBlock = p => p.c === CRATE || p.c === CHOCO || p.c === EGG || p.c === VASE || p.c === KEY || p.c === BALLOON || p.c === BUBBLE; // ne s'échange pas, se casse par à-coups
+export const isBlock = p => p.c > BOMB && p.c !== CHERRY; // ne s'échange pas, se casse par à-coups
 const plain = p => isColor(p.c) && !p.s && !p.k && !p.t && p.m == null && !p.b;
 /** Points en plus dans l'aventure : bonbon spécial créé, et combinaison de deux bonbons. */
 const CREATE = { r: 200, f: 200, w: 400, b: 1000 };
@@ -29,7 +31,8 @@ export function rng(seed) {
    crates?: string[11] ('1'/'2'), choco?: string[11] ('1'), eggs?, cages?, cham?, timers?: string[11], fuse?: n, cherries?: n,
    vases?: string[11] (couleur + 1), keys?, gates?, jam?, flies?: string[11], giants?: [[case, l, h, coups, pouvoir?]] (m marche, c cadeau, d se dédouble), treasures?: [[case, l, h]], belts?: [[ligne, ±1]],
    balloons?, bubbles?: string[11], chests?: [[case, l, h, [couleurs]]], rails?: [[cases du trajet]], mirror?: 1 (l'alignement joué se répète de l'autre côté),
-   up?: 1 (chute vers le haut), boss?: n (cœurs), goals: { collect?: {c:n}, special?: {r|w|f|b: n}, jelly?, crates?, choco?, eggs?, cages?, timers?, boss?, cherries?, vases?, keys?, flies?, giants?, treasures?, jam?: n cases } }. Le score ne sert qu'aux étoiles. */
+   hedgehogs? (1 réveillé, 2 endormi), nuts?, tins? ('1'/'2'), lamps?: string[11], fogs?: [[couleur, nombre, [cases]]] (la brume se lève quand on a récolté le compte), hens?: [[case, l, h]] (pond 3 œufs dorés tous les 3 coups reçus),
+   start?: ['h'|'v'|'w'|'f'|'b'] (spéciaux posés au départ), up?: 1 (chute vers le haut), boss?: n (cœurs), goals: { collect?: {c:n}, special?: {r|w|f|b: n}, jelly?, crates?, choco?, eggs?, cages?, timers?, boss?, cherries?, vases?, keys?, flies?, giants?, treasures?, hedgehogs?, nuts?, tins?, lamps?, golden?: n, jam?: n cases } }. Le score ne sert qu'aux étoiles. */
 const rect = (i, w, h) => Array.from({ length: w * h }, (_, k) => i + k % w + ((k / w) | 0) * W);
 export class Board {
   constructor(level, seed = 1) {
@@ -51,6 +54,7 @@ export class Board {
     this.giants = (level.giants ?? []).map(([i, w, h, hp, power], id) => { const cells = rect(i, w, h); cells.forEach(j => (this.hole[j] = true)); return { id, i, w, h, hp, max: hp, power, dir: 1, cells }; });
     this.chests = (level.chests ?? []).map(([i, w, h, seals], id) => { const cells = rect(i, w, h); cells.forEach(j => (this.hole[j] = true)); return { id, i, w, h, cells, seals: [...seals] }; });
     this.trains = (level.rails ?? []).map((path, id) => { this.hole[path[0]] = true; return { id, path, k: 0 }; });
+    this.hens = (level.hens ?? []).map(([i, w, h], id) => { const cells = rect(i, w, h); cells.forEach(j => (this.hole[j] = true)); return { id, i, w, h, cells, k: 3 }; }); this.golden = 0; this.broken = 0;
     this.treasures = (level.treasures ?? []).map(([i, w, h], id) => ({ id, i, w, h, cells: rect(i, w, h), found: false }));
     this.jam = level.jam ? Array.from({ length: W * H }, (_, i) => (this.wall[i] ? 0 : bit(level.jam, i))) : null; this.flies = 0;
     this.cells = Array(W * H).fill(null);
@@ -62,9 +66,14 @@ export class Board {
       else if (bit(level.keys, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: KEY, s: null, hp: 1 };
       else if (bit(level.balloons, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: BALLOON, s: null, hp: bit(level.balloons, i) };
       else if (bit(level.bubbles, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: BUBBLE, s: null, hp: 1 };
+      else if (bit(level.hedgehogs, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: HEDGE, s: null, hp: 1, z: bit(level.hedgehogs, i) - 1 };
+      else if (bit(level.nuts, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: NUT, s: null, hp: 2 };
+      else if (bit(level.tins, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: TIN, s: null, hp: bit(level.tins, i) };
+      else if (bit(level.lamps, i) && !this.hole[i]) this.cells[i] = { id: this.nextId++, c: LAMP, s: null, hp: 1 };
     }
     const grid = (g, i) => +(g?.[(i / W) | 0]?.[i % W] ?? 0) || 0;
     for (let i = 0; i < W * H; i++) { const hp = grid(level.eggs, i); if (hp && !this.hole[i] && !this.cells[i]) this.cells[i] = { id: this.nextId++, c: EGG, s: null, hp }; }
+    this.fogs = (level.fogs ?? []).map(([c, n, cells], id) => { const keep = cells.map(i => { const p = this.cells[i]; this.cells[i] = null; this.hole[i] = true; return p; }); return { id, c, n, cells, keep, up: false }; }); // la brume garde ce qu'elle cache
     this.placeCherries();
     let tries = 0;
     do {
@@ -84,9 +93,9 @@ export class Board {
       else if (grid(level.cham, i)) p.m = (p.c + 1 + ((this.rand() * (level.colors - 1)) | 0)) % level.colors;
     });
     if (level.cages && !this.findMoves(true).length) this.shuffle();
-    for (let n = level.gift ?? 0; n > 0; n--) { // cadeau de série : bonbons spéciaux déjà posés
+    for (const s of [...(level.start ?? []), ...Array(level.gift ?? 0).fill(null)]) { // cadeaux de départ : bonbons spéciaux déjà posés
       const free = this.cells.filter(p => p && plain(p));
-      if (free.length) free[(this.rand() * free.length) | 0].s = ['h', 'f', 'w', 'v'][(this.rand() * 4) | 0];
+      if (!free.length) break; const p = free[(this.rand() * free.length) | 0]; if (s === 'b') p.c = BOMB; else p.s = s ?? ['h', 'f', 'w', 'v'][(this.rand() * 4) | 0];
     }
   }
 
@@ -105,6 +114,8 @@ export class Board {
   bottomOf(x) { return this.level.up ? this.high(x, this.wall) : this.low(x, this.wall); } // sous une porte fermée, la cerise attend
   high(x, hole = this.hole) { for (let y = 0; y < H; y++) if (!hole[y * W + x]) return y * W + x; return -1; }
   low(x, hole = this.hole) { for (let y = H - 1; y >= 0; y--) if (!hole[y * W + x]) return y * W + x; return -1; }
+  /** Pièces du plateau, y compris celles que la brume cache encore. */
+  all() { return this.level.fogs ? [...this.cells, ...this.fogs.flatMap(f => (f.up ? [] : f.keep))] : this.cells; }
   colorAt(x, y) {
     if (x < 0 || y < 0 || x >= W || y >= H) return -1;
     const p = this.cells[y * W + x];
@@ -199,7 +210,7 @@ export class Board {
     return {
       cells: this.cells.map(p => (p ? { ...p } : null)), jelly: [...this.jelly],
       score: this.score, moves: this.moves, goals: this.goals(), ...extra,
-      ...(this.jam && { jam: [...this.jam] }), ...(this.level.giants && { giants: this.giants.map(g => ({ id: g.id, i: g.i, hp: g.hp })) }), ...(this.level.chests && { chests: this.chests.map(g => [...g.seals]) }), ...(this.level.rails && { trains: this.trains.map(t => t.k) }), ...(this.level.treasures && { found: this.treasures.filter(t => t.found).map(t => t.id) }),
+      ...(this.jam && { jam: [...this.jam] }), ...(this.level.giants && { giants: this.giants.map(g => ({ id: g.id, i: g.i, hp: g.hp })) }), ...(this.level.chests && { chests: this.chests.map(g => [...g.seals]) }), ...(this.level.rails && { trains: this.trains.map(t => t.k) }), ...(this.level.fogs && { fogs: this.fogs.map(f => (f.up ? 0 : Math.max(1, f.n - this.collected[f.c]))) }), ...(this.level.hens && { hens: this.hens.map(g => g.k) }), ...(this.level.treasures && { found: this.treasures.filter(t => t.found).map(t => t.id) }),
     };
   }
 
@@ -233,7 +244,7 @@ export class Board {
     if (this.level.belts) { steps.push(this.snapshot({ type: 'belt' })); this.cascade(steps); if (this.won()) return; }
     if (this.walk(steps)) { this.cascade(steps); if (this.won()) return; }
     if (this.level.bubbles && this.rise(steps)) { this.cascade(steps); if (this.won()) return; }
-    this.hop(steps);
+    this.hop(steps); this.doze(steps);
     if (!this.chocoHit) this.spread(steps);
     if (this.bossHp > 0 && this.turn % 3 === 0) this.attack(steps);
     const lit = this.cells.filter(p => p?.t);
@@ -279,6 +290,13 @@ export class Board {
     }
     if (jumps.length) steps.push(this.snapshot({ type: 'hop', jumps }));
   }
+  /** Les hérissons s'endorment ou se réveillent ; les noix ouvertes se referment peu à peu. */
+  doze(steps) {
+    let n = 0; for (const p of this.cells) { if (p?.c === HEDGE) { p.z = 1 - p.z; n++; } else if (p?.o) { if (--p.o <= 0) { p.o = 0; p.hp = 2; } n++; } }
+    if (n) steps.push(this.snapshot({ type: 'doze' }));
+  }
+  /** Reste-t-il des œufs dorés à pondre ? */
+  laying() { return this.golden + this.cells.filter(p => p?.c === GOLD).length < (this.level.goals.golden ?? 0); }
   /** Le gardien change un bonbon ordinaire en caramel. */
   attack(steps) {
     const to = [];
@@ -401,7 +419,7 @@ export class Board {
       if (this.jelly[i]) { this.jelly[i]--; this.score += 50 * mult; }
     }
     for (const i of splash ?? []) {
-      for (const j of this.sides(i)) if (this.cells[j] && isBlock(this.cells[j]) && (this.cells[j].c !== VASE || this.cells[j].v === tint.get(i))) crates.add(j);
+      for (const j of this.sides(i)) if (this.cells[j] && isBlock(this.cells[j]) && this.cells[j].c !== TIN && (this.cells[j].c !== VASE || this.cells[j].v === tint.get(i))) crates.add(j);
     }
     const open = [], born = []; let presents = 0; // cases rendues au plateau, petits géants, cadeaux lancés
     for (const g of this.giants) if (g.hp > 0) { // un coup par alignement voisin, deux par bonbon spécial
@@ -418,7 +436,12 @@ export class Board {
       this.score += 60 * (was - g.seals.length) * mult; if (!g.seals.length) { this.score += 300 * mult; open.push(...g.cells); gifts.push(g.cells[0], g.cells.at(-1)); }
     }
     for (const t of this.trains) if (t.k < t.path.length - 1) { const at = t.path[t.k], n = seen.has(at) ? 2 : splash && this.sides(at).some(j => splash.has(j)) ? 1 : 0; if (n) rides.push([t, n]); }
+    let lay = 0; for (const g of this.hens) { const n = g.cells.some(i => seen.has(i)) ? 2 : splash && g.cells.some(i => this.sides(i).some(j => splash.has(j))) ? 1 : 0; if (!n || !this.laying()) continue; this.score += 40 * n * mult; g.k -= n; if (g.k <= 0) { g.k += 3; lay += 3; } }
     for (const i of crates) {
+      const b = this.cells[i]; if (b.c === HEDGE && b.z) continue; // endormi, il est en boule : rien ne l'attrape
+      if (b.c === LAMP) { if (!b.on) { b.on = 1; this.score += 60 * mult; } continue; }
+      if (b.c === NUT && b.hp === 2) b.o = 3;
+      if (b.c === CRATE && b.hp === 1) this.broken++; if (b.c === GOLD) this.golden++;
       this.score += 40 * mult;
       if (this.cells[i].c === CHOCO) this.chocoHit = true;
       if (--this.cells[i].hp > 0) continue;
@@ -429,9 +452,13 @@ export class Board {
     }
     for (const g of creates) { this.made[MADE[g.make]]++; if (this.level.stars) this.score += CREATE[MADE[g.make]] * mult; }
     for (const g of creates) this.cells[g.at] = g.make === 'b' ? this.piece(BOMB) : this.piece(g.c, g.make);
-    if (this.gates.length && !this.shut && !this.cells.some(p => p?.c === KEY)) { this.shut = true; open.push(...this.gates); }
+    if (this.gates.length && !this.shut && !this.all().some(p => p?.c === KEY)) { this.shut = true; open.push(...this.gates); }
+    if (this.level.lamps) { const lamps = this.all().filter(p => p?.c === LAMP); if (lamps.length && lamps.every(p => p.on)) { this.cells.forEach((p, i) => { if (p?.c === LAMP) this.cells[i] = null; }); this.score += 100 * lamps.length * mult; presents += 2; } } // la guirlande entière est allumée : elle s'envole et laisse deux cadeaux
+    const lifted = this.fogs.filter(f => !f.up && this.collected[f.c] >= f.n); for (const f of lifted) { f.up = true; open.push(...f.cells); this.score += 300 * mult; }
     for (const i of open) this.hole[i] = this.wall[i];
+    for (const f of lifted) f.cells.forEach((i, k) => { this.cells[i] = f.keep[k]; });
     for (const i of gifts) { this.cells[i] = this.piece(this.randColor(), ['h', 'v', 'w', 'f'][(this.rand() * 4) | 0]); this.made[MADE[this.cells[i].s]]++; } // le coffre ouvert offre deux bonbons spéciaux
+    const laid = []; while (lay-- > 0 && this.laying()) { const to = this.cells.flatMap((p, i) => (p && plain(p) && !creates.some(g => g.at === i) ? [i] : [])); if (to.length < 12) break; const i = to[(this.rand() * to.length) | 0]; this.cells[i] = { id: this.cells[i].id, c: GOLD, s: null, hp: 1 }; laid.push(i); }
     const thrown = []; while (presents--) { const to = this.cells.flatMap((p, i) => (p && plain(p) && !creates.some(g => g.at === i) ? [i] : [])); if (!to.length) break; const i = to[(this.rand() * to.length) | 0], p = this.cells[i]; p.s = ['h', 'v', 'w', 'f'][(this.rand() * 4) | 0]; this.made[MADE[p.s]]++; thrown.push(i); } // le géant généreux lance un bonbon spécial
     for (const [t, n] of rides) for (let m = n; m-- && t.k < t.path.length - 1;) { // le train avance : le bonbon de devant passe derrière lui
       const a = t.path[t.k], z = t.path[t.k + 1]; if (this.hole[z]) break;
@@ -441,7 +468,7 @@ export class Board {
     for (const t of this.treasures) if (!t.found && t.cells.every(i => !this.jelly[i] && !this.hole[i])) { t.found = true; this.score += 500; }
     // direct : cases touchées d'emblée (les autres le sont par un effet) ; made : fusions en bonbon spécial
     steps.push(this.snapshot({ type: 'clear', fx, gain: this.score - before, removed, mult, at: [...hit][0],
-      direct: spent.size ? [...spent] : [...hit], made: creates.map(g => ({ at: g.at, cells: g.cells })), ...(open.length && { open }), ...(twin?.length && { twin }), ...(thrown.length && { thrown }) }));
+      direct: spent.size ? [...spent] : [...hit], made: creates.map(g => ({ at: g.at, cells: g.cells })), ...(open.length && { open }), ...(twin?.length && { twin }), ...(thrown.length && { thrown }), ...(laid.length && { laid }) }));
     if (pops.length) { // un ballon éclate : il souffle comme un bonbon explosif, sans abîmer le bonbon qu'on vient de créer
       const all = new Set(pops); for (const i of pops) for (const j of this.around(i, BLAST)) all.add(j); for (const g of creates) all.delete(g.at); for (const i of gifts) all.delete(i);
       this.destroy(all, [], mult, pops.map(i => ({ t: 'w', i, r: BLAST })), steps, new Set(pops));
@@ -454,10 +481,14 @@ export class Board {
     const over = this.level.up ? W : -W;
     this.cells.forEach((p, i) => {
       if (seen.has(i) || p?.c === CHERRY) return;
-      if (!p) { if ((g.giants && this.giants.some(x => x.hp > 0 && x.cells.includes(i))) || (g.chests && this.chests.some(x => x.seals.length && x.cells.includes(i))) || (g.rails && this.trains.some(t => t.path[t.k] === i && this.hole[i]))) { if (top < 8) { top = 8; best = []; } if (top === 8) best.push(i); } return; }
+      if (!p) { if ((g.giants && this.giants.some(x => x.hp > 0 && x.cells.includes(i))) || (g.chests && this.chests.some(x => x.seals.length && x.cells.includes(i))) || (g.rails && this.trains.some(t => t.path[t.k] === i && this.hole[i])) || (g.golden && this.hens.some(x => x.cells.includes(i)) && this.laying())) { if (top < 8) { top = 8; best = []; } if (top === 8) best.push(i); } return; }
       let v = 1, up = i + over;
       while (up >= 0 && up < W * H && this.hole[up]) up += over;
+      if ((p.c === HEDGE && p.z) || (p.c === LAMP && p.on)) return; // rien à y gagner maintenant
       if (p.c === CRATE) v = g.crates ? 8 : 3;
+      else if (p.c === TIN || p.c === GOLD || p.c === HEDGE) v = 9;
+      else if (p.c === NUT) v = p.o ? 9 : 7;
+      else if (p.c === LAMP) v = 8;
       else if (p.c === CHOCO) v = 8;
       else if (p.t || p.b || p.c === KEY) v = 9;
       else if (p.c === VASE) v = g.vases ? 8 : 4;
@@ -536,12 +567,12 @@ export class Board {
   }
 
   /** Géant, coffre ou train posé sur cette case ? */
-  fixed(i) { return this.giants.some(g => g.hp > 0 && g.cells.includes(i)) || this.chests.some(g => g.seals.length && g.cells.includes(i)) || this.trains.some(t => t.k < t.path.length - 1 && t.path[t.k] === i); }
+  fixed(i) { return (this.laying() && this.hens.some(g => g.cells.includes(i))) || this.giants.some(g => g.hp > 0 && g.cells.includes(i)) || this.chests.some(g => g.seals.length && g.cells.includes(i)) || this.trains.some(t => t.k < t.path.length - 1 && t.path[t.k] === i); }
   /** Bonus marteau : détruit une case sans consommer de coup. */
   hammer(i) {
     const p = this.cells[i];
     if (p ? p.c === CHERRY : !this.fixed(i)) return null;
-    const steps = [];
+    const steps = []; if (p?.z) p.z = 0;
     this.destroy(new Set([i]), [], 1, [{ t: 'w', i, r: 0 }], steps);
     this.fall(steps);
     this.cascade(steps);
@@ -558,17 +589,17 @@ export class Board {
       left('jelly', this.jelly.reduce((a, b) => a + b, 0), this.jellyTotal);
     }
     if (g.crates) {
-      const now = this.cells.filter(p => p?.c === CRATE).length;
+      const now = this.all().filter(p => p?.c === CRATE).length;
       this.crateTotal ??= now;
       left('crates', now, this.crateTotal);
     }
     if (g.choco) { // le total grandit avec le chocolat : il faut tout retirer
-      const now = this.cells.filter(p => p?.c === CHOCO).length;
+      const now = this.all().filter(p => p?.c === CHOCO).length;
       this.chocoTotal = Math.max(this.chocoTotal ?? 0, now);
       left('choco', now, this.chocoTotal);
     }
-    for (const [k, test] of [['eggs', p => p.c === EGG], ['cages', p => p.k], ['timers', p => p.t != null], ['vases', p => p.c === VASE], ['keys', p => p.c === KEY], ['balloons', p => p.c === BALLOON], ['bubbles', p => p.c === BUBBLE]]) if (g[k]) {
-      const now = this.cells.filter(p => p && test(p)).length;
+    for (const [k, test] of [['eggs', p => p.c === EGG], ['cages', p => p.k], ['timers', p => p.t != null], ['vases', p => p.c === VASE], ['keys', p => p.c === KEY], ['balloons', p => p.c === BALLOON], ['bubbles', p => p.c === BUBBLE], ['hedgehogs', p => p.c === HEDGE], ['nuts', p => p.c === NUT], ['tins', p => p.c === TIN], ['lamps', p => p.c === LAMP && !p.on]]) if (g[k]) {
+      const now = this.all().filter(p => p && test(p)).length;
       this[k + 'Total'] ??= now;
       left(k, now, this[k + 'Total']);
     }
@@ -577,6 +608,7 @@ export class Board {
     if (g.treasures) left('treasures', this.treasures.filter(t => !t.found).length, this.treasures.length);
     if (g.chests) left('chests', this.chests.filter(x => x.seals.length).length, this.chests.length);
     if (g.rails) out.push({ k: 'rails', need: this.trains.reduce((a, t) => a + t.path.length - 1, 0), have: this.trains.reduce((a, t) => a + t.k, 0) }); // cases à parcourir
+    if (g.golden) out.push({ k: 'golden', need: g.golden, have: Math.min(g.golden, this.golden) });
     if (g.jam) out.push({ k: 'jam', need: g.jam, have: Math.min(g.jam, this.jam.reduce((a, b) => a + b, 0)) });
     if (g.boss) left('boss', this.bossHp, this.level.boss);
     if (g.cherries) out.push({ k: 'cherries', need: g.cherries, have: this.cherriesDone });
@@ -617,7 +649,7 @@ export class Board {
     Object.assign(b, this, {
       rand: rng(seed), collected: [...this.collected], made: { ...this.made }, jelly: [...this.jelly],
       cells: this.cells.map(p => (p ? { ...p } : null)), hole: [...this.hole], jam: this.jam && [...this.jam],
-      giants: this.giants.map(g => ({ ...g })), treasures: this.treasures.map(t => ({ ...t })), chests: this.chests.map(g => ({ ...g, seals: [...g.seals] })), trains: this.trains.map(t => ({ ...t })),
+      giants: this.giants.map(g => ({ ...g })), treasures: this.treasures.map(t => ({ ...t })), chests: this.chests.map(g => ({ ...g, seals: [...g.seals] })), trains: this.trains.map(t => ({ ...t })), fogs: this.fogs.map(f => ({ ...f, keep: f.keep.map(p => (p ? { ...p } : null)) })), hens: this.hens.map(g => ({ ...g })),
     });
     return b;
   }

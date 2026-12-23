@@ -1,9 +1,11 @@
 {
-  "code": 32,
+  "code": 33,
   "shell": 5,
-  "name": "2.17.0",
+  "name": "3.0.0",
   "news": [
-    "Cinq chapitres redessinés, du niveau 401 au 500 : le canyon Noisette, les champs Violette, le phare Citron, les ruines Spéculoos et l'étang Matcha.",
-    "Tous les niveaux de 150 à 500 ont maintenant leur nouveau plateau."
+    "Le royaume des sucreries : tout le jeu a une nouvelle allure, avec un château, des paysages et de vraies fenêtres de bonbons.",
+    "Des cœurs : 5 vies, une nouvelle toutes les 25 minutes. Rejouer un niveau réussi reste gratuit.",
+    "Des missions chaque jour, le panier, la montée du week-end et un album de souvenirs.",
+    "Les caméléons sont beaucoup plus lisibles et les bonbons ont un léger relief."
   ]
 }

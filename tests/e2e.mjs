@@ -52,7 +52,7 @@ await a.getByRole('tab', { name: 'Discussion' }).click(); await a.getByText('Sal
 await a.getByRole('tab', { name: 'Membres' }).click(); await a.getByRole('button', { name: /Bob/ }).click(); await shot(a, '10-membre'); await a.getByText('Défier en duel').click();
 await a.getByRole('button', { name: 'Jouer' }).click(); await a.locator('.board').waitFor(); await db.exec("update game.duels set a_started = a_started - interval '1 minute'");
 await finish(a); assert.equal(await a.locator('#modal h2').innerText(), 'Score envoyé'); await a.locator('#modal .btn').click();
-await nav(a, 'Classement'); await a.waitForTimeout(400); await shot(a, '11-classement');
+await nav(a, 'Coupe'); await a.waitForTimeout(400); await shot(a, '11-classement');
 await nav(a, 'Profil'); await shot(a, '12-profil');
 assert.equal((await db.query('select count(*)::int n from game.progress')).rows[0].n, 1, 'progression invité transférée');
 await a.setViewportSize({ width: 1200, height: 800 }); await nav(a, 'Aventure'); await a.waitForTimeout(200); await shot(a, '13-bureau');
