@@ -112,12 +112,16 @@ export function profileView(root, rerender) {
 /** Les trois premiers en scène. Décoratif : la liste dessous dit tout, dans l'ordre. */
 const podium = (l, art, val, star) => decorer(h('.podium.decor-o', { 'aria-hidden': 'true' }, [1, 0, 2].map(i => l[i] ? h('.marche.r' + (i + 1), {}, i ? null : ico(image('couronne'), 'couronne'), h('span.cadre-avatar', {}, art(l[i])), h('strong', {}, raw(l[i].name)), h('.colonne', {}, h('b.compte', {}, val(l[i])), star ? etoile() : null)) : h('span'))), 'jour');
 let board = 'players';
+/** Dernières pages reçues, pour ce compte : montrées aussitôt, puis remplacées si le serveur dit autre chose. */
+const recu = new Map(), lire = async fn => { const t = S.token, d = await call(fn); if (t === S.token) recu.set(fn, { t, d }); return d; }, connu = fn => { const r = recu.get(fn); return r?.t === S.token ? r.d : null; };
+/** Demande d'avance la guilde et le classement, pour que leur première ouverture n'attende pas. */
+export function prevoir() { if (S.token) for (const fn of ['leaderboard', ...(S.me?.guild ? ['guild_get'] : [])]) if (!connu(fn)) lire(fn).catch(() => {}); }
 export async function rankView(root) {
   if (!S.token) return root.replaceChildren(h('.page', {}, h('.coupe', { html: image('coupe'), 'aria-hidden': 'true' }), empty('Classement', solo ? 'Le classement est disponible dans la version complète.' : 'Connecte-toi depuis l\'onglet Profil pour te mesurer aux autres joueurs.')));
   const list = h('.list', {}, h('p.small', {}, 'Chargement…'));
   const page = h('.page', {}, pancarte('Classement', 'miel'), h('div'), list);
   root.replaceChildren(page);
-  let d; try { d = await call('leaderboard'); } catch (e) { return list.replaceChildren(empty('Oups', e.message)); }
+  let d = connu('leaderboard');
   const draw = () => {
     page.children[1].replaceChildren(seg([['players', 'Joueurs'], ['guilds', 'Guildes de la semaine']], board, k => { board = k; draw(); }));
     const rows = d[board];
@@ -129,7 +133,8 @@ export async function rankView(root) {
       board === 'players' ? etoiles(r.stars) : degats(r.damage)))
       : [empty('Personne pour l\'instant', board === 'players' ? 'Termine un niveau pour ouvrir le classement.' : 'La première guilde à attaquer un boss prendra la tête.')]));
   };
-  draw();
+  if (d) draw();
+  try { const neuf = await lire('leaderboard'); if (page.isConnected && JSON.stringify(neuf) !== JSON.stringify(d)) { d = neuf; draw(); } } catch (e) { if (!d) list.replaceChildren(empty('Oups', e.message)); }
 }
 
 // ---------- Guilde ----------
@@ -146,7 +151,7 @@ export function guildView(root, rerender) {
   const refresh = async () => {
     if (document.hidden || !$('#game').hidden) return;
     try {
-      const g = await call('guild_get');
+      const g = await lire('guild_get');
       if (!page.isConnected) return;
       const j = JSON.stringify(g); if (j === last) return;
       const first = !last; last = j; G = g; first ? frame() : content();
@@ -261,6 +266,7 @@ export function guildView(root, rerender) {
     if (v === 'leave' && await confirmBox('Quitter la guilde ?', G.members.length === 1 ? 'Tu es seul : la guilde sera supprimée.' : 'Tes duels en cours seront annulés.', 'Quitter'))
       guard(null, async () => { await callMe('guild_leave'); stopGuild(); rerender(); });
   }
+  const vu = connu('guild_get'); if (vu?.guild?.id === S.me.guild) { G = vu; last = JSON.stringify(vu); frame(); }
   refresh(); timer = setInterval(refresh, 5000);
 }
 

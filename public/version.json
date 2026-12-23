@@ -1,11 +1,8 @@
 {
-  "code": 33,
+  "code": 34,
   "shell": 5,
-  "name": "3.0.0",
+  "name": "3.0.1",
   "news": [
-    "Le royaume des sucreries : tout le jeu a une nouvelle allure, avec un château, des paysages et de vraies fenêtres de bonbons.",
-    "Des cœurs : 5 vies, une nouvelle toutes les 25 minutes. Rejouer un niveau réussi reste gratuit.",
-    "Des missions chaque jour, le panier, la montée du week-end et un album de souvenirs.",
-    "Les caméléons sont beaucoup plus lisibles et les bonbons ont un léger relief."
+    "La guilde et le classement s'ouvrent tout de suite, sans attendre."
   ]
 }
