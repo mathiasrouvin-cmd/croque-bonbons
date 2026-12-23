@@ -1,8 +1,9 @@
 {
-  "code": 34,
+  "code": 35,
   "shell": 5,
-  "name": "3.0.1",
+  "name": "3.0.2",
   "news": [
-    "La guilde et le classement s'ouvrent tout de suite, sans attendre."
+    "Un nouvel écran de démarrage, le temps que le jeu se prépare.",
+    "Les explosions et les fins de partie sont plus fluides."
   ]
 }

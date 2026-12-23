@@ -1,6 +1,6 @@
 // La carte de l'aventure et les scènes des fenêtres : le paysage d'un chapitre, sa route, et les sentiers de cadeaux. Matière et couleurs : royaume.js.
 import { PER } from './world.js';
-import { DESSINS, ROYAUME, mele, fond, LILAS, BLEU, palette, autonome, defsDe, terre, touffe, buisson, gateau, maison, sucette, fanion, embleme, nuage, lointain, socle, eclat, rayons, chateau, tour, confier, nettete, preparer } from './royaume.js';
+import { DESSINS, ROYAUME, mele, fond, LILAS, BLEU, palette, autonome, defsDe, terre, touffe, buisson, gateau, maison, sucette, fanion, embleme, nuage, lointain, socle, eclat, rayons, chateau, tour, confier, nettete, preparer, poserVariables } from './royaume.js';
 
 const f = v => +v.toFixed(1), list = (k, fn) => Array.from({ length: k }, (_, i) => fn(i)).join('');
 const suite = g => () => (g = (g * 16807) % 2147483647) / 2147483647;
@@ -97,6 +97,12 @@ export function peindreChapitre(el, ch, W, fait, y = 0) {
   if (reste.length) Promise.all([confie(reste.slice(0, 3)), confie(reste.slice(3), { rang: .5 })]).catch(() => sansAtelier(el, ch, W, fait, z, reste.filter(i => !vus.has(i)), recu));
   return () => signaux.forEach(s => s.annuler?.());
 }
+const VIGNETTES = new Map();
+/** Toute petite image d'un chapitre, montrée le temps que ses vraies images soient peintes. Rend une promesse d'adresse, ou de null sans atelier. */
+export function vignette(ch, W, fait) {
+  const cle = `${ch} ${W} ${fait}`; if (!VIGNETTES.has(cle)) VIGNETTES.set(cle, new Promise(ok => confier({ ch, W, fait, z: 90 / W, bandes: [[0, 0, HAUT]], rang: -1 }, b => ok(URL.createObjectURL(b))).catch(() => ok(null))));
+  return VIGNETTES.get(cle);
+}
 /** Téléphone sans atelier : la page peint, une image à la fois et jamais pendant que la carte bouge. */
 async function sansAtelier(el, ch, W, fait, z, reste, recu) {
   const i = new Image(), calme = async () => { const v = document.querySelector('#view'); for (let y = -1; el.isConnected && y !== v.scrollTop;) { y = v.scrollTop; await new Promise(r => setTimeout(r, 180)); } return el.isConnected; };
@@ -122,11 +128,11 @@ Object.assign(DESSINS, { sentier, aura, escalier, horizon });
 const CADRE = 188; // largeur naturelle d'un cadre, dont les coins font 60
 /** Pose en variables CSS le socle et les deux coussins, communs à toutes les fenêtres, puis confie à l'atelier les objets de la carte. */
 export function poserCarte() {
-  const r = document.documentElement.style, C2 = ['#e6c4ff', '#9a55f0', '#4a1794'], poser = () => { r.setProperty('--r-socle', fond('socle')); r.setProperty('--r-coussin', fond('coussin')); r.setProperty('--r-coussin2', fond('coussin', C2)); };
-  poser(); const o = (w, ...l) => Promise.all(l.map(a => preparer(w, ...a)));
+  const r = document.documentElement.style, C2 = ['#e6c4ff', '#9a55f0', '#4a1794'], images = () => ({ '--r-socle': fond('socle'), '--r-coussin': fond('coussin'), '--r-coussin2': fond('coussin', C2) });
+  for (const [k, v] of Object.entries(images())) r.setProperty(k, v); const o = (w, ...l) => Promise.all(l.map(a => preparer(w, ...a)));
   o(130, ['borne', 'ici']); o(104, ['borne', 'fait'], ['borne', 'clos'], ['borne', 'dur'], ['borne', 'super'], ['borne', 'maitre']); o(60, ['cadenas'], ['piment']);
   o(240, ['aura']); o(130, ['etoile', true], ['etoile', false], ['mascotte', 'salut']); o(80, ['coeur', true], ['coeur', false], ['piece'], ['cadeau', 'rose', '#8c0a4c'], ['missions'], ['panier'], ['montee'], ['souvenirs'], ['carte'], ['boutique'], ['guilde'], ['coupe'], ['portrait'], ['reglages']);
-  o(426, ...['rose', 'menthe', 'miel', 'bleu', 'violet', 'rouge'].map(t => ['enseigne', t, 108])); o(170, ['socle'], ['coussin'], ['coussin', C2]).then(poser);
+  o(426, ...['rose', 'menthe', 'miel', 'bleu', 'violet', 'rouge'].map(t => ['enseigne', t, 108])); o(170, ['socle'], ['coussin'], ['coussin', C2]).then(() => poserVariables(images()));
 }
 /** Les pièces de la fenêtre d'avant niveau, prêtes avant qu'on touche la borne. ch : chapitre du niveau en cours. */
 export function preparerFenetre(ch) {

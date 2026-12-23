@@ -31,8 +31,8 @@ body:has(#view>.map){background:#7f8cff}
 .node .guide{position:absolute;bottom:76%;left:50%;width:96px;height:96px;pointer-events:none;animation:sautille 1.6s ease-in-out infinite}.node .guide.gauche{margin-left:-74px}.node .guide.droite{margin-left:-22px;scale:-1 1}.node.h3 .guide{bottom:34%}.node.h3 .guide.gauche{margin-left:-122px}.node.h3 .guide.droite{margin-left:30px}
 @keyframes sautille{50%{transform:translateY(-7px)}}
 
-/* ---------- Boutons des événements, de chaque côté ---------- */
-.shelf{position:fixed;z-index:4;inset:calc(var(--haut) + clamp(76px,18.4vh,184px) + env(safe-area-inset-top)) 0 auto;display:block;height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+/* ---------- Boutons des événements, de chaque côté : toujours sous la pastille du numéro de chapitre ---------- */
+.shelf{position:fixed;z-index:4;inset:calc(var(--haut) + clamp(160px,18.4vh,184px) + env(safe-area-inset-top)) 0 auto;display:block;height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .shelf button,.shelf button:only-child{position:absolute;left:4px;top:0;display:grid;justify-items:center;align-content:start;align-items:start;grid-auto-flow:row;gap:0;width:100px;max-width:none;min-height:134px;padding:0;border:0;background:none;color:var(--ink);line-height:1}
 .shelf button:active{background:none}.shelf button:active .rond{transform:translateY(4px)}
 .shelf [data-k=panier],.shelf [data-k=montee]{left:auto;right:4px}.shelf [data-k=album],.shelf [data-k=montee]{top:clamp(142px,18.7vh,166px)}.shelf [data-k=album]:only-child{top:0}
@@ -41,7 +41,7 @@ body:has(#view>.map){background:#7f8cff}
 .shelf button .plaque{margin-top:3px;padding:3px 9px 4px;border-radius:16px;font:900 18px/1.1 Nunito,sans-serif;color:var(--ink);white-space:nowrap}
 .shelf i.nb{left:auto;right:8px;top:-8px;min-width:32px;height:32px;padding:0 6px;border:3px solid #fff;background:linear-gradient(#ff7a6a,#e0162f);font-size:20px}
 @media(max-width:380px){.shelf button,.shelf button:only-child{left:1px;width:94px}.shelf [data-k=panier],.shelf [data-k=montee]{left:auto;right:1px}.shelf .rond{width:66px;height:66px}.shelf button b.titre{font-size:19px;--k:5px}.shelf .plaque{padding-inline:6px;font-size:17px}.shelf i.nb{right:6px}}
-@media(max-height:700px){.shelf{top:calc(var(--haut) + 92px + env(safe-area-inset-top))}}
+@media(max-height:700px){.shelf{top:calc(var(--haut) + 111px + env(safe-area-inset-top))}}
 @media(min-width:700px){.shelf button,.shelf button:only-child{left:20px;width:120px}.shelf [data-k=panier],.shelf [data-k=montee]{left:auto;right:20px}.shelf .rond{width:92px;height:92px}.shelf button b.titre{font-size:24px}.shelf .plaque{font-size:20px}.shelf [data-k=album],.shelf [data-k=montee]{top:186px}}
 .backto{right:10px;bottom:calc(var(--onglets) + 22px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.backto .rond{width:68px;height:68px}.backto .rond .ico{width:62%;height:62%}.backto b.titre{margin-top:-8px;font-size:26px;--k:6px;position:relative}
 

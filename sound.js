@@ -3,10 +3,10 @@ import { S } from './api.js';
 let ac, dry, wet, boom, drive, to; // dry : sons courants ; boom : explosions ; to : sortie des sons en cours de création
 function init() {
   if (ac) return;
-  ac = new AudioContext(); connect(ac);
+  ac = new AudioContext(); connect(ac, true);
 }
 /** Prépare la sortie d'un contexte audio (exporté pour les mesures hors ligne). */
-export function connect(ctx) {
+export function connect(ctx, plusTard) { // plusTard : l'écho, long à calculer, arrive juste après, une oreille à la fois
   ac = ctx;
   // Deux filtres en série coupent ce qui pique ; le limiteur évite les à-coups quand les sons s'empilent.
   const comp = ctx.createDynamicsCompressor(), out = ctx.createGain(), cut = [0, 1].map(() => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; f.Q.value = 0.5; return f; });
@@ -18,8 +18,9 @@ export function connect(ctx) {
   const body = ctx.createBiquadFilter(); body.type = 'lowpass'; body.frequency.value = 1700; body.Q.value = 0.5;
   boom.connect(drive).connect(body).connect(comp); to = dry;
   const n = ctx.sampleRate * 1.3, buf = ctx.createBuffer(2, n, ctx.sampleRate), conv = ctx.createConvolver();
-  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * 0.35; d[i] = y * (1 - i / n) ** 3.2; } }
-  conv.buffer = buf; wet = ctx.createGain(); wet.gain.value = 0.22; wet.connect(conv).connect(dry);
+  const oreille = c => { const d = buf.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * 0.35; d[i] = y * (1 - i / n) ** 3.2; } if (c) conv.buffer = buf; };
+  if (plusTard) [0, 1].forEach(c => setTimeout(oreille, 60 + c * 60, c)); else { oreille(0); oreille(1); }
+  wet = ctx.createGain(); wet.gain.value = 0.22; wet.connect(conv).connect(dry);
 }
 const at = d => ac.currentTime + 0.005 + d;
 function env(t, v, a, d, send = 1) {
@@ -57,8 +58,14 @@ function thud(d, len, f0, f1, v, a = 0.004) {
   s.connect(f).connect(env(t, v, a, len)); s.start(t, Math.random() * 0.5); s.stop(t + len + 0.05);
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
-/** Grain court : éclat de sucre, débris. */
-const grain = (d, f, v, len = 0.04) => breath(d, len, f, f * 0.6, v, 1.1);
+// En jeu, les sons se fabriquent par petits morceaux entre deux images : une explosion en demande plus de cent d'un coup.
+const file = []; let enJeu = false, prevu = false;
+const suivant = () => { prevu = true; setTimeout(() => { prevu = false; enJeu = true; const t = performance.now(); do { try { file.shift()?.(); } catch { /* audio indisponible */ } } while (file.length && performance.now() - t < 3); enJeu = false; if (file.length) suivant(); }); };
+/** Grain court : éclat de sucre, débris. Ceux qui s'entendront plus tard attendent leur tour. */
+const grain = (d, f, v, len = 0.04) => {
+  if (!enJeu || d < 0.1) return breath(d, len, f, f * 0.6, v, 1.1);
+  const t = ac.currentTime + d; file.push(() => breath(Math.max(0, t - ac.currentTime), len, f, f * 0.6, v, 1.1));
+};
 /** Une vraie explosion : tout le reste s'efface un instant, puis choc, souffle, grondement et débris qui retombent. */
 let lastBoom = -1;
 function explode(d, size = 1, power = 1) {
@@ -170,6 +177,6 @@ export function music(on) {
 export function play(name, ...args) {
   shake(name, args[0]);
   if (S.mute) return;
-  try { init(); if (ac.state === 'suspended') ac.resume(); SOUNDS[name](...args); } catch { /* audio indisponible */ }
+  try { init(); if (ac.state === 'suspended') ac.resume(); file.push(() => SOUNDS[name](...args)); if (!prevu && !enJeu) suivant(); } catch { /* audio indisponible */ }
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (ac?.suspend) document.hidden ? ac.suspend() : ac.resume(); });

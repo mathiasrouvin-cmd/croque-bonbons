@@ -1,0 +1,15 @@
+/* Écran de démarrage : le logo Knotry, puis le titre et la barre. Il se retire quand la carte est prête. */
+#accueil,#accueil>div{position:fixed;inset:0;overflow:hidden}#accueil{z-index:99;animation:secours 0s 15s both}#accueil i{position:absolute;font-style:normal}#accueil svg{display:block;width:100%;height:100%;overflow:visible}
+#accueil .titre{background:repeating-conic-gradient(from 0deg at 50% 38%,#ec3f7c 0 20deg,#dc2163 20deg 40deg)}#accueil .titre>i{aspect-ratio:1;max-width:130px}
+#accueil .star{position:absolute;left:50%;top:17%;width:min(56vw,33vh,300px);translate:-50% 0}
+#accueil .nom{position:absolute;left:0;right:0;top:50%;text-align:center;font:400 min(19vw,11vh,96px)/.92 Lilita,"Arial Rounded MT Bold",system-ui,sans-serif;color:#fff;-webkit-text-stroke:.18em #7a0b3b;paint-order:stroke fill}
+#accueil .barre{position:absolute;left:50%;bottom:8%;width:min(66vw,330px);height:24px;translate:-50% 0;border-radius:99px;background:#7a0b3b;padding:5px}#accueil .barre span{display:block;position:relative;height:100%;border-radius:99px;overflow:hidden}
+#accueil .barre i{inset:0;border-radius:99px;background:#ffd02e;animation:barre 2.6s 1.2s cubic-bezier(.15,.7,.3,1) both}
+#accueil .studio{background:#2a0f45;display:grid;place-items:center;animation:part .3s 1.35s ease-in both}
+#accueil .mot{position:relative;width:min(74vw,440px);aspect-ratio:474/152}#accueil .l path{fill:none;stroke:#fff3e2;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+#accueil .l{animation:pop .42s calc(var(--i)*55ms) cubic-bezier(.2,.9,.3,1) both}#accueil .n{animation:noue .8s .1s cubic-bezier(.2,.9,.25,1) both}
+.vite #accueil .studio{display:none}.vite #accueil .barre i{animation-delay:0s}
+#accueil.fini{opacity:0;transition:opacity .28s .16s;pointer-events:none}#accueil.fini .barre i{animation:none;transition:transform .16s}
+@keyframes pop{from{opacity:0;transform:translateY(26px)}}@keyframes noue{from{opacity:0;transform:rotate(-200deg) scale(.3)}}
+@keyframes part{to{opacity:0;visibility:hidden}}@keyframes barre{from{transform:translateX(-100%)}to{transform:translateX(-8%)}}@keyframes secours{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#accueil .l,#accueil .n{animation:none}}

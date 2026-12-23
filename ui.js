@@ -17,7 +17,8 @@ export function h(tag, props = {}, ...kids) {
   return el;
 }
 export const ico = (html, cls = '') => h('span.ico' + (cls && '.' + cls), { html, 'aria-hidden': 'true' });
-export const nf = n => Number(n).toLocaleString(locale);
+const MILLE = locale === 'fr-FR' ? '\u202f' : ','; // même écriture que toLocaleString, sans charger le format du pays (long au démarrage)
+export const nf = n => (n = Number(n), Number.isInteger(n) ? String(n).replace(/\B(?=(\d{3})+$)/g, MILLE) : n.toLocaleString(locale));
 let tt;
 export function toast(msg) {
   const t = $('#toast'), open = $('#modal').open;
@@ -62,6 +63,8 @@ export function modal(title, body, buttons = [], { locked = false, enseigne, cad
     const fen = h('.fen', {}, !locked && h('button.close.rond.rose', { 'aria-label': 'Fermer', html: image('croix'), onclick: () => end(null) }) || '', corps,
       h('.mbtns' + (pile ? '.pile' : ''), {}, h('span.suite', { 'aria-hidden': 'true' }), buttons.map(b => h('button.btn' + (b.kind ? '.' + b.kind : '') + (tr(b.label).length < 11 ? '.court' : ''), { onclick: () => end(b.value), 'aria-label': PRIX.test(tr(b.label)) ? b.label : null }, etiquette(tr(b.label))))));
     d.replaceChildren(h2, fen);
+    // La fiche d'un niveau est riche : son contenu est mis en page juste après l'ouverture, pendant que la fenêtre est encore transparente
+    if (classe.includes('avant') && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const btns = fen.lastChild; corps.hidden = btns.hidden = true; setTimeout(() => { corps.hidden = false; setTimeout(() => (btns.hidden = false)); }); }
     d.oncancel = e => { e.preventDefault(); if (!locked) end(null); };
     d.showModal(); cintrer(h2, sign); document.fonts?.ready.then(() => h2.isConnected && cintrer(h2, sign)); corps.scrollTop = 0;
     const suite = () => fen.classList.toggle('defile', corps.scrollHeight - corps.clientHeight - corps.scrollTop > 12);

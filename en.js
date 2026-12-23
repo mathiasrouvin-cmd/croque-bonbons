@@ -2766,5 +2766,7 @@ Des cœurs : 5 vies, une nouvelle toutes les 25 minutes. Rejouer un niveau réus
 Des missions chaque jour, le panier, la montée du week-end et un album de souvenirs.|Daily missions, the basket, the weekend climb and an album of memories.
 Les caméléons sont beaucoup plus lisibles et les bonbons ont un léger relief.|Chameleons are much easier to read and candies have a soft relief.
 La guilde et le classement s'ouvrent tout de suite, sans attendre.|The guild and the ranking open right away, without waiting.
+Un nouvel écran de démarrage, le temps que le jeu se prépare.|A new opening screen while the game gets ready.
+Les explosions et les fins de partie sont plus fluides.|Explosions and end-of-level finales are smoother.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
