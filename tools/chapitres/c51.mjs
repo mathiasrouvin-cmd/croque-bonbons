@@ -1,240 +1,325 @@
-// Chapitre 51 « Toundra Eucalyptus » (1001 à 1020) : la première fleur.
-// Le grand dégel commence et les abeilles se sont levées bien trop tôt : pas une fleur dans toute la toundra ! Naya, la petite éleveuse de rennes,
-// part leur en trouver une avec son traîneau (1-6), passe la rivière en crue (7) et fait halte chez les siens (8-9). La seule fleur du pays, elle la découvre
-// au bout de la trompe d'un mammouth pris dans la glace depuis dix mille ans (10). Il fond, se réveille… et il a attrapé un gros rhume : chaque
-// « atchoum ! » regèle tout (11). On cherche le remède, l'eucalyptus (12-14), les abeilles et les oies montrent le chemin (15-16), le dernier rameau
-// dort dans le glacier (17). Alors la toundra fleurit (18), le miel coule (19), et il ne reste qu'à le faire boire au Mammouth enrhumé (20).
-// Prisons = le givre et la glace ; abeilles = l'essaim affamé ; géants = rennes et mammouth ; chocolat = la tourbe ; flacons = l'eucalyptus.
-const N = '.........', _ = '_________', V = '         '; // calque vide ; rangée pleine ; rangée de trous
+// Chapitre 51 « Toundra Eucalyptus » (1001 à 1020) : la première fleur, et le premier rhume.
+// Le grand dégel commence et les abeilles se sont levées bien trop tôt : pas une fleur dans toute la toundra ! Naya, la petite éleveuse de rennes, attelle Tuktu
+// et part leur en trouver une (1-3). En route, un rocher poilu la suit : c'est Bouloche, un bébé mammouth qui cherche son grand-père (4-5).
+// La pêche, la rivière qui craque, le soleil qui ne se couche pas, la halte chez les siens (6-9)… et voilà Papi, endormi depuis dix mille ans, une fleur au bout de la trompe (10).
+// Il se réveille avec un énorme rhume : chaque « atchoum ! » regèle tout (11). Une cousine koala envoie la recette (12), la nuit regèle (13), la bouilloire chante (14),
+// une abeille et une oie montrent le chemin (15-16), on cueille le dernier rameau d'eucalyptus (17). La toundra fleurit (18), les abeilles ont leur miel (19),
+// et il ne reste qu'à faire avaler la tisane à Papi Mammouth, qui déteste ça (20).
+// Silhouettes = images : un traîneau, une tête de renne, une yourte et son tuyau, une empreinte, un papillon, un omble, une rivière en biais, un soleil et ses reflets, deux yourtes et leur marmite,
+// un mammouth de profil, un éternuement, un koala, un cadenas, une bouilloire, un huit, une oie, un rameau, une fleur en pot, une abeille, Papi de face.
+// Caisses : seulement la porte de la yourte (3), les deux banquises (8), le socle de la bouilloire (14) et le fond du pot de la fleur (18).
+const N = '.........', _ = '_________'; // ligne vide d'un calque ; rangée pleine de bonbons
+export const habillage = {
+  vedettes: ['bubbles', 'choco'],
+  couleurs: { cadre: '#e6f3e0', ombre: '#3f6a56', panneau: '#a5cbb4', ciel: '#f5faf0', ciel2: '#d3e6ee', sol: '#b3bf8e', contour: '#4d7d68', carte: ['#b9dcc4', '#5f9680'] },
+  // Bouloche : une tête de laine rousse, un toupet, deux oreilles, une trompe claire et deux défenses d'ivoire
+  embleme: '<path d="M26 40Q2 24 4 52 8 72 28 64Z" fill="#8f3d1c" INK/><path d="M74 40Q98 24 96 52 92 72 72 64Z" fill="#8f3d1c" INK/><path d="M20 50Q20 20 38 16 42 4 50 4 58 4 62 16 80 20 80 50 80 74 50 74 20 74 20 50Z" fill="#c4622d" INK/><path d="M36 62Q26 78 12 76 14 94 32 92 44 88 46 68Z" fill="#fff4d8" INK/><path d="M64 62Q74 78 88 76 86 94 68 92 56 88 54 68Z" fill="#fff4d8" INK/><path d="M38 46Q50 36 62 46L59 90Q50 99 41 90Z" fill="#eda671" INK/><path d="M27 34Q34 24 50 24 66 24 73 34 64 40 58 32 50 42 42 32 36 40 27 34Z" fill="#7a3015"/><circle cx="31" cy="50" r="5" fill="#2b1a2e"/><circle cx="69" cy="50" r="5" fill="#2b1a2e"/>',
+};
 export default [
   // --- Le grand dégel ---
-  { nom: 'Le dernier flocon', idee: 'Le tout dernier flocon de l\'hiver s\'est posé au milieu de la toundra : casse son cœur, et ses six branches tomberont vers toi.', couleurs: 5, coups: 16, buts: { cages: true },
-    plan: [V, _, _, _, _, _, _, _, _, _, V],
-    sur: [N, '....K....', '.k..k..k.', '..k.k.k..', '...kKk...', '.KKKKKKK.', '...kKk...', '..k.k.k..', '.k..k..k.', '....k....', N] },
-
-  { nom: 'Des abeilles trop matinales', idee: 'Tout l\'essaim se serre sous le toit de la yourte pour avoir chaud : prends-en plusieurs d\'un coup avant qu\'elles s\'éparpillent.', couleurs: 5, coups: 18, buts: { flies: true, collect: { 1: 66 } },
+  { nom: 'Le traîneau sans neige', idee: 'Le train est le patin du traîneau : joue contre lui pour avancer, et dégèle les bagages au-dessus pour laisser passer les bulles.', couleurs: 5, coups: 23, buts: { rails: true, cages: true, bubbles: true },
+    en: 'The Snowless Sled', conte: ['Les abeilles sont levées, mais pas une fleur ! Naya attelle Tuktu. Et la neige ?', 'The bees are up, but there is not one flower! Naya harnesses Tuktu. And the snow?'],
     plan: [
-      '    _    ',
-      '   ___   ',
-      '  _____  ',
-      ' _______ ',
-      _,
-      ' _______ ',
-      ' _______ ',
-      ' _______ ',
-      ' _______ ',
-      ' __   __ ',
-      ' __   __ '],
-    sur: [N, '...b.b...', '..b.b.b..', '.b.b.b.b.', '..b...b..', N, N, N, N, N, N] },
-
-  { nom: 'Le traîneau sans neige', idee: 'Plus de neige, plus de glisse ! Décharge les sacs du traîneau par l\'avant ou par l\'arrière, et profite des abeilles venues les renifler.', couleurs: 5, coups: 24, buts: { crates: true, flies: true },
-    plan: [
-      '         ',
-      '   ____  ',
-      '  ______ ',
+      '_____  __',
+      '_____   _',
+      '_____   _',
       _, _, _, _,
-      '___222___',
-      '_2222222_',
-      '_2222222_',
-      '222222222'],
-    sur: [N, '...b..b..', N, 'b...b...b', N, '.b..b..b.', 'b.......b', N, N, N, N] },
-
-  { nom: 'La source fume', idee: 'La vapeur emporte tout vers le haut, où pendent de gros glaçons : fais-les fondre par la pointe, la source réchauffera le reste.', couleurs: 5, coups: 26, envers: true, buts: { cages: true, jelly: true },
-    plan: [
-      _, _, _, _, _, _,
-      '___   ___',
-      '__     __',
-      '__     __',
-      '___   ___',
-      ' _______ '],
-    sur: ['KKKKKKKKK', 'KK..K..KK', '.K..K..K.', N, N, N, N, N, N, N, N],
-    fond: [N, N, N, N, N, '..jjjjj..', '.Jj...jJ.', '.j.....j.', '.j.....j.', '.JJ...JJ.', '..jjjjj..'] },
-
-  { nom: 'Un renne dans la gadoue', idee: 'Le gros Tuktu s\'est enlisé dans la tourbe, qui gagne du terrain : bois-en un peu à chaque coup, et pousse-lui les fesses entre deux.', couleurs: 5, coups: 21, buts: { choco: true, giants: true },
-    plan: [
-      '__     __',
-      '___   ___',
-      _, _, _, _, _, _,
-      'XX_____XX',
-      'XXX___XXX',
-      'XXXX_XXXX'],
-    geants: [[3, 4, 3, 5, 15]] },
-
-  { nom: 'Les saules nains givrés', idee: 'Entre les buissons givrés, trois allées où l\'essaim tourne en rond : une allée bien dégagée laisse filer les abeilles chez la voisine.', couleurs: 5, coups: 19, buts: { flies: true, cages: true },
-    plan: [
-      ' _______ ',
-      _, _, _, _, _, _, _, _, _,
-      '         '],
-    sur: [N, 'b..b.b..b', N, 'b.K.b.K.b', '..K...K..', 'b.K.b.K.b', '.KKK.KKK.', '.KKKbKKK.', '.KKK.KKK.', N, N] },
-
-  // 7. DIFFICILE
-  { nom: 'L\'embâcle', idee: 'Les glaces en dérive ont bouché la rivière entre ses deux berges : perce un seul passage, puis rince la gelée retenue en aval.', couleurs: 5, coups: 21, buts: { cages: true, jelly: true },
-    plan: [
-      _, _, _, _,
-      ' _______ ',
-      '  _____  ',
-      '  _____  ',
-      '  _____  ',
-      ' _______ ',
+      '__ ___ __',
+      '__ ___ __',
       _,
-      _],
-    sur: [N, N, N, N, '.KKKKKKK.', '..KKKKK..', '..KKKKK..', '..KKKKK..', N, N, N],
-    fond: [N, N, N, N, N, N, N, N, '.JJJJJJJ.', 'JJJJJJJJJ', 'JJJJJJJJJ'] },
+      ' UUUUUUU '],
+    sur: [N, N, N, N, '.kkkkkk..', '.kkkkkk..', '.kkkkkk..', N, N, N, N],
+    rails: [[[1, 9], [8, 9], [8, 6]]] },
 
-  // 8. REPOS
-  { nom: 'Le soleil de minuit', idee: 'Il se pose sur l\'horizon et ne se couche pas : prends ton temps, cueille ses rayons jaunes et leurs reflets rouges.', couleurs: 5, coups: 21, buts: { collect: { 0: 63, 2: 63 } },
+  { nom: 'Un renne dans la gadoue', idee: 'Tuktu a perdu ses deux grelots dans la tourbe : mange-la avant qu\'elle remonte, puis gratte la mousse de chaque côté du museau.', couleurs: 5, coups: 24, buts: { choco: true, treasures: true },
+    en: 'A Reindeer in the Mud', conte: ['Tuktu s\'enlise jusqu\'au menton. Il a perdu ses grelots, mais pas l\'appétit.', 'Tuktu sinks up to his chin. He has lost his bells, but not his appetite.'],
     plan: [
-      '   ___   ',
-      '  _____  ',
-      ' _______ ',
-      _, _, _, _,
-      V,
-      ' _______ ',
-      '  _____  ',
-      '   ___   '] },
-
-  { nom: 'Deux yourtes, une marmite', idee: 'À gauche les abeilles se sont invitées, à droite le givre est entré : la marmite du milieu relie les deux yourtes, joue-la pour les deux.', couleurs: 5, coups: 25, buts: { flies: true, cages: true },
-    plan: [
-      ' __   __ ',
-      '____ ____',
-      '____ ____',
-      '____ ____',
-      '____ ____',
-      _, _, _,
-      '____ ____',
-      '____ ____',
-      V],
-    sur: [N, 'b..b.....', '.bb...KKK', 'b..b..KKK', '......KKK', '......KKK', '......KKK', '......KKK', N, N, N] },
-
-  // 10. LE GRAND TABLEAU
-  { nom: 'Dix mille ans de sieste', idee: 'Un mammouth entier dans la glace, et une fleur au bout de sa trompe ! Libère son gros dos, puis descends la trompe jusqu\'au trésor.', couleurs: 5, coups: 27, buts: { cages: true, treasures: true },
-    plan: [
-      '  ___    ',
-      ' ______  ',
-      ' ________',
-      _,
-      _,
-      _,
-      '__ ______',
-      '__ ______',
-      '__ __ __ ',
-      '__ __ __ ',
-      '__ __ __ '],
-    sur: [N, N, '.....kkk.', '....KKKKK', '....KKKKK', '....kkkkk', '....kkkkk', N, N, N, N],
-    fond: [N, N, N, N, N, N, N, N, N, 'jj.......', 'JJ.......'],
-    tresors: [[0, 9, 2, 2]] },
-
-  // --- Le mammouth a un rhume ---
-  { nom: 'Atchoum !', idee: 'Le mammouth éternue et deux courants d\'air emportent l\'essaim : attends les abeilles là où le vent les pousse, puis réchauffe sa grosse tête entre les congères.', couleurs: 5, coups: 24, buts: { giants: true, flies: true, crates: true },
-    plan: [
-      '__     __',
+      '_ _   _ _',
       '___   ___',
-      _, _, _, _, _,
-      '22_____22',
-      '22_____22',
-      '33_____33',
-      '222___222'],
-    sur: [N, 'b.b...b.b', 'b.b...b.b', N, 'b.b...b.b', 'b.......b', N, N, N, N, N],
-    geants: [[2, 6, 5, 4, 15]], tapis: [[2, 1], [4, -1]] },
-
-  { nom: 'Tisane d\'eucalyptus', idee: 'Naya cherche le remède au fond de la grande marmite : le vert et le bleu infusent sous une croûte d\'écorce, ouvre le côté dont tu as la couleur.', couleurs: 5, coups: 23, buts: { vases: true, crates: true },
-    plan: [
-      '__     __',
-      _, _, _, _, _,
-      ' _______ ',
-      ' 333_333 ',
-      ' 333_333 ',
-      ' ddd3eee ',
-      '  dd3ee  '] },
-
-  // 13. DIFFICILE
-  { nom: 'La nuit a tout regelé', idee: 'Un éternuement de trop, et la toundra est reprise d\'un seul bloc : le ciel est encore libre, choisis la colonne par où commencer le dégel.', couleurs: 5, coups: 27, buts: { cages: true },
-    plan: [
-      ' _______ ',
-      _, _, _, _, _, _, _, _, _,
-      ' _______ '],
-    sur: [N, N, N, N, N, 'KKKKKKKKK', 'KKKKKKKKK', 'KKKKKKKKK', 'KKKKKKKKK', 'KKKKKKKKK', '.KKKKKKK.'] },
-
-  // 14. REPOS
-  { nom: 'La botte de feutre', idee: 'Une botte sèche au coin du poêle : la tige est étroite, le pied est large, prépare tes rayés en bas et la laine bleue suivra.', couleurs: 5, coups: 20, buts: { collect: { 4: 72 }, special: { r: 5 } },
-    plan: [
-      '______   ',
-      '______   ',
-      '_____    ',
-      '_____    ',
-      '_____    ',
-      '______   ',
-      '________ ',
-      _, _,
-      V,
-      '_________'] },
-
-  // --- La piste du remède ---
-  { nom: 'La danse en huit', idee: 'Pour indiquer un chemin, une abeille danse en huit : suis sa trace de gelée, elle tourne autour de deux gros cailloux qui gênent toute la ronde.', couleurs: 5, coups: 18, buts: { flies: true, jelly: true, giants: true },
-    plan: [_, _, _, _, _, _, _, _, _, _, _],
-    sur: ['b.......b', N, '.b.....b.', 'b.......b', N, 'b..b.b..b', N, 'b.......b', '.b.....b.', N, 'b.......b'],
-    fond: [N, '..JJJJJ..', '.JJ...JJ.', '.JJ...JJ.', '.JJJ.JJJ.', '..JJJJJ..', '.JJJ.JJJ.', '.JJ...JJ.', '.JJ...JJ.', '..JJJJJ..', N],
-    geants: [[3, 2, 3, 2, 15], [3, 7, 3, 2, 15]] },
-
-  { nom: 'Les oies reviennent', idee: 'Elles volent en V, le bec dans les nuages et du givre sur les plumes : tout monte avec elles, ouvre le ciel pour le chef de file.', couleurs: 5, coups: 27, envers: true, buts: { cages: true, crates: true },
-    plan: [
-      '222222222',
-      '22_____22',
-      '_________',
-      _, _, _, _, _,
-      '____ ____',
       '___   ___',
-      '__     __'],
-    sur: [N, N, '....K....', '...KKK...', '..KKKKK..', '.KKK.KKK.', 'KKK...KKK', 'KK.....KK', N, N, N] },
-
-  // 17. SUPER DIFFICILE
-  { nom: 'Le dernier rameau', idee: 'Le dernier rameau d\'eucalyptus dort au creux du glacier, derrière deux portes : descends chercher les clés sous la glace sans oublier l\'essaim qui te suit.', couleurs: 5, coups: 21, buts: { keys: true, cages: true, flies: true, jelly: true },
-    plan: [
-      '   ___   ',
-      '  _____  ',
-      _, _, _, _,
-      'GGG___GGG',
-      'GGG___GGG',
-      'GGG___GGG',
-      'GGG333GGG',
-      'GGGKKKGGG'],
-    sur: [N, N, 'b.b...b.b', N, 'b.b...b.b', '...KKK...', '...KKK...', '...KKK...', '...KKK...', N, N],
-    fond: [N, N, N, N, N, N, 'JJJ...JJJ', 'JJJ...JJJ', 'JJJ...JJJ', 'JJJ...JJJ', N] },
-
-  // 18. REPOS
-  { nom: 'La toundra en fleurs', idee: 'En une nuit, tout a éclos ! Cueille les pétales roses et les feuilles vertes autour du cœur de la fleur.', couleurs: 5, coups: 20, buts: { collect: { 1: 68, 3: 68 } },
-    plan: [
-      '  __ __  ',
-      ' _______ ',
-      _, _,
-      '____ ____',
-      '___   ___',
-      '____ ____',
-      _, _,
-      ' _______ ',
-      '  __ __  '] },
-
-  { nom: 'Le miel décoince tout', idee: 'Le premier miel d\'eucalyptus coule du sommet, mais la glace serre encore les deux berges : dégage un côté, puis laisse le miel filer vers l\'autre.', couleurs: 5, coups: 24, buts: { jam: 72, cages: true },
-    plan: [
-      '   ___   ',
-      '  _____  ',
-      ' _______ ',
-      _, _, _, _, _, _, _,
-      '___   ___'],
-    sur: [N, N, N, N, N, N, 'KKK...KKK', 'KKK...KKK', 'KKK...KKK', 'KKK...KKK', N],
-    fond: ['...ccc...', N, N, N, N, N, N, N, N, N, N] },
-
-  // 20. GARDIEN
-  { nom: 'Le Mammouth enrhumé', idee: 'Ses deux défenses gardent sa trompe, et son écharpe a gelé autour du cou : réchauffe-lui la gorge pour atteindre ses cœurs. À tes souhaits !', couleurs: 5, coups: 22, buts: { boss: 20, cages: true },
-    plan: [
-      '  _____  ',
       ' _______ ',
       _,
       '__ ___ __',
       _,
       _,
-      '_ _____ _',
-      '_ _____ _',
-      _, _, _],
-    sur: [N, N, N, N, N, N, N, N, 'KKKKKKKKK', 'KKKKKKKKK', '......KK.'] },
+      'XXXX_XXXX',
+      'XXXX_XXXX',
+      'XXXX_XXXX'],
+    fond: [N, N, N, N, N, N, N, N, 'JJJ...JJJ', 'JJJ...JJJ', 'JJJ...JJJ'],
+    tresors: [[0, 8, 3, 3], [6, 8, 3, 3]] },
+
+  { nom: 'La poule garde la yourte', idee: 'La poule pond au milieu de la yourte : tourne autour d\'elle, et casse la porte en bois où ses œufs vont se cacher.', couleurs: 5, coups: 21, poules: [[4, 4]], buts: { golden: 9, crates: true },
+    en: 'The Hen Guards the Yurt', conte: ['« Une fleur ? Connais pas », dit la poule. « Un œuf, en revanche… »', '"A flower? Never heard of it," says the hen. "An egg, on the other hand…"'],
+    plan: [
+      '     __  ',
+      '   ____  ',
+      '  _____  ',
+      ' _______ ',
+      _, _, _,
+      '___222___',
+      '___222___',
+      '___222___',
+      '___222___'] },
+
+  { nom: 'Le rocher poilu', idee: 'Un petit rocher poilu se promène sous les orteils de l\'empreinte ; les clés sont au talon, dans les noix, qui veulent deux coups de suite.', couleurs: 5, coups: 23, buts: { giants: true, keys: true, nuts: true, jelly: true },
+    en: 'The Hairy Boulder', conte: ['Une empreinte énorme. Et derrière Naya, un rocher poilu… qui fait « coucou ».', 'A huge footprint. And behind Naya, a hairy boulder… that says "peekaboo".'],
+    plan: [
+      '   ___   ',
+      '__ ___ __',
+      '__ ___ __',
+      _, _, _, _,
+      'NN_GGG_NN',
+      'NN_GGG_NN',
+      ' KNGGGNK ',
+      '  _GGG_  '],
+    fond: [N, N, N, N, N, N, N, '...JJJ...', '...JJJ...', '...JJJ...', '...JJJ...'],
+    geants: [[0, 3, 2, 2, 8, 'marche']] },
+
+  { nom: 'Bouloche et le papillon', idee: 'Bouloche est tombé dans la confiture en suivant un papillon : pars du haut des ailes, et tartine jusqu\'à leurs pointes.', couleurs: 5, coups: 19, buts: { jam: 70, giants: true },
+    en: 'Fluffball and the Butterfly', conte: ['C\'est Bouloche, un bébé mammouth ! Il court après un papillon. Splotch : confiture.', 'It is Fluffball, a baby mammoth! He chases a butterfly. Splat: right into the jam!'],
+    plan: [
+      '__     __',
+      '___   ___',
+      '____ ____',
+      _, _,
+      ' _______ ',
+      ' _______ ',
+      _,
+      '____ ____',
+      '___   ___',
+      '__     __'],
+    fond: ['cc.....cc', 'ccc...ccc', N, N, N, N, N, N, N, N, N],
+    geants: [[3, 4, 3, 2, 8]] },
+
+  // --- Au fil de la rivière ---
+  { nom: 'L\'omble change d\'écailles', idee: 'Les écailles hésitent entre deux couleurs : attends la bonne pour réussir une grande combinaison, et vise les boîtes en fer du ventre.', couleurs: 5, coups: 22, buts: { tins: true, special: { r: 7 } },
+    en: 'The Char Changes Scales', conte: ['Au bout de la ligne, un poisson vexé : « Attendez, je change de tenue ! »', 'At the end of the line, a miffed fish: "Hold on, I am changing outfits!"'],
+    plan: [
+      '   ___   ',
+      '  _____ _',
+      ' _____ __',
+      '______ __',
+      _, _, _,
+      '______ __',
+      ' IIIII __',
+      '  IIII  _',
+      '   __    '],
+    sur: [N, N, N, N, '..mmmmm..', '..mmmmm..', '..mmmmm..', N, N, N, N] },
+
+  // 7. DIFFICILE
+  { nom: 'L\'embâcle', idee: 'La rivière est prise en biais : chaque coffre veut ses trois couleurs, et toute la rive basse est prise sous une glace épaisse.', couleurs: 5, coups: 20, buts: { chests: true, flies: true, cages: true },
+    en: 'The Ice Jam', conte: ['Crac ! La rivière part en morceaux, avec les malles de Naya dessus.', 'Crack! The river breaks into pieces, with Naya\'s trunks on top.'],
+    plan: [
+      '______   ',
+      '______   ',
+      '_______  ',
+      '________ ',
+      _, _, _,
+      ' ________',
+      '  _______',
+      '   ______',
+      '   ______'],
+    sur: ['bbb......', 'bbb......', 'bbb......', N, N, N, N, '.....bbb.', '..KKKKKKK', '...KKKKKK', '...KKKKKK'],
+    coffres: [[1, 4, [0, 2, 4]], [6, 5, [1, 3, 2]]] },
+
+  // 8. REPOS
+  { nom: 'Le soleil de minuit', idee: 'Deux courants glissent sous le soleil et t\'amènent les bonbons : cueille ses rayons jaunes et fais fondre les deux banquises.', couleurs: 5, coups: 21, buts: { crates: true, collect: { 2: 68 } },
+    en: 'The Midnight Sun', conte: ['Minuit, plein soleil. « Au lit ! » dit Naya. « Mais il fait jour ! » dit Bouloche.', 'Midnight, broad daylight. "Bedtime!" says Naya. "But it is day!" says Fluffball.'],
+    plan: [
+      '   ___   ',
+      '  _____  ',
+      ' _______ ',
+      ' _______ ',
+      _,
+      ' _______ ',
+      ' _______ ',
+      _,
+      '  _____  ',
+      '222___222',
+      '333   333'],
+    tapis: [[4, 1], [7, -1]] },
+
+  { nom: 'Deux yourtes, une marmite', idee: 'La vapeur de la marmite se lève avec du vert ; chaque yourte a sa couleur de flacons, au bout d\'un couloir étroit.', couleurs: 5, coups: 26, buts: { vases: true, jelly: true },
+    en: 'Two Yurts, One Pot', conte: ['Chez l\'oncle, c\'est trop salé. Chez la tante, trop sucré. On mélange !', 'At Uncle\'s it is too salty. At Auntie\'s, too sweet. Mix them up!'],
+    plan: [
+      ' _     _ ',
+      '___   ___',
+      '____ ____',
+      _, _, _, _,
+      '__ ___ __',
+      '__ ___ __',
+      'aa ccc ee',
+      'aa ccc ee'],
+    fond: [N, N, N, N, N, '...jjj...', '...jjj...', '...JJJ...', '...JJJ...', N, N],
+    brume: { compte: [[3, 17]], zone: [N, N, N, N, N, '...111...', '...111...', '...111...', '...111...', '...111...', '...111...'] } },
+
+  // 10. LE GRAND TABLEAU
+  { nom: 'Dix mille ans de sieste', idee: 'Un mammouth entier ! Des ballons dans la trompe, des hérissons endormis dans la laine des pattes : souffle au bon moment, quand ils se réveillent.', couleurs: 5, coups: 28, buts: { hedgehogs: true, balloons: true },
+    en: 'A Ten-Thousand-Year Nap', conte: ['« Papi ! » crie Bouloche. Et là, au bout de la trompe… une fleur !', '"Grandpa!" cries Fluffball. And there, at the tip of the trunk… a flower!'],
+    plan: [
+      ' ___     ',
+      '____ ___ ',
+      _, _, _, _,
+      '__ ______',
+      '__ ______',
+      '__ Hh  hH',
+      'OO hH  Hh',
+      'OO Hh  hH'] },
+
+  // --- Papi a un rhume ---
+  { nom: 'Atchoum !', idee: 'L\'éternuement a tout éclaboussé de tourbe : perce le cœur de l\'éclat, les bulles du dessous ne montent que par là.', couleurs: 5, coups: 21, buts: { choco: true, bubbles: true },
+    en: 'Achoo!', conte: ['Papi ouvre un œil, puis l\'autre, puis… AAA… AAAA… tous aux abris !', 'Grandpa opens one eye, then the other, then… AAA… AAAA… take cover!'],
+    plan: [
+      '_   _   _',
+      '__ ___ __',
+      _,
+      ' _______ ',
+      '__XXXXX__',
+      'XXXXXXXXX',
+      ' XXXXXXX ',
+      'XXXXXXXXX',
+      '_UUUUUUU_',
+      'UU UUU UU',
+      'U   U   U'] },
+
+  { nom: 'La recette du koala', idee: 'Les baies tombent des oreilles jusqu\'au menton ; la glace retient les joues, et les œufs bouchent la sortie.', couleurs: 5, coups: 25, cerises: 4, buts: { cherries: 4, cages: true, eggs: true },
+    en: 'The Koala\'s Recipe', conte: ['Réponse de la cousine koala : « Eucalyptus. Et une sieste. Surtout une sieste. »', 'Cousin Koala writes back: "Eucalyptus. And a nap. Mostly a nap."'],
+    plan: [
+      '___   ___',
+      '___   ___',
+      _, _,
+      _,
+      ' __ _ __ ',
+      ' _______ ',
+      ' _______ ',
+      ' _______ ',
+      ' FFFFFFF ',
+      '  _____  '],
+    sur: [N, N, N, N, N, N, '.KK...KK.', '.KKK.KKK.', '.KKK.KKK.', N, N] },
+
+  // 13. DIFFICILE
+  { nom: 'La nuit a tout regelé', idee: 'Un cadenas de glace : les deux clés dorment sous les noix du milieu, et la mousse épaisse attend derrière les volets des côtés.', couleurs: 5, coups: 23, buts: { nuts: true, keys: true, jelly: true },
+    en: 'The Night Froze It All Again', conte: ['Un atchoum de trop : la toundra est fermée à clé. Même le thé est coincé.', 'One achoo too many: the tundra is locked shut. Even the tea is stuck.'],
+    plan: [
+      '  _____  ',
+      ' _______ ',
+      ' __   __ ',
+      ' __   __ ',
+      _, _, _,
+      'GG_____GG',
+      'GGNNNNNGG',
+      'GGNNNNNGG',
+      'GG_KNK_GG'],
+    fond: [N, N, N, N, N, N, N, 'JJ.....JJ', 'JJ.....JJ', 'JJ.....JJ', 'JJ.....JJ'] },
+
+  // 14. REPOS
+  { nom: 'La bouilloire chante faux', idee: 'Une pause au chaud : la poule couve la bouilloire, joue autour d\'elle et laisse tomber ses œufs sur le socle en bois.', couleurs: 5, coups: 21, poules: [[3, 5]], buts: { golden: 9, crates: true },
+    en: 'The Kettle Sings Off-Key', conte: ['La bouilloire siffle, la poule l\'accompagne. Papi réclame des bouchons d\'oreilles.', 'The kettle whistles, the hen sings along. Grandpa asks for earplugs.'],
+    plan: [
+      '   ___   ',
+      '  _____  ',
+      '_ ______ ',
+      '_________',
+      '______ __',
+      '______ __',
+      '______ __',
+      ' ________',
+      ' _______ ',
+      ' _______ ',
+      '  22222  '] },
+
+  // --- La piste du remède ---
+  { nom: 'La danse en huit', idee: 'L\'abeille danse en huit et sème son pollen : étale-le d\'une boucle à l\'autre par la taille, en gardant des bonbons spéciaux pour les boîtes.', couleurs: 5, coups: 26, buts: { jam: 57, tins: true },
+    en: 'The Figure-Eight Dance', conte: ['Une abeille indique le chemin en dansant. Bouloche danse aussi. On est perdus.', 'A bee dances the directions. Fluffball dances too. Now everyone is lost.'],
+    plan: [
+      '  _____  ',
+      ' _______ ',
+      '___   ___',
+      '___   ___',
+      ' _______ ',
+      '  _____  ',
+      ' _______ ',
+      '___   ___',
+      '___   ___',
+      '___TTT___',
+      ' _TTTTT_ '],
+    fond: ['..ccccc..', '.ccccccc.', N, N, N, N, N, N, N, N, N] },
+
+  { nom: 'L\'oie connaît un raccourci', idee: 'Un nuage cache la mousse sous l\'oie : lève-le avec du rouge, pendant que ses deux valises attendent chacune leurs couleurs.', couleurs: 5, coups: 24, buts: { chests: true, jelly: true },
+    en: 'The Goose Knows a Shortcut', conte: ['« Tout droit, puis à gauche au troisième nuage », dit l\'oie. Il y en a cent.', '"Straight on, then left at the third cloud," says the goose. There are a hundred.'],
+    plan: [
+      ' ___     ',
+      '____     ',
+      '____     ',
+      ' ___    _',
+      ' ___  ___',
+      ' ________',
+      _, _, _,
+      ' ________',
+      '  _______'],
+    fond: [N, N, N, N, N, N, N, N, '..JJJJJJJ', '..JJJJJJJ', '..JJJJJJJ'],
+    coffres: [[2, 5, [1, 2, 3]], [6, 5, [0, 3, 4]]],
+    brume: { compte: [[0, 22]], zone: [N, N, N, N, N, N, N, N, '..1111111', '..1111111', '..1111111'] } },
+
+  // 17. SUPER DIFFICILE
+  { nom: 'Le dernier rameau', idee: 'Chaque feuille est un flacon de sa couleur, au bout d\'une tige étroite ; les ballons du pied peuvent en souffler plusieurs, si les abeilles te laissent faire.', couleurs: 5, coups: 18, buts: { vases: true, flies: true, balloons: true },
+    en: 'The Last Sprig', conte: ['Le voilà ! Le dernier rameau d\'eucalyptus. Il sent si fort que l\'oie a le bec débouché.', 'There it is! The last eucalyptus sprig. It smells so strong it cleared the goose\'s beak.'],
+    plan: [
+      '   ___   ',
+      ' _______ ',
+      _, _,
+      '  _____  ',
+      'aa_____ee',
+      'aaa___eee',
+      '  a___e  ',
+      'ddd___bbb',
+      'ddd___bbb',
+      '   OOO   '],
+    sur: [N, '.bb...bb.', 'bbb...bbb', 'bbb...bbb', N, N, N, N, N, N, N] },
+
+  // 18. REPOS
+  { nom: 'La toundra en fleurs', idee: 'Une pause fleurie : descends la tige, croque la terre avant qu\'elle déborde, puis casse le fond du pot.', couleurs: 5, coups: 25, buts: { choco: true, crates: true },
+    en: 'The Tundra in Bloom', conte: ['Un dernier atchoum, et mille graines s\'envolent : la toundra fleurit d\'un coup !', 'One last achoo, and a thousand seeds fly off: the tundra blooms all at once!'],
+    plan: [
+      '  _____  ',
+      '__ ___ __',
+      _,
+      ' _______ ',
+      _,
+      '__ ___ __',
+      '   ___   ',
+      'XXX___XXX',
+      'XXXX_XXXX',
+      ' XXXXXXX ',
+      '  22222  '] },
+
+  { nom: 'Un miel à grandes ailes', idee: 'Un pot de miel sous chaque aile et un dans le ventre : les hérissons rayent l\'abeille, passe quand ils ouvrent l\'œil.', couleurs: 5, coups: 24, buts: { treasures: true, hedgehogs: true },
+    en: 'Honey on Big Wings', conte: ['L\'essaim offre le premier miel de l\'année. Les hérissons ont déjà la cuillère.', 'The swarm shares the year\'s first honey. The hedgehogs already have a spoon.'],
+    plan: [
+      '   ___   ',
+      '__ ___ __',
+      _, _, _,
+      '__ ___ __',
+      ' _______ ',
+      ' _______ ',
+      ' HhHhHhH ',
+      ' hHhHhHh ',
+      '  HhHhH  '],
+    fond: [N, N, 'JJ.....JJ', 'JJ.....JJ', 'JJ.....JJ', 'JJ.....JJ', '..JJJJJ..', '..JJJJJ..', N, N, N],
+    tresors: [[0, 2, 2, 4], [7, 2, 2, 4], [2, 6, 5, 2]] },
+
+  // 20. GARDIEN
+  { nom: 'Papi Mammouth déteste la tisane', idee: 'Son écharpe est un petit train, sa trompe pétille : garde les bonbons spéciaux pour Papi, et désamorce ses éternuements avant qu\'ils partent.', couleurs: 5, coups: 21, meche: 14, buts: { boss: 21, rails: true, bubbles: true },
+    en: 'Grandpa Mammoth Hates Herbal Tea', conte: ['« Une cuillère pour Naya, une pour Bouloche… » À tes souhaits, Papi !', '"One spoon for Naya, one for Fluffball…" Bless you, Grandpa!'],
+    plan: [
+      '   ___   ',
+      ' _______ ',
+      _, _,
+      '__ ___ __',
+      _, _, _,
+      '__ UUU __',
+      '__ UUU __',
+      '__ UUU __'],
+    sur: [N, N, N, 'tt.....tt', N, N, N, N, '.t.....t.', '.t.....t.', N],
+    rails: [[[0, 6], [8, 6], [8, 10]]] },
 ];

@@ -1,6 +1,6 @@
 # Passation — état au 23/12/2026
 
-En ligne : **2.11.0** (code 26, shell 5, cache `croque-bonbons-v26`). `lisible`, `main` et `blocs` sont au même point ; travailler sur `lisible`. Lire aussi `README.md` et `tools/chapitres/GUIDE.md` (format des chapitres, à lire en entier avant d'en écrire un).
+En ligne : **3.1.0** (code 37, shell 5). `lisible`, `main` et `blocs` sont au même point ; travailler sur `lisible`. Lire aussi `README.md` et `tools/chapitres/GUIDE.md` (format des chapitres, à lire en entier avant d'en écrire un).
 
 ## Règles de conception retenues
 - Interface en français simple ; toute phrase nouvelle a sa ligne `Français|English` dans `public/en.js` (`tests/parametres.e2e.mjs` signale les oublis).
@@ -18,9 +18,9 @@ En ligne : **2.11.0** (code 26, shell 5, cache `croque-bonbons-v26`). `lisible`,
 | 1-100 | générés par `gen-levels.mjs` |
 | 101-300 | chapitres 6 à 15 dessinés, anciens blocs seulement |
 | 301-500 | chapitres 16 à 25 refaits en 2.11.0 : ballons, bulles, géants vivants, habillage, phrase d'histoire par niveau |
-| 501-2000 | chapitres 26 à 100 dessinés, **pas encore repris** : pas d'habillage, encore beaucoup de géants trop solides |
+| 501-2000 | chapitres 26 à 100 refaits en 3.1.0 : neuf nouveaux blocs, habillage, phrase d'histoire par niveau |
 
-Blocs du moteur : ballon (`O`, `o` ; intro 301), géants vivants (`marche`, `cadeau`, `double` ; 361), bulle (`U` ; 401). **Codés et testés mais placés nulle part** : coffres (`coffres`, prévus au 501), train (`rails`, 601), miroir (`miroir: true`, 701). Quand on les place, les retirer de `SOON` dans `tests/engine.test.mjs`.
+Blocs du moteur : ballon (`O`, `o` ; intro 301), géants vivants (`marche`, `cadeau`, `double` ; 361), bulle (`U` ; 401). Depuis la 3.1.0 : brume (501), hérissons (561), coffres (621), noix (681), poules (761), rails (841), boîtes (921), miroir (1021), lampes (1121). Un bloc codé mais pas encore placé se déclare dans `SOON`, dans `tests/engine.test.mjs`.
 
 ## Refaire un chapitre
 1. Consigne type : `tools/releve/consigne-retouche.md`. Méthode qui a bien marché : un agent par chapitre, dix à la fois, chacun ne touche que `tools/chapitres/cNN.mjs`.
@@ -45,6 +45,6 @@ Commencer par un seul chapitre test, le 26 (niveaux 501-520), avec : 4 couleurs 
 Mesures actuelles sur nos 2000 niveaux (`node tools/releve/compare.mjs`) : 5 couleurs dans 99 %, 20,1 coups, 2,0 objectifs, 2,5 sortes de blocs, 17 % de blocs communs entre deux niveaux voisins. Décider à part : garder les coffres au 501 dans le chapitre test ou y mettre le rideau.
 
 ## Limites connues
-- La 2.11.0 n'a pas été essayée sur un vrai téléphone.
+- Android : la fluidité a été améliorée en 3.0.3 (« c'est mieux ») ; les chapitres 26 à 100 n'ont pas encore été joués sur un vrai téléphone.
 - Un ballon qui éclate n'étale pas la confiture.
 - 1-100 et 101-300 n'ont ni habillage ni phrases d'histoire.
