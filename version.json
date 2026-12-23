@@ -1,9 +1,9 @@
 {
-  "code": 27,
+  "code": 28,
   "shell": 5,
-  "name": "2.12.0",
+  "name": "2.13.0",
   "news": [
-    "Le potager (niveaux 161 à 180) est entièrement redessiné : beaucoup moins de caisses, un caractère pour chaque plateau.",
-    "D'autres chapitres refaits arriveront petit à petit."
+    "Trois chapitres redessinés : le marais (niveaux 150 à 160), la ferme de Marguerite (221 à 240) et la boulangerie du volcan (241 à 260).",
+    "Beaucoup moins de caisses, un caractère pour chaque plateau et une petite histoire avant chaque niveau."
   ]
 }

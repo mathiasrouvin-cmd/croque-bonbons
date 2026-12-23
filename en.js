@@ -618,7 +618,7 @@ L'omelette arc-en-ciel|The rainbow omelette
 Tartines du matin|Morning toast
 La laiterie aux trois couloirs|The three-aisle dairy
 Sieste dans le foin|A nap in the hay
-Marguerite et sa sœur|Daisy and her sister
+Marguerite et sa sœur|Marguerite and Her Sister
 Arc-en-ciel sur la plaine|Rainbow over the plain
 Le tri des œufs|Sorting the eggs
 Les clapiers à lapins|The rabbit hutches
@@ -2454,5 +2454,45 @@ Le bocal géant|The Giant Jam Jar
 Le goûter sur la nappe|Tea on the Tablecloth
 Le potager (niveaux 161 à 180) est entièrement redessiné : beaucoup moins de caisses, un caractère pour chaque plateau.|The garden (levels 161 to 180) has been fully redrawn: far fewer crates, and every board has its own character.
 D'autres chapitres refaits arriveront petit à petit.|More redrawn chapters will arrive little by little.
+La barque de la passeuse|The Ferry Boat
+Le papillon qui se souvient|The Butterfly Who Remembers
+Les trois jetées|The Three Jetties
+La lune dans l'eau|The Moon in the Water
+Philippine fait la sieste|Philippine Takes a Nap
+La botte embourbée|The Stuck Boot
+Le toboggan des cerises|The Cherry Slide
+Le seau de l'écluse|The Upside-Down Bucket
+Deux seaux sur l'épaule|Two Pails on a Yoke
+Le bol à moustaches|The Mustache Mug
+L'épouvantail coquet|The Dapper Scarecrow
+Le cochon prend son bain|The Pig Takes a Bath
+Babette couve l'affaire|Babette Hatches a Plan
+Les trous du fromage|The Holes in the Cheese
+Le tri des poussins|Sorting the Chicks
+L'arc-en-ciel tout pâle|The Pale Rainbow
+Le cadenas du verger|The Orchard Padlock
+La botte de Lubin|Lubin's Boot
+L'omelette de cent œufs|The Hundred-Egg Omelet
+Une boule ou deux ?|One Scoop or Two?
+La pyramide de flacons|The Bottle Pyramid
+La première étincelle|The First Spark
+La mitaine de Fournette|Fournette's Oven Mitt
+Le refuge aux deux cheminées|The Two-Chimney Lodge
+Les wagonnets de cannelle|The Cinnamon Carts
+L'enclume qui danse|The Dancing Anvil
+L'escalier aux épices|The Spice Staircase
+La toque trop grande|The Oversized Chef's Hat
+La grande tasse de cacao|The Big Cup of Cocoa
+Le carrefour des galeries|The Tunnel Crossroads
+Les trois conduits|The Three Flues
+Le puits aux clés|The Key Well
+La cloche du goûter|The Snack Bell
+La croisée des tuyaux|The Pipe Crossing
+Les stalactites de sucre|The Sugar Stalactites
+La charrette du goûter|The Snack Cart
+La gueule du four|The Mouth of the Oven
+Le volcan ouvre la bouche|The Volcano Opens Wide
+Trois chapitres redessinés : le marais (niveaux 150 à 160), la ferme de Marguerite (221 à 240) et la boulangerie du volcan (241 à 260).|Three redrawn chapters: the marsh (levels 150 to 160), Marguerite's farm (221 to 240) and the volcano bakery (241 to 260).
+Beaucoup moins de caisses, un caractère pour chaque plateau et une petite histoire avant chaque niveau.|Far fewer crates, a character for every board and a little story before each level.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
