@@ -2446,5 +2446,13 @@ Pouf, les lanternes du thé|Poof, the Tea Lanterns
 Le ballet des carpes|The Carp Ballet
 Le grand plongeon|The Big Dive
 Le manège des bulles|The Bubble Carousel
+Les cageots du matin|The Morning Crates
+Les deux sillons|The Two Furrows
+Le rayon de miel|The Honeycomb
+Le parapluie des abeilles|The Bees' Umbrella
+Le bocal géant|The Giant Jam Jar
+Le goûter sur la nappe|Tea on the Tablecloth
+Le potager (niveaux 161 à 180) est entièrement redessiné : beaucoup moins de caisses, un caractère pour chaque plateau.|The garden (levels 161 to 180) has been fully redrawn: far fewer crates, and every board has its own character.
+D'autres chapitres refaits arriveront petit à petit.|More redrawn chapters will arrive little by little.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
