@@ -1,9 +1,9 @@
 {
-  "code": 37,
+  "code": 38,
   "shell": 5,
-  "name": "3.1.0",
+  "name": "3.2.0",
   "news": [
-    "1500 niveaux redessinés, du chapitre 26 au chapitre 100.",
-    "Neuf nouveaux blocs : brume, hérissons, coffres, noix, poules, rails, boîtes, miroir et lampes."
+    "Android : bonbons dessinés par la carte graphique, avec des explosions plus belles.",
+    "Les bombes cassent le sol : nouvelles fissures sous les bonbons."
   ]
 }

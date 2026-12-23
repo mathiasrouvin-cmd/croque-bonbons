@@ -2773,5 +2773,7 @@ Des explosions bien plus légères pour le téléphone, surtout bombe et rayé e
 Un écran de chargement avant chaque partie : tout est prêt avant le premier coup.|A loading screen before each game: everything is ready before your first move.
 1500 niveaux redessinés, du chapitre 26 au chapitre 100.|1500 redesigned levels, from chapter 26 to chapter 100.
 Neuf nouveaux blocs : brume, hérissons, coffres, noix, poules, rails, boîtes, miroir et lampes.|Nine new blocks: mist, hedgehogs, chests, nuts, hens, rails, tins, mirror and lamps.
+Android : bonbons dessinés par la carte graphique, avec des explosions plus belles.|Android: sweets are now drawn by the graphics chip, with better-looking explosions.
+Les bombes cassent le sol : nouvelles fissures sous les bonbons.|Bombs now crack the floor beneath the sweets.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

@@ -164,3 +164,5 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 .conte{margin:-6px 0 0;text-align:center;font-size:17px;line-height:1.35}
 .nom{margin:-6px 0 0;text-align:center;font:400 19px/1.2 Lilita,sans-serif;color:var(--berry)}
 .board.up .p-18{rotate:180deg}
+.fissure{position:absolute;pointer-events:none}.fissure canvas{position:absolute;inset:0;width:100%;height:100%}
+.bonbons{position:absolute;pointer-events:none;display:block}

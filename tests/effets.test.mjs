@@ -6,7 +6,7 @@ let queue = [], clock = 0, drawn = 0;
 const size = (...r) => { for (const v of r) if (!(v >= 0)) throw new RangeError('rayon négatif : ' + v); drawn++; };
 const context = () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : k === 'arc' ? (x, y, r) => size(r) : k === 'ellipse' ? (x, y, a, b) => size(a, b) : () => {}, set: (o, k, v) => { o[k] = v; return true; } });
 const canvas = () => ({ style: {}, width: 0, height: 0, clientWidth: 390, clientHeight: 800, getContext: context, getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 800 }) });
-Object.assign(globalThis, { devicePixelRatio: 2, document: { createElement: canvas }, Path2D: class { moveTo() {} lineTo() {} }, requestAnimationFrame: f => queue.push(f), cancelAnimationFrame() {} });
+Object.assign(globalThis, { devicePixelRatio: 2, document: { createElement: canvas }, Path2D: class { moveTo() {} lineTo() {} closePath() {} rect() {} }, requestAnimationFrame: f => queue.push(f), cancelAnimationFrame() {} });
 performance.now = () => clock;
 const { Fx } = await import('../public/fx.js'), { W, H } = await import('../public/engine.js');
 const home = { getBoundingClientRect: () => ({ left: 5, top: 100, width: 380, height: 464 }) };

@@ -60,6 +60,7 @@ pour qu'un robot atteigne la réussite visée. Pour ajouter des chapitres : comp
 |---|---|
 | `public/engine.js` | Règles du jeu, sans affichage, déterministes par graine |
 | `public/game.js`, `fx.js`, `sound.js` | Plateau et gestes ; effets sur canvas ; sons synthétisés |
+| `public/plateau.js`, `pixi.js` | Android : bonbons dessinés par la carte graphique (PixiJS 8.24.0, MIT ; fabriqué avec `tools/pixi/entree.js`). Ailleurs, ou en cas de panne, `game.js` dessine les bonbons dans la page. Tout nouveau calque posé sur un bonbon se déclare aux deux endroits : feuille de style et `Bonbon.habiller()`. Essai : `node tests/pixi.e2e.mjs` |
 | `public/social.js`, `api.js` | Guildes, profil, classement ; synchronisation et mode hors ligne |
 | `public/levels.js` | Niveaux générés par `npm run levels` (difficulté mesurée par un robot), format compact décodé par `world.js` |
 | `supabase/migrations/` | Tout le backend (fonctions `cb_*`) |

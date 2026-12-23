@@ -31,8 +31,35 @@ const cx = i => i % W + 0.5, cy = i => ((i / W) | 0) + 0.5;
 function ring(g, x, y, r, w, color, a) { if (a <= 0.01 || w <= 0) return; g.globalAlpha = a; g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
 
 /** Teintes courantes préparées d'avance, pour ne rien fabriquer pendant une explosion. */
-const chauffer = () => { for (const c of [...COLORS, ...RAINBOW, '#ffffff', GOLD, FIRE, '#fff3c4', '#fff0b8']) { sprite('glow', c); sprite('star', c); } for (const c of ['#2a0a45', '#3a1430', '#f5dcef']) sprite('puff', c); };
+const chauffer = () => { for (const c of [...COLORS, ...RAINBOW, '#ffffff', GOLD, FIRE, '#fff3c4', '#fff0b8']) { sprite('glow', c); sprite('star', c); } for (const c of ['#2a0a45', '#f5dcef']) sprite('puff', c); };
 
+/** Cassure du sol, en un seul tracé : un trou irrégulier d'où partent des fentes qui s'affinent et se ramifient. k : épaisseur. */
+function cassure(R, n) {
+  const fentes = [], pousse = (x, y, a, l, w, m) => { const pts = [[x, y, w]]; let b = a; for (let i = 1; i <= m; i++) { b = a + rnd(-0.42, 0.42); x += Math.cos(b) * l / m; y += Math.sin(b) * l / m; pts.push([x, y, i === m ? 0 : w * (1 - i / m) ** 0.75 * rnd(0.8, 1.2)]); } fentes.push(pts); return pts; };
+  const bord = Array.from({ length: n * 2 }, (_, k) => { const a = k / (n * 2) * TAU, d = R * (k % 2 ? rnd(0.17, 0.23) : rnd(0.28, 0.38)); return [Math.cos(a) * d, Math.sin(a) * d]; });
+  for (let k = 0; k < n; k++) { const a = (k + rnd(-0.25, 0.25)) / n * TAU, l = R * (k % 2 ? rnd(0.5, 0.75) : rnd(0.85, 1.15)), p = pousse(Math.cos(a) * R * 0.15, Math.sin(a) * R * 0.15, a, l, 0.24 + R * 0.026, 5);
+    for (const [m, s] of k % 2 ? [[2, k % 4 < 2 ? 1 : -1]] : [[2, 1], [3, -1]]) pousse(p[m][0], p[m][1], a + s * rnd(0.55, 0.95), l * rnd(0.26, 0.42), p[m][2] * 0.75, 3); }
+  return k => { const c = new Path2D(); bord.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * (0.55 + 0.45 * k), y * (0.55 + 0.45 * k))); c.closePath();
+    for (const p of fentes) { const g = [], d = []; p.forEach(([x, y, w], i) => { const [u, v] = p[Math.max(0, i - 1)], [q, r] = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(q - u, r - v) || 1, nx = -(r - v) / l * w * k / 2, ny = (q - u) / l * w * k / 2; g.push([x - nx, y - ny]); d.unshift([x + nx, y + ny]); }); [...g, ...d].forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); }
+    return c; };
+}
+/** Le sol se casse sous une bombe : posé sous les bonbons, qui retombent par-dessus. Peint une seule fois, puis seulement agrandi et estompé.
+ *  board : plateau ; avant : élément devant lequel se glisser ; sol(i) : la case i a un sol, les fentes s'arrêtent au bord ; delay : instant de l'explosion. */
+export function fissurer(board, avant, i, r, sol, delay) {
+  const x = i % W + 0.5, y = ((i / W) | 0) + 0.5, R = r + 0.7, big = r > 3, d = R * 1.3, l = Math.max(0, Math.floor(x - d)), t = Math.max(0, Math.floor(y - d)), w = Math.min(W, Math.ceil(x + d)) - l, h = Math.min(H, Math.ceil(y + d)) - t;
+  const e = board.clientWidth / W * Math.min(devicePixelRatio, 1.5), forme = cassure(R, big ? 11 : 9), trou = forme(1), fond = forme(0.62), coeur = forme(0.3), boite = document.createElement('div');
+  const couche = dessin => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(w * e); c.height = Math.round(h * e); g.scale(e, e); g.translate(-l, -t); g.beginPath();
+    for (let b = t; b < t + h; b++) for (let a = l; a < l + w; a++) if (sol(b * W + a)) g.rect(a - 0.02, b - 0.02, 1.04, 1.04); g.clip(); g.translate(x, y); dessin(g); return boite.appendChild(c);
+  };
+  const halo = (g, q, tons) => { const k = g.createRadialGradient(0, 0, 0, 0, 0, q); tons.forEach((c, n) => k.addColorStop(n / (tons.length - 1), c)); g.fillStyle = k; g.fillRect(-q, -q, 2 * q, 2 * q); }, plein = (g, c, p) => { g.fillStyle = c; g.fill(p); };
+  couche(g => { halo(g, R * 1.2, ['#5a1c4a88', '#5a1c4a55', '#5a1c4a00']); g.save(); g.translate(0.035, 0.06); plein(g, '#fffffff2', trou); g.restore(); plein(g, '#4a1040', trou); plein(g, '#2e0830', fond); }); // bord éclairé, paroi, fond éteint
+  const chaud = couche(g => { halo(g, R * 0.95, ['#ff9a3d99', '#ff9a3d44', '#ff9a3d00']); plein(g, '#4a1040', trou); plein(g, '#a04a6a', fond); plein(g, '#ffe06a', coeur); }); // la braise, qui s'éteint
+  boite.className = 'fissure'; boite.style.cssText = `left:${l / W * 100}%;top:${t / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;transform-origin:${(x - l) / w * 100}% ${(y - t) / h * 100}%`; board.insertBefore(boite, avant);
+  const duration = big ? 1500 : 1250; boite.animate([{ transform: 'scale(.25)', opacity: 0 }, { transform: 'scale(.8)', opacity: 1, offset: 0.06 }, { transform: 'none', opacity: 1, offset: 0.16 }, { transform: 'none', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 0 }], { duration, delay, fill: 'both' });
+  chaud.animate([{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.85 }, { opacity: 0 }], { duration, delay, fill: 'both' }); setTimeout(() => boite.remove(), delay + duration);
+}
+let riche = false; // bonbons dessinés par PixiJS : la page a de la marge, les effets gardent toute leur finesse
 let quality = 1; // baisse d'elle-même si le téléphone peine, et reste ainsi pour la suite
 const DEHORS = typeof document === 'undefined' && typeof WorkerGlobalScope !== 'undefined'; // ce fichier tourne dans l'atelier des effets
 const LENT = DEHORS ? 20 : 27; // ms par image au-delà desquelles on allège ; dans l'atelier, seul le dessin compte, on peut réagir plus tôt
@@ -45,6 +72,8 @@ export class Fx {
   /** À appeler quand la page change de taille. */
   mesurer() { this.lieu = null; }
   viser() {}
+  /** plein : effets sans économie. */
+  regler(plein) { riche = plein; }
   add(delay, dur, draw, light = false) {
     const now = performance.now(), t0 = (this.heure ?? now) + Math.max(0, delay);
     this.items.push({ t0, dur, draw, light }); this.until = Math.max(this.until, t0 + dur);
@@ -57,11 +86,11 @@ export class Fx {
   stop() { cancelAnimationFrame(this.raf); clearTimeout(this.dog); this.raf = this.dog = this.until = 0; this.items = []; this.montrer(false); this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
   many(n) { return Math.max(2, Math.round(n * quality)); }
   frame() {
-    if (DEHORS && performance.now() - this.last < 9.7) { this.raf = requestAnimationFrame(() => this.frame()); return; } // écran à 120 Hz : les effets se contentent de 60 (à 90 Hz, 11,1 ms par image, on les dessine toutes), les bonbons gardent tout
+    if (DEHORS && !riche && performance.now() - this.last < 9.7) { this.raf = requestAnimationFrame(() => this.frame()); return; } // écran à 120 Hz : les effets se contentent de 60 (à 90 Hz, 11,1 ms par image, on les dessine toutes), les bonbons gardent tout
     const now = performance.now(), gap = now - this.last, dt = Math.min(200, gap); this.last = now; this.raf = 0;
     if (gap > 0 && gap < 1000) { // au-delà, c'est l'appli qui était en arrière-plan
-      this.slow = this.slow * 0.92 + dt * 0.08; if (this.slow > LENT && quality > 0.4) { quality -= 0.2; this.slow = 16; } }
-    const { w, h: hgt, x, y, l, z } = this.lieu ??= situer(this.c, this.home), dpr = Math.min(z, quality > 0.5 ? DEHORS || quality <= 0.7 ? 1.5 : 2 : 1), g = this.g;
+      this.slow = this.slow * 0.92 + dt * 0.08; if (this.slow > (riche ? 24 : LENT) && quality > 0.4) { quality -= 0.2; this.slow = 16; } }
+    const { w, h: hgt, x, y, l, z } = this.lieu ??= situer(this.c, this.home), dpr = Math.min(z, quality > 0.5 ? DEHORS && !(riche && quality > 0.9) || quality <= 0.7 ? 1.5 : 2 : 1), g = this.g;
     const pw = Math.round(w * dpr), ph = Math.round(hgt * dpr);
     if (this.c.width !== pw || this.c.height !== ph) { this.c.width = pw; this.c.height = ph; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pw, ph);
@@ -172,13 +201,6 @@ export class Fx {
   /** La bombe : cratère fissuré, éclair en étoile, boule de feu épaisse, onde de choc, puis fumée. Dessinée en couleurs pleines pour rester forte sur fond clair. */
   boom(x, y, r, color, delay, power = 1) {
     const R = r + 0.7, big = r > 3, full = power > 0.6, puffs = this.many(full ? 12 + r * 6 : 6), life = big ? 1050 : 850;
-    // Cratère : le sol noircit et se fissure, on voit bien le trou avant que les bonbons retombent
-    const cracks = Array.from({ length: full ? 9 + r * 2 : 5 }, (_, k, n = full ? 9 + r * 2 : 5) => { const a = (k + rnd(-0.3, 0.3)) / n * TAU, l = R * rnd(0.75, 1.15); return Array.from({ length: 5 }, (_, m) => { const d = l * m / 4, b = a + (m ? rnd(-0.16, 0.16) : 0); return [x + Math.cos(b) * d, y + Math.sin(b) * d]; }); });
-    this.add(delay, life + 350, (g, p) => {
-      const a = Math.min(1, p * 14) * (1 - p) ** 0.8; stamp(g, 'puff', x, y, R * 1.25, '#3a1430', 0.75 * a * (full ? 1 : 0.5));
-      g.lineJoin = g.lineCap = 'round'; const e = out(Math.min(1, p * 5));
-      for (const [w, c] of [[0.2, '#2a0a22'], [0.07, '#ff9a3d']]) { g.strokeStyle = c; g.globalAlpha = a; g.lineWidth = w * (1 - p * 0.6); for (const c of cracks) { g.beginPath(); c.forEach(([u, v], m) => g[m ? 'lineTo' : 'moveTo'](x + (u - x) * e, y + (v - y) * e)); g.stroke(); } }
-    });
     // Éclair en étoile, comme dans une bande dessinée
     const tips = Array.from({ length: 28 }, (_, k) => [k / 28 * TAU, k % 2 ? 0.55 : rnd(0.95, 1.3)]);
     this.add(delay, 260, (g, p) => { for (const [z, c] of [[1.12, '#ff5a1e'], [0.92, '#ffd23a'], [0.62, '#fffdf0']]) { g.globalAlpha = p < 0.45 ? 1 : (1 - p) / 0.55; g.fillStyle = c; g.beginPath(); for (const [a, l] of tips) { const d = R * l * z * (0.55 + 0.6 * out(p)); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.fill(); } });
@@ -305,10 +327,10 @@ export class Fx {
 // Safari garde le dessin dans la page, où il est déjà fluide.
 if (DEHORS && self instanceof WorkerGlobalScope) {
   chauffer(); let fx = null, recu = 0;
-  self.onmessage = ({ data: { toile, lieu, image, ordres, n, t } }) => {
+  self.onmessage = ({ data: { toile, lieu, image, ordres, n, t, reglage } }) => {
     if (image) return recevoirImage(...image);
     if (toile) { fx?.stop(); fx = new (class extends Fx { montrer(oui) { if (!oui) self.postMessage(recu); } mesurer() {} })(toile); }
-    if (lieu) fx.lieu = lieu;
+    if (lieu) fx.lieu = lieu; if (reglage) fx.regler(reglage.plein);
     if (!ordres) return;
     recu = n; fx.heure = t - performance.timeOrigin; // le temps de route est rattrapé
     for (const [nom, ...a] of ordres) fx[nom](...a); fx.heure = null; if (!fx.items.length) self.postMessage(recu);
@@ -329,6 +351,7 @@ export function preparerFx() {
 class FxLoin {
   constructor(canvas, home) { distant = this; this.c = canvas; this.home = home; this.ordres = []; this.n = 0; this.buts = new Map(); this.montrer(false); const toile = canvas.transferControlToOffscreen(); atelier.postMessage({ toile }, [toile]); }
   /** Repère d'avance les objectifs visés par les lueurs, page au repos, plutôt qu'en pleine cascade. */
+  regler(plein) { atelier.postMessage({ reglage: { plein } }); }
   viser(els) { for (const el of els) this.but(el); }
   montrer(oui) { if (this.vu === oui) return; this.vu = oui; this.c.style.visibility = oui ? 'visible' : 'hidden'; }
   mesurer() { this.lieu = null; this.buts.clear(); if (this.vu) this.placer(); }
