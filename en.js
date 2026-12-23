@@ -1666,5 +1666,705 @@ La réserve de l'artificier|The Firework Maker's Store
 La samba des plumes|The Feather Samba
 Le bouquet de toutes les couleurs|The Bouquet of Every Colour
 Le Roi Carnaval et sa reine|King Carnival and His Queen
+Prêts ? Doucement… partez !|Ready? Gently… go!
+Le courant ne sait pas lire|The Current Can't Read
+Cinq mirabelles à la dérive|Five Plums Adrift
+Échalas ne bouge plus|Stilts Won't Budge
+Un kilo, mais un par un|A Kilo, One at a Time
+Les deux nasses|The Two Fish Traps
+La porte est sous l'eau|The Door Is Underwater
+La planche, tout simplement|Just a Plank
+Une forêt de pattes|A Forest of Legs
+Le delta vu du ciel|The Delta from Above
+Les clés tombées à l'eau|Keys Overboard
+Ça fuit dans la cale|A Leak in the Hold
+Le limon fait des îles|Silt Makes Islands
+Plouf ! font les petits Rondin|Splash! Go the Little Rondins
+Le barrage baladeur|The Wandering Dam
+Mille bougies sur l'eau|A Thousand Candles Afloat
+Perdus dans la grande roselière|Lost in the Great Reeds
+Passez donc, j'insiste !|After You, I Insist!
+L'arrivée en marche arrière|Finishing in Reverse
+Le Grand Castor dort sur la ligne|The Great Beaver Sleeps on the Line
+Bonjour, vieille enclume|Good Morning, Old Anvil
+La lettre à l'encre changeante|The Colour-Changing Letter
+Le grand soufflet s'essouffle|The Big Bellows Is Out of Breath
+Quatre gants à deux doigts|Four Two-Fingered Gloves
+Do, mi, sol en escalier|Do, Mi, Sol on the Stairs
+La louche déborde|The Ladle Overflows
+Lâchez cette plaque, les tenailles !|Drop That Plate, Tongs!
+Chamallows à la braise|Marshmallows on the Embers
+En vert ! Non, en rose !|In Green! No, in Pink!
+L'armure debout sur son pied|The Armour on Its Stand
+Un étui en colimaçon|A Snail-Shell Case
+Un œil en haut, un œil en bas|One Eye Up, One Eye Down
+Chut, on ne la réveille pas !|Shh, Don't Wake Her!
+La meule fait des étincelles|The Grindstone Throws Sparks
+Il paie en mouches|He Pays in Flies
+Quatre bottes trop chaudes|Four Boots Too Hot
+Le heaume au fond du fourneau|The Helmet Deep in the Furnace
+Ding, dong, grelin !|Ding, Dong, Jingle!
+Mais où est le client ?|But Where Is the Customer?
+Le Grand Caméléon veut perdre|The Great Chameleon Wants to Lose
+Un fer à cheval pour la chance|A Horseshoe for Luck
+La sacoche a une fuite|The Saddlebag Has a Leak
+Saute le ravin, Galette !|Jump the Ravine, Galette!
+Safran, paprika et menthe|Saffron, Paprika and Mint
+La colline aux deux versants|The Two-Sided Hill
+Les chevaux sauvages passent|The Wild Horses Pass By
+L'ombre de l'aigle|The Eagle's Shadow
+Le grand bol de lait tiède|The Big Bowl of Warm Milk
+Au bout de la ficelle|At the End of the String
+Le cheval du ciel|The Sky Horse
+Atchoum dans le paprika|Achoo in the Paprika
+Les lutteurs se disent bonjour|The Wrestlers Say Hello
+Le caravansérail ferme tôt|The Caravanserai Closes Early
+Une partie d'osselets|A Game of Knucklebones
+Neuf feux dans la nuit|Nine Fires in the Night
+Les abricots dévalent la pente|Apricots Down the Slope
+La boue jusqu'aux étriers|Mud up to the Stirrups
+Le violon à tête de cheval|The Horse-Head Fiddle
+Un halva grand comme une yourte|A Halva as Big as a Yurt
+Le Khan craint les chatouilles|The Khan Is Ticklish
+La grosse pompe se réveille|The Big Pump Wakes Up
+Le bassin qu'on a le droit de toucher|The Touching Pool
+Deux méduses dans l'ascenseur|Two Jellyfish in the Lift
+Papa manchot ne lâche pas son œuf|Papa Penguin Won't Drop His Egg
+Le sas des hippocampes|The Seahorse Airlock
+Les loutres se tiennent la patte|Otters Holding Paws
+Le requin-marteau dans le couloir|The Hammerhead in the Corridor
+Le poisson-lune bâille|The Sunfish Yawns
+Les anguilles font sauter les plombs|The Eels Blow the Fuses
+Le tunnel de verre|The Glass Tunnel
+Trois huîtres au plafond|Three Oysters on the Ceiling
+La forêt de varech|The Kelp Forest
+La salle des pompes|The Pump Room
+L'axolotl sourit toujours|The Axolotl Always Smiles
+Ventouse ouvre toutes les portes|Suction Opens Every Door
+Le dîner colle au plafond|Dinner Sticks to the Ceiling
+Gélatine ne passe pas|Gelatine Doesn't Fit
+Le goûter de cinq heures du matin|The Five a.m. Snack
+La navette des poissons-clowns|The Clownfish Shuttle
+Gélatine a le fou rire|Gelatine Gets the Giggles
+Admire donc la grille !|Do Admire the Gate!
+La ganache prend l'escalier|The Ganache Takes the Stairs
+Il pleut sous la pergola|Rain Under the Pergola
+Trois terrasses de figuiers|Three Terraces of Fig Trees
+La vasque pleine à ras bord|The Basin Full to the Brim
+Qui a sali la longue-vue ?|Who Smudged the Spyglass?
+Deux lions qui bâillent|Two Yawning Lions
+Une figue bien mûre|A Nice Ripe Fig
+Arroser les jardins suspendus|Watering the Hanging Gardens
+La villa sur sa colline|The Villa on Its Hill
+Les perruches font la sieste|The Budgies Take a Nap
+Trois cyprès très chatouilleux|Three Very Ticklish Cypresses
+Au fond de la citerne|At the Bottom of the Cistern
+Nonna triche aux cartes|Nonna Cheats at Cards
+Des cerises dans le tablier|Cherries in the Apron
+Le chandelier à trois branches|The Three-Branched Candlestick
+N'entre pas dans la cuisine !|Stay Out of the Kitchen!
+Le soleil touche la colline|The Sun Touches the Hill
+Quatre-vingts bougies à caser|Eighty Candles to Fit
+Nonna savait tout depuis midi|Nonna Knew Since Noon
+La poule qui ne tient pas la pose|The Hen Who Can't Hold a Pose
+Le vernis sous les lampes|Varnish Under the Lamps
+Fragile, ne pas couver|Fragile, Do Not Hatch
+Deux pattes sur le parquet|Two Feet on the Parquet
+Nature morte à la bougie|Still Life with Candle
+Le retable à deux volets|The Two-Panel Altarpiece
+La statue a le hoquet|The Statue Has Hiccups
+La chaise de Baptistin|Baptistin's Chair
+Dix mille petits carreaux|Ten Thousand Little Tiles
+La Dame au panier d'œufs|The Lady with the Egg Basket
+Un peu plus à gauche… non, à droite|A Bit to the Left… No, Right
+Le mobile du plafond|The Ceiling Mobile
+Ne touche pas aux rayons|Don't Touch the Beams
+Des pois, et encore des pois|Dots and More Dots
+Le pot de noir s'est renversé|The Black Paint Has Spilled
+La fresque se peint au frais|Frescoes Are Painted Fresh
+Les photographes sont en avance|The Photographers Are Early
+Le nœud papillon de Florentin|Florentin's Bow Tie
+Le ruban de six heures|The Six O'Clock Ribbon
+La Grande Toile blanche|The Great White Canvas
+Les libellules donnent le départ|The Dragonflies Start the Race
+Debout, Guibolle !|On Your Feet, Guibolle!
+Il manque une planche sur deux|Every Other Plank Is Missing
+Floc, jusqu'aux genoux|Squelch, up to the Knees
+Saute-mouton chez les rainettes|Leapfrog with the Tree Frogs
+Les droséras ont les doigts collants|The Sundews Have Sticky Fingers
+Blop… blop… BLOP !|Blop… blop… BLOP!
+Crêpes au ravitaillement|Pancakes at the Rest Stop
+Une toile en travers du chemin|A Web Across the Path
+La cabane qui court|The Running Hut
+Une botte, un casque, un parapluie|A Boot, a Helmet, an Umbrella
+Le tronc fait semblant de dormir|The Log Pretends to Sleep
+La mélasse noire a faim|The Black Treacle Is Hungry
+Le concours de plops|The Plop Contest
+Le bac ne part pas sans ses clés|No Keys, No Ferry
+Suivez le bourdonnement|Follow the Buzzing
+Demi-tour, on ne laisse personne|Turn Back, We Leave No One
+Les mûres du bord de piste|Trackside Blackberries
+Coude à coude|Neck and Neck
+Philibert ronfle sur une patte|Philibert Snores on One Leg
+La potion à trois étages|The Three-Storey Potion
+Atchoum, fait Séraphin|Achoo, Goes Séraphin
+La lettre du hibou postier|The Owl Postman's Letter
+Le chaudron du premier rang|The Front-Row Cauldron
+Trois balais au décollage|Three Brooms Taking Off
+Le musée des sortilèges ratés|The Museum of Failed Spells
+La main en caramel|The Caramel Hand
+L'étoile de la baguette|The Star on the Wand
+Virgule dort debout|Virgule Sleeps Standing Up
+Le cloître vu du ciel|The Cloister from the Sky
+Le lustre s'est envolé|The Chandelier Flew Away
+La porte aux devinettes|The Riddle Door
+Des cannelures jusqu'au cou|Fluted up to the Neck
+Les cerises de la cantine|Canteen Cherries
+Ça bout, ça bout !|It's Boiling, It's Boiling!
+Le point d'interrogation|The Question Mark
+L'armoire de l'antidote|The Antidote Cupboard
+Hum, ça sent la vanille|Mmm, Smells Like Vanilla
+Dix minutes avant la cloche|Ten Minutes to the Bell
+Le Chaudron examinateur|The Examining Cauldron
+La Pelure prend l'eau|The Peel Springs a Leak
+Cinq, quatre, trois, deux|Five, Four, Three, Two
+Faux départ, tout le monde recule|False Start, Everyone Back
+Slalom entre deux bouées|Slalom Between Two Buoys
+Vernis frais, pas touche|Wet Varnish, Hands Off
+Les mouettes arbitres délibèrent|The Gull Referees Deliberate
+La bouée du large|The Offshore Buoy
+Pique-nique sur le pont|Picnic on Deck
+Escale au chantier naval|Stop at the Boatyard
+Toutes voiles dehors|All Sails Set
+Rouge à bâbord, vert à tribord|Red to Port, Green to Starboard
+La Pelure fait le bouchon|The Peel Bobs Like a Cork
+L'écluse de la mère Tournevanne|Mother Tournevanne's Lock
+Le grand spi se gonfle|The Big Spinnaker Fills
+Des algues plein la quille|Seaweed All over the Keel
+La nuit, la mer s'allume|At Night, the Sea Lights Up
+Les récifs du Casse-Quille|The Keel-Cracker Reefs
+Le courant de Bâbord|Portside's Current
+Photo-finish|Photo Finish
+Le Commodore Pamplemousse|Commodore Grapefruit
+Rivet cligne des yeux|Rivet Blinks
+La louche au fond de la cuve|The Ladle at the Bottom of the Vat
+La clé longue comme ça|A Key This Long
+La pointeuse a tout bloqué|The Time Clock Jammed Everything
+Le ruban des indécis|The Conveyor of the Undecided
+Robot-Balai étale tout|Robot Broom Spreads It All
+Ça crépite au bout du coude|Crackling at the End of the Pipe
+La gamelle du midi|The Midday Lunchbox
+La vitrine des goûts ratés|The Display of Failed Flavours
+Le volcan vu en coupe|The Volcano in Cross-Section
+Cinq cabines, cinq langues|Five Booths, Five Tongues
+Les bottes d'Huguette|Huguette's Boots
+Court-circuit au poste sept|Short Circuit at Station Seven
+Surtout, ne pas appuyer|Whatever You Do, Don't Press
+Les grains sauteurs|The Jumping Grains
+Coincé dans la cheminée|Stuck in the Chimney
+La réserve du treizième goût|The Thirteenth Flavour Store
+Rivet entend le goût|Rivet Hears the Taste
+Le tout premier sachet de Rivet|Rivet's Very First Bag
+La Grande Chaudière veut goûter|The Great Boiler Wants a Taste
+Firmin renverse le pot|Firmin Spills the Jar
+Le portillon à cinq piquets|The Five-Picket Gate
+Trois carottes bien plantées|Three Well-Planted Carrots
+Paulette pousse la clôture|Paulette Pushes the Fence
+La serre a quatre carreaux|The Greenhouse Has Four Panes
+Une brouette bien trop petite|A Far Too Small Wheelbarrow
+Le compost a bon appétit|The Compost Has a Good Appetite
+À l'ombre d'une rhubarbe|In the Shade of a Rhubarb
+Tombé dans les patates|Fell in the Potatoes
+La cabane à outils|The Tool Shed
+Le tuyau fait des nœuds|The Hose Ties Itself in Knots
+Les poireaux au garde-à-vous|Leeks Standing to Attention
+Perdus dans le maïs|Lost in the Corn
+Les gros nuages crèvent|The Big Clouds Burst
+Le derby des escargots|The Snail Derby
+Les haricots montent au ciel|Beans Climb to the Sky
+Paulette a avalé la cabane|Paulette Swallowed the Shed
+Le jury sort son mètre ruban|The Jury Gets Out the Tape
+La foire déménage au potager|The Fair Moves to the Garden
+Paulette sur la balance|Paulette on the Scales
+Le paillasson est au plafond|The Doormat Is on the Ceiling
+Le mochi qui gonfle|The Swelling Mochi
+La pâte a sauté trop haut|The Dough Jumped Too High
+Un chapeau ou un bateau ?|A Hat or a Boat?
+Don, doko, don !|Don, Doko, Don!
+Cinq clochettes au vent|Five Bells in the Wind
+Le mortier renversé|The Upturned Mortar
+Isao pose le sac|Isao Puts Down the Bag
+Six lanternes, deux lucarnes|Six Lanterns, Two Skylights
+La pagode vue du balcon|The Pagoda from the Balcony
+L'escalier vu d'en dessous|The Stairs from Below
+Haut ou bas ?|Up or Down?
+Les sumos se font un câlin|The Sumos Have a Hug
+La cocotte en papier|The Paper Hen
+Les avions en papier d'Isao|Isao's Paper Planes
+La boîte de douze mochis|The Box of Twelve Mochis
+L'étage plié en quatre|The Floor Folded in Four
+Les pieds dans les nuages|Feet in the Clouds
+Quatre-vingt-quatre bougies|Eighty-Four Candles
+Maître Gorobei attend son tour|Master Gorobei Awaits His Turn
+Cinq allées, cinq sirops|Five Paths, Five Syrups
+Le trottoir n'est pas d'accord|The Moving Walkway Disagrees
+Pétunia a mangé la carte|Petunia Ate the Map
+Le tourniquet têtu|The Stubborn Turnstile
+Une impasse très bien fournie|A Very Well-Stocked Dead End
+Anselme et ses reflets|Anselme and His Reflections
+Escalier A, escalier A, escalier A|Staircase A, Staircase A, Staircase A
+Oups, on a croqué le mur|Oops, We Nibbled the Wall
+Le sirop remplit les alvéoles|Syrup Fills the Pockets
+Le Dédale vu du mirador|The Maze from the Lookout
+La balise est au plafond|The Marker Is on the Ceiling
+Les portes battantes|The Swinging Doors
+L'averse au chocolat|The Chocolate Shower
+Suivez la flèche, non, l'autre|Follow the Arrow… No, the Other
+Six impasses et un parapluie|Six Dead Ends and an Umbrella
+Toute la course nous suit|The Whole Race Is Following Us
+Le cœur du Dédale|The Heart of the Maze
+Goûter dans une alvéole|Snack in a Waffle Pocket
+Bons derniers, et alors ?|Dead Last, So What?
+Le Minotaure cherche la sortie|The Minotaur Can't Find the Exit
+Tope là, dit le colibri|Shake on It, Said the Hummingbird
+Le ciel est en bas, tu verras|The Sky Is Down There, You'll See
+Paresser, ça se travaille|Laziness Takes Practice
+Cent fleurs avant midi|A Hundred Flowers Before Noon
+La balançoire a perdu le nord|The Swing Has Lost Its Bearings
+Trois fleurs prennent de l'altitude|Three Flowers Gain Altitude
+L'ananas aux mille écailles|The Pineapple of a Thousand Scales
+L'ananas du goûter|The Snack Pineapple
+La liane pousse plus vite que lui|The Vine Grows Faster Than He Does
+Anatole et ses locataires|Anatole and His Lodgers
+Vent de pollen|Pollen Wind
+Quatre-vingts gorgées à l'heure|Eighty Sips an Hour
+La passiflore a le bras long|The Passionflower Has Long Arms
+Une valse au ralenti|A Slow-Motion Waltz
+Les graines sauteuses s'impatientent|The Jumping Seeds Grow Impatient
+Les papillons changent de tenue|The Butterflies Change Outfits
+L'escalier de la couronne|The Crown Staircase
+Le vestiaire des danseurs|The Dancers' Cloakroom
+Le bal des colibris|The Hummingbird Ball
+Sa Majesté Tête-Bêche tranche|His Majesty Topsy-Turvy Decides
+Compte jusqu'à dix-neuf|Count to Nineteen
+Deux plateaux d'éclairs|Two Trays of Éclairs
+Le plus et le moins|The Plus and the Minus
+Trois tours, deux câbles|Three Towers, Two Cables
+Le ballon de Mamie Dynamo|Granny Dynamo's Balloon
+Les étincelles s'échappent|The Sparks Get Away
+La grande bobine|The Big Coil
+L'ampoule au miel|The Honey Bulb
+Les plombs ont sauté|The Fuses Have Blown
+La Citadelle Éclair|The Lightning Citadel
+Le caramel fait passer le courant|Caramel Carries the Current
+Un cerf-volant pour l'orage|A Kite for the Storm
+La cage de Faraday|The Faraday Cage
+Un nuage, un petit essai|One Cloud, One Little Test
+La ganache a débordé|The Ganache Boiled Over
+Le laboratoire sous le toit|The Lab Under the Roof
+Hissez le Grand Mât|Raise the Great Mast
+Plus un souffle de vent|Not a Breath of Wind
+À vos marques, tous les deux|On Your Marks, You Two
+Zéro seconde, et baoum !|Zero Seconds, and Boom!
+La station sur pilotis|The Station on Stilts
+Un glaçon qui pétille|An Ice Cube That Fizzes
+Les carottes dans leurs gouttières|Ice Cores in Their Trays
+La motoneige tousse|The Snowmobile Coughs
+Le bleu tout au fond|The Blue at the Very Bottom
+Cinq chiens dans la neige|Five Dogs in the Snow
+Le pont de neige|The Snow Bridge
+Le poêle ronfle en do|The Stove Hums in C
+Les partitions s'envolent|The Sheet Music Flies Away
+Les orgues de glace|The Ice Organ
+La contrebasse craint le froid|The Double Bass Hates the Cold
+Le xylophone de glace|The Ice Xylophone
+La génératrice a le trac|The Generator Has Stage Fright
+Huit branches d'anis|Eight Branches of Star Anise
+On arrose la scène|Watering the Stage
+Qui a garé ça comme ça ?|Who Parked It Like That?
+La grotte qui résonne|The Echoing Cave
+Ting ! fait le triangle|Ting! Goes the Triangle
+Des gradins taillés dans la neige|Seats Carved in the Snow
+Le Vieux Glacier joue sa note|The Old Glacier Plays Its Note
+Pas de rubans, pas de lait|No Ribbons, No Milk
+Une bouteille à deux étages|A Two-Storey Bottle
+Deux tresses bien serrées|Two Tight Braids
+Des aiguilles dans la botte de foin|Needles in the Haystack
+Le savon a glissé dans la baignoire|The Soap Slipped into the Bath
+Les quatre premières gouttes|The First Four Drops
+L'écrémeuse à deux becs|The Two-Spout Separator
+Vernis à sabots|Hoof Polish
+Les poules signent aussi|The Hens Sign Too
+La plus belle étable du monde|The Finest Cowshed in the World
+Le tracteur fait taxi|The Tractor Taxi
+La crème monte toute seule|Cream Rises All by Itself
+Le piquet de grève|The Picket Line
+Fouettez, fouettez encore|Whip, and Whip Again
+Un chasse-mouches chacune|A Fly Swatter Each
+Défilé sur le tapis rouge|Parade on the Red Carpet
+Le lait sur le feu|Milk on the Stove
+Les fanions de la fête|The Party Bunting
+La plus haute chantilly du canton|The Tallest Whipped Cream Around
+La ligne vingt, tachée de crème|Line Twenty, Stained with Cream
+Chers parents, venez me chercher|Dear Parents, Come and Get Me
+Les libellules se moquent de moi|The Dragonflies Laugh at Me
+Le facteur pêche en ramant|The Postman Fishes as He Rows
+Le canoë ne tourne qu'à gauche|The Canoe Only Turns Left
+Une goutte sur chaque nénuphar|A Drop on Every Lily Pad
+Mon reflet est en retard|My Reflection Is Late
+Le brevet des vingt-cinq mètres|The Twenty-Five-Metre Badge
+Le lac à l'aquarelle|The Lake in Watercolour
+Il pleut dans la tente|It's Raining in the Tent
+L'île aux mille pépins|The Island of a Thousand Seeds
+Le goûter est quelque part|Our Snack Is Somewhere
+Placide n'attrape que des bottes|Placide Only Catches Boots
+Huit guimauves sur la braise|Eight Marshmallows on the Embers
+Des bracelets pour la chambrée|Bracelets for the Whole Dorm
+Grand gala sur l'eau|Grand Gala on the Water
+À la boum, tout le monde colle au mur|Wallflowers at the Party
+J'ai traversé tout le lac !|I Swam Across the Whole Lake!
+Une grenade pour vingt-deux|One Pomegranate for Twenty-Two
+Surtout, ne venez plus !|Whatever You Do, Don't Come!
+Papa, maman et le pédalo-cygne|Mum, Dad and the Swan Pedalo
+La tour une crie très fort|Tower One Shouts Very Loud
+La marmite de Bolo|Bolo's Cooking Pot
+Des bœufs partout, vraiment ?|Oxen Everywhere, Really?
+Un troupeau sur le chemin de ronde|A Flock on the Wall Walk
+La fumée fait des fautes|The Smoke Makes Spelling Mistakes
+Tombées entre les créneaux|Dropped Between the Battlements
+Deux postes qui ne se parlent pas|Two Posts Not on Speaking Terms
+Pompon a vu de l'herbe|Pompon Spotted Some Grass
+Les drapeaux disent autre chose|The Flags Say Something Else
+La muraille sur ses collines|The Wall on Its Hills
+Des yeux dans la brume|Eyes in the Mist
+Plus gros que la tour|Bigger Than the Tower
+Les greniers de la tour treize|The Granaries of Tower Thirteen
+Un feu sur chaque tour|A Fire on Every Tower
+Les pigeons ont tout mélangé|The Pigeons Mixed It All Up
+On colmate au riz gluant|Patched with Sticky Rice
+La Porte aux Mille Clous|The Gate of a Thousand Nails
+Tous cachés sous un casque|All Hiding Under One Helmet
+Tiens, ça sent drôlement bon|Hey, That Smells Really Good
+Tout noir, avec des yeux partout|All Black, with Eyes Everywhere
+C'est ici qu'on fait la queue ?|Is This Where We Queue?
+Un cornet pour patienter|A Cone While We Wait
+Plus petit que la girafe|Shorter Than the Giraffe
+Quatre autos, une seule flaque|Four Bumper Cars, One Puddle
+Mais qui surveille la marmite ?|But Who's Minding the Pot?
+Le maïs saute au plafond|Corn Hits the Ceiling
+Clac, clac, clac, la grande montée|Clack, Clack, Clack, the Big Climb
+Des oreilles pour tout le monde|Ears for Everyone
+La rivière aux bûches|The Log River
+Le Grand Huit|The Big Dipper
+Silence, le film commence|Quiet, the Film Is Starting
+La fermeture de Poupou l'ours|Poupou the Bear's Zip
+La tête en bas dans le looping|Upside Down in the Loop
+Un banc ! Garde ma place|A Bench! Save My Place
+La pince aux peluches|The Claw Machine
+Les moineaux font aussi la queue|The Sparrows Queue Too
+La file se mord la queue|The Queue Bites Its Tail
+Le fou rire de la file|The Queue Gets the Giggles
+Puisqu'on est déjà en rang|Since We're Already in Line
+La machine prête à craquer|The Machine Is Ready to Burst
+Qui n'est pas là lève la main|Raise Your Hand If You're Absent
+Les cartables sont au plafond|The Schoolbags Are on the Ceiling
+Le goûter prend l'ascenseur|Snack Takes the Lift
+Arpège lève toujours la pince|Arpège Always Raises His Claw
+Trois lampes sous la surface|Three Lamps Below the Surface
+Cache-cache entre les racines|Hide-and-Seek Among the Roots
+La pirogue s'est retournée|The Canoe Has Flipped
+La récré dans les lianes|Break Time in the Vines
+La plume plonge, l'encre aussi|The Pen Dips, and So Does the Ink
+Le palétuvier et son reflet|The Mangrove and Its Reflection
+Les clés flottent, le coffre non|Keys Float, Chests Don't
+Le petit violon du crabe|The Crab's Little Violin
+De la vase plein les poutres|Mud All over the Beams
+Dessine-moi un poisson|Draw Me a Fish
+La sieste sous la moustiquaire|A Nap Under the Mosquito Net
+Un lamantin passe dans la classe|A Manatee Crosses the Classroom
+Le tableau noir a pris l'eau|The Blackboard Got Soaked
+Une mangue chacun, il en manque une|A Mango Each, One Short
+Quatre lettres dans la nuit|Four Letters in the Night
+La Lune lève la main|The Moon Raises Her Hand
+Le premier café fredonne|The First Coffee Hums
+Deux croches bien collantes|Two Very Sticky Quavers
+Les touches noires sont en chocolat|The Black Keys Are Chocolate
+La harpe rouge et bleue|The Red and Blue Harp
+La chorale attrape l'air|The Choir Catches the Tune
+Du coton dans les oreilles|Cotton in Your Ears
+Le contre-ut de la Chantillini|La Chantillini's High C
+Une demi-pause a l'air d'un chapeau|A Minim Rest Looks Like a Hat
+Quatre pages dans le courant d'air|Four Pages in the Draught
+Soixante musiciens, un seul air|Sixty Musicians, One Tune
+L'opéra, c'est aussi un gâteau|Opera Is Also a Cake
+La coulisse du trombone|The Trombone Slide
+En canon, à trois voix|A Round for Three Voices
+Ce disque est rayé|This Record Is Scratched
+Le violon s'est noué les cordes|The Violin Tied Itself in Knots
+Six cafetières sifflent en chœur|Six Coffee Pots Whistle Together
+Tutti ! Et plus personne ne s'arrête|Tutti! And Now No One Can Stop
+Le doigt levé d'Eudoxie|Eudoxie's Raised Finger
+Deux petits points de trop|Two Little Dots Too Many
+L'accord final du Percolateur|The Percolator's Final Chord
+Un yaourt, ça s'endort|A Yoghurt Must Fall Asleep
+Trois bidons qui font gling|Three Milk Churns Go Clang
+Des claquettes sur le toit de tôle|Tap Dancing on the Tin Roof
+Le vélo du facteur couine|The Postman's Bike Squeaks
+Une chaussette dans le cor|A Sock in the Horn
+Le petit train à dents|The Little Cog Train
+Le tunnel répète tout|The Tunnel Repeats Everything
+On chuchote dans les trèfles|Whispering in the Clover
+Des chaussons pour les bourdons|Slippers for the Bumblebees
+La montagne retient son souffle|The Mountain Holds Its Breath
+Une lettre, et sans sonner|A Letter, and No Ringing
+Les petits pots attendent leur tour|The Little Pots Wait Their Turn
+Le troupeau sur la pointe des sabots|The Herd on Tiptoe
+Le soleil se couche sans bruit|The Sun Sets Without a Sound
+Toujours liquide !|Still Liquid!
+Rendez-leur leurs grelots|Give Them Back Their Bells
+Et maintenant, tous ensemble !|And Now, All Together!
+Le feu crépite, tant mieux|The Fire Crackles, and Good!
+Quatre carrés de laine pour le border|Four Wool Squares to Tuck It In
+Le Grand Yaourt ronfle enfin|The Great Yoghurt Snores at Last
+Toc, toc, toc contre la jetée|Knock, Knock, Knock on the Jetty
+Le Grand Zeste a trois cheminées|The Grand Zest Has Three Funnels
+Quatre hublots sur la mer|Four Portholes on the Sea
+La piscine penche à bâbord|The Pool Tilts to Port
+Allô, allô ? Ici le bout du monde|Hello? World's End Speaking
+Trois barques au marché flottant|Three Boats at the Floating Market
+Rentrez le ventre, on passe|Breathe In, We're Squeezing Past
+Les dauphins font la révérence|The Dolphins Take a Bow
+Quelle heure est-il chez vous ?|What Time Is It over There?
+La mappemonde de Perrine|Perrine's Globe
+Tout le monde en chaloupe !|Everyone to the Lifeboats!
+De la purée de pois, droit devant|Pea Soup Dead Ahead
+La réponse est dans un conteneur|The Answer Is in a Container
+Bons baisers du grand bleu|Love from the Deep Blue
+La boussole a perdu le nord|The Compass Has Lost North
+Hier à gauche, demain à droite|Yesterday Left, Tomorrow Right
+Ça roule, ça tangue, ça valse|It Rolls, It Pitches, It Waltzes
+Plus un pli sur l'eau|Not a Ripple on the Water
+Les deux bords se touchent|The Two Edges Touch
+Le Vieux Cap attendait la réponse|The Old Cape Awaited the Answer
+Quatre-vingt-dix-neuf ans de retard|Ninety-Nine Years Overdue
+Ce livre goutte !|This Book Is Dripping!
+Des dents, mais jamais faim|Teeth, but Never Hungry
+Plus on m'en ôte, plus je grandis|The More You Take, the More I Grow
+L'encrier sous clé|The Locked Inkwell
+Deux ventres et un cou|Two Bellies and a Neck
+L'aile interdite|The Forbidden Wing
+La petite lampe verte|The Little Green Lamp
+La salle de lecture au plafond|The Reading Room on the Ceiling
+Mille dos de cuir|A Thousand Leather Spines
+Les mites ont tout lu|The Moths Have Read It All
+Pleine de trous, et je bois|Full of Holes, Yet I Drink
+Dis mon nom, je disparais|Say My Name and I Vanish
+Les taches montrent le chemin|The Stains Show the Way
+Ton ombre a grandi|Your Shadow Has Grown
+Les archives sur rails|The Archives on Rails
+Plus il y en a, moins on y voit|The More There Is, the Less You See
+Une étoile par la fente|A Star Through the Crack
+Le dôme avait besoin de nuit|The Dome Needed Some Night
+Le Grand Rouleau fait les comptes|The Great Scroll Does the Sums
+La sacoche qui bourdonne|The Buzzing Mailbag
+Un timbre pour la Lune, combien ?|How Much Is a Stamp to the Moon?
+Trois, deux, un, timbrez !|Three, Two, One, Stamp!
+Les colis nagent au plafond|Parcels Swim on the Ceiling
+Quatre pattes et pas un accroc|Four Legs and Not a Scratch
+Une porte à la fois, dit le sas|One Door at a Time, Says the Airlock
+La jeep au fond du trou|The Jeep Down the Hole
+Le thé flotte hors de la tasse|Tea Floats out of the Cup
+Trois dômes, trois sonnettes|Three Domes, Three Doorbells
+La Terre se lève, tout s'arrête|Earthrise, Everything Stops
+Premier jour de travail à la serre|First Day at the Greenhouse
+Le robot tamponne plus vite|The Robot Stamps Faster
+La nuit dure quatorze jours|The Night Lasts Fourteen Days
+Un petit saut, dix mètres|One Small Hop, Ten Metres
+Ici, une trace ne s'efface jamais|Here, a Footprint Never Fades
+Le doyen rouille debout|The Oldest Robot Rusts Standing
+Pluie de cailloux sur la serre|Pebble Rain on the Greenhouse
+« Allumez la lumière »|"Turn on the Light"
+Une fenêtre, puis deux, puis toutes|One Window, Then Two, Then All
+Le Grand Projecteur ouvre l'œil|The Great Spotlight Opens Its Eye
+C'est où, en haut ?|Which Way Is Up?
+Il y a quelqu'un ?|Is Anybody There?
+Ça tient comment ?|How Does It Stay Up?
+Il fait froid, dehors ?|Is It Cold Outside?
+Qui était là avant moi ?|Who Was Here Before Me?
+Elles vont où, les grandes ?|Where Do the Big Ones Go?
+Et derrière cette porte ?|And Behind That Door?
+On mange quoi, ici ?|What Do We Eat Here?
+Il faut vraiment dormir ?|Do I Really Have to Sleep?
+C'est quoi, cette ombre ?|What's That Shadow?
+Et si je tombe ?|What If I Fall?
+Je serai grande comment ?|How Big Will I Be?
+Et s'il fait tout noir ?|What If It's Pitch Dark?
+Ça chatouille, de briller ?|Does Shining Tickle?
+Faut-il choisir une couleur ?|Must I Choose a Colour?
+Il y a quoi, dans la brume ?|What's Inside the Mist?
+Elles naissent toutes, ce soir ?|Are They All Hatching Tonight?
+Et toi, tu seras là ?|And You, Will You Be There?
+Pourquoi tu dis « tu » ?|Why Do You Say "You"?
+On sort ensemble ?|Shall We Go Out Together?
+Une comète ne s'arrête jamais|A Comet Never Stops
+Le pouce levé|Thumbs Out
+Ça ronfle dans le caramel|Snoring in the Caramel
+Billets, s'il vous plaît !|Tickets, Please!
+Un glaçon qui n'a jamais ri|An Ice Cube That Never Laughed
+Pour retrouver son chemin ?|To Find Its Way Back?
+Cailloux droit devant|Rocks Dead Ahead
+Cent coups de peigne|A Hundred Strokes of the Comb
+Des nœuds plein la chevelure|A Mane Full of Knots
+La voilà tout entière|There It Is, All of It
+Pour la remuer quand on est content ?|To Wag When You're Happy?
+Attention, on descend en marche|Mind the Step, We're Moving
+La queue passe devant|The Tail Goes First
+Deux queues pour le prix d'une|Two Tails for the Price of One
+Pour s'en faire une écharpe ?|To Wear as a Scarf?
+Eusèbe n'a pas de billet non plus|Eusèbe Has No Ticket Either
+Comment ça se freine, une comète ?|How Do You Brake a Comet?
+On déplie le grand parachute|Unfold the Big Parachute
+Sur le bout de la langue|On the Tip of the Tongue
+Pour dire au revoir plus longtemps|To Say Goodbye for Longer
+Le plein, et personne au volant|Fill It Up, Nobody at the Wheel
+Plouf, dans la flaque de cacao|Splash, into the Cocoa Puddle
+Boing sur le gros pneu|Boing on the Big Tyre
+Le manège d'astéroïdes|The Asteroid Carousel
+Collé sous la banquette|Stuck Under the Seat
+Le trampoline du terrain vague|The Trampoline in the Vacant Lot
+Opaline et ses tiroirs à bagues|Opaline and Her Ring Drawers
+Une bulle qui fait une bulle|A Bubble Blowing a Bubble
+Une bague pour la petite lune|A Ring for the Little Moon
+Vu d'en haut, tout est rond|From Above, Everything Is Round
+L'élastique tendu aux quatre coins|Elastic Stretched to Four Corners
+Le bar des cerises qui rebondissent|The Bouncing Cherry Bar
+L'anneau s'est cassé net|The Ring Snapped Clean
+Trois minutes assise sur l'anneau|Three Minutes Sitting on the Ring
+Le lave-fusée à gros rouleaux|The Rocket Wash
+Le collier de la vitrine|The Necklace in the Window
+Rendez-lui sa boule !|Give Her Back Her Ball!
+Et là, elle fait demi-tour|And Then It Turns Around
+Quatre fusées devant la pompe|Four Rockets at the Pump
+La Boule grosse comme une lune|The Ball as Big as a Moon
+Une passagère qui a mal aux pieds|A Passenger with Sore Feet
+Le Cygne ne pousse pas ses ailes|The Swan Won't Move His Wings
+Le laitier des étoiles est pressé|The Star Milkman Is in a Hurry
+Cassiopée garde son fauteuil|Cassiopeia Keeps Her Armchair
+Les Gémeaux finissent leurs phrases|Gemini Finish Each Other's Sentences
+Un pont pour se dire bonsoir|A Bridge to Say Good Evening
+Orion et le Scorpion ne se parlent plus|Orion and Scorpius Aren't Speaking
+La Girafe a trop soif pour discuter|The Giraffe Is Too Thirsty to Talk
+Le lait monte, le lait monte !|The Milk Is Rising!
+Dîner chez les deux Ourses|Dinner with the Two Bears
+La Petite Ourse compte jusqu'à sept|The Little Bear Counts to Seven
+La Balance pèse le pour et le contre|Libra Weighs It Up
+Le Dragon prend toute la place|The Dragon Takes All the Room
+Trois ricochets sur la crème|Three Skips on the Cream
+Le Verseau verse à côté|Aquarius Misses the Glass
+Des fourmis dans les branches|Pins and Needles in the Points
+Tout le ciel tape du poing|The Whole Sky Bangs Its Fist
+Rames levées, on se tait|Oars Up, Hush Now
+Leurs escales, reliées d'un trait|Their Stops, Joined by a Line
+Le Cocher contrôle les billets|The Charioteer Checks the Tickets
+Une cliente tout en noir|A Customer All in Black
+Trois cuves au plafond|Three Vats on the Ceiling
+Le rouge d'un ballon envolé|The Red of a Runaway Balloon
+La fermeture est coincée|The Zip Is Stuck
+Les mites aiment la lumière|Moths Love the Light
+Qui a posé ce dé ici ?|Who Left This Thimble Here?
+L'armoire aux mille étoffes|The Cupboard of a Thousand Fabrics
+Ourlet dort dans la laine|Hem Sleeps in the Wool
+Mesurer la Nuit|Measuring the Night
+L'aurore vue d'en haut|The Aurora from Above
+Le bleu d'un vieux jean|The Blue of an Old Pair of Jeans
+Les grands ciseaux|The Big Scissors
+Le fil est tout emmêlé|The Thread Is All Tangled
+Un coup de queue dans la neige|A Flick of the Tail in the Snow
+La moufle restée toute seule|The Mitten Left on Its Own
+La machine pique droit|The Machine Sews Straight
+Tous les boutons sautent|All the Buttons Pop
+La robe pend au cintre|The Dress on Its Hanger
+Noir dehors, couleurs dedans|Black Outside, Colours Inside
+La Nuit tourne sur elle-même|The Night Twirls Around
+Joyeux anniversaire, encore !|Happy Birthday, Again!
+Rien à déclarer ?|Anything to Declare?
+L'ambassade est un peu petite|The Embassy Is a Bit Small
+Le printemps ferme dans une heure|Spring Closes in an Hour
+Deux volcans à la réglisse|Two Liquorice Volcanoes
+Au sud, on marche sur la tête|Down South, We Walk Upside Down
+Le placard aux quatre saisons|The Four-Season Cupboard
+Une heure de feuilles mortes|An Hour of Falling Leaves
+Largo s'assoit, et il fait nuit|Largo Sits Down, and Night Falls
+La planète en un coup d'œil|The Planet at a Glance
+Il gèle jusqu'à seize heures|Frost Until Four O'Clock
+La malle aux deux siècles|The Trunk of Two Centuries
+Qui remonte la planète ?|Who Winds Up the Planet?
+La fanfare tient dans un dé|The Band Fits in a Thimble
+Un gâteau plus haut que les nuages|A Cake Taller Than the Clouds
+Des cerises sans passeport|Cherries Without a Passport
+Quatre cents saisons en une heure|Four Hundred Seasons in an Hour
+Chut, il arrive|Shh, He's Coming
+Trois cents ans, ça se souffle|Three Hundred Candles to Blow
+Le Grand Volcan fait la bougie|The Great Volcano Plays Candle
+Il reste un mardi à faire|One More Tuesday to Make
+Rose, ou plutôt doré ?|Pink, or Rather Gold?
+Le miel passe au tamis|Honey Through the Sieve
+Le matin, marche après marche|Morning, Step by Step
+Des taches sur le tablier|Spots on the Apron
+De tiède à presque tiède|From Warm to Nearly Warm
+Indice cinquante, trois tubes|Factor Fifty, Three Tubes
+Et une pincée de midi|And a Pinch of Noon
+Un nuage en trois morceaux|A Cloud in Three Pieces
+Répétition générale du lever|Sunrise Dress Rehearsal
+L'éclipse était pour jeudi|The Eclipse Was for Thursday
+Une ombre pour chaque chat|A Shadow for Every Cat
+Midi attache à la casserole|Noon Sticks to the Pan
+La récré dure dix minutes de plus|Break Lasts Ten More Minutes
+Les cerises de quatre heures|Four O'Clock Cherries
+La flamme fait une boucle|The Flame Makes a Loop
+Deux midis et pas de soir|Two Noons and No Evening
+Zénith goûte et ne dit rien|Zenith Tastes and Says Nothing
+On garde l'éclipse pour jeudi|Saving the Eclipse for Thursday
+La Nuit voudrait voir le jour|The Night Would Like to See the Day
+La colle était au miel|The Glue Was Made of Honey
+Le chariot penche un peu|The Trolley Leans a Little
+Un manteau à quatre manches|A Coat with Four Sleeves
+Des bottes pour enjamber les villes|Boots for Stepping over Cities
+Pique-nique pour trente cousins|A Picnic for Thirty Cousins
+Les pas perdus, enfin retrouvés|Lost Footsteps, Found at Last
+La pile qui touche le plafond|The Pile That Touches the Ceiling
+Le banc du milieu, un thermos|The Middle Bench, a Flask
+Rangée trop près du radiateur|Stored Too Close to the Heater
+Tous les nez en l'air|All Noses in the Air
+La reine voyage avec son palais|The Queen Travels with Her Palace
+Vingt et un tubes, pas un pinceau|Twenty-One Tubes, Not One Brush
+Au fond des objets trouvés|Deep in Lost Property
+Le formulaire B fait un bel avion|Form B Makes a Fine Plane
+Des cerises la tête en bas|Cherries Upside Down
+Dix réveils dans la même malle|Ten Alarm Clocks in One Trunk
+Tout l'univers au dernier guichet|The Whole Universe at the Last Desk
+Il en reste une, sous le banc|One Left, Under the Bench
+Les abeilles recollent un nom|The Bees Stick a Name Back On
+La Porte n'attendait plus que lui|The Gate Was Only Waiting for Him
+Toc, toc, chez les géants|Knock, Knock, Giants at Home
+Le roi danse, les meubles aussi|The King Dances, So Does the Furniture
+Barnabé a encore enterré les clés|Barnabé Buried the Keys Again
+Une fourchette de deux étages|A Two-Storey Fork
+Pouf monte la table|Pouf Sets the Table
+Le four a le hoquet|The Oven Has Hiccups
+Trois marches de géant|Three Giant Steps
+La reine Pavlova a chaud|Queen Pavlova Is Hot
+La recette commence par la fin|The Recipe Starts at the End
+Le palais ouvre ses fenêtres|The Palace Opens Its Windows
+Paulette est venue en roulant|Paulette Rolled All the Way Here
+La cuillère tient toute seule|The Spoon Stands Up by Itself
+Le gâteau lève un peu trop|The Cake Rises a Bit Too Much
+Rivet goûte avec les oreilles|Rivet Tastes with His Ears
+Bas les pattes !|Paws Off!
+La Nuit a mis sa robe de couleurs|The Night Wears Her Colourful Dress
+Un gâteau de cent étages|A Hundred-Storey Cake
+Zig brille, Baoum gronde|Zig Shines, Baoum Rumbles
+Un trône pour tout le monde|A Throne for Everyone
+La dernière part est pour toi|The Last Slice Is for You
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
