@@ -4,7 +4,9 @@ import { LEVELS } from './levels.js';
 import { Board } from './engine.js';
 import { freshLesson, lessonsFor, showLesson } from './tuto.js';
 import { NOMS } from './noms.js';
-import { placeOf, duoOf, BLOCKS, NEW_FROM, PER, CHAPTERS, HARD, hardOf, colorsOf, chapterOf, bonusOf, toolOf } from './world.js';
+import { CONTES } from './habits.js';
+import { raw, lang } from './i18n.js';
+import { sceneOf, duoOf, BLOCKS, NEW_FROM, PER, CHAPTERS, HARD, hardOf, colorsOf, chapterOf, bonusOf, toolOf } from './world.js';
 import { S, save, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, buy, stock, COST, gift, giftReady, online, finishGoogle } from './api.js';
 import { playGame } from './game.js';
 import { play } from './sound.js';
@@ -58,8 +60,8 @@ function mapView(root) {
     const got = Array.from({ length: PER }, (_, k) => pr[w * PER + k + 1]?.stars ?? 0).reduce((x, y) => x + y, 0);
     el.replaceChildren(
       h('div', { html: `<svg class="road" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${hills}" fill="${b}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="22" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#d81e5b" stroke-width="22" stroke-dasharray="11 15" vector-effect="non-scaling-stroke"/></svg>` }),
-      ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const i = w * PER + 1 + k * 2.4, x = xAt(Math.round(i)); return h('span.deco', { style: `left:${x > 50 ? 12 : 88}%;bottom:${(Math.round(i) - w * PER + .3) * STEP}px;--t:${(k * 47) % 40 - 20}deg`, html: k % 2 ? placeOf(w) ? emblemOf(placeOf(w)) : candy((w + k) % 6, 'whvf'[w % 4]) : lolly(w + k) }); }),
-      h('h2', {}, h('small', {}, w + 1), CHAPTERS[w], h('span', {}, ico(ICON.star), `${got} / ${PER * 3}`), NOMS[w * PER + 1] ? h('span.duo', {}, duoOf(w).map(k => blockIcon(k, placeOf(w)))) : ''),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const i = w * PER + 1 + k * 2.4, x = xAt(Math.round(i)); return h('span.deco', { style: `left:${x > 50 ? 12 : 88}%;bottom:${(Math.round(i) - w * PER + .3) * STEP}px;--t:${(k * 47) % 40 - 20}deg`, html: k % 2 ? sceneOf(w) ? emblemOf(sceneOf(w)) : candy((w + k) % 6, 'whvf'[w % 4]) : lolly(w + k) }); }),
+      h('h2', {}, h('small', {}, w + 1), CHAPTERS[w], h('span', {}, ico(ICON.star), `${got} / ${PER * 3}`), NOMS[w * PER + 1] ? h('span.duo', {}, duoOf(w).map(k => blockIcon(k, sceneOf(w)))) : ''),
       ...Array.from({ length: PER }, (_, k) => {
         const n = w * PER + k + 1, st = pr[n]?.stars ?? 0, open = n <= cur, hard = hardOf(n);
         return h('button.node' + (hard ? '.h' + hard : '') + (n === cur ? '.now' : open ? '' : '.shut'), { style: `left:${xAt(n - 1)}%;bottom:${(k + 0.5) * STEP}px`, disabled: !open, 'aria-label': `Niveau ${n}${hard ? ', ' + HARD[hard] : ''}${open ? `, ${st} étoile${st > 1 ? 's' : ''}` : ', verrouillé'}`, onclick: () => start(n) },
@@ -83,23 +85,23 @@ const lolly = c => { const col = ['#ef2b4f', '#2b9cf0', '#a245e0', '#2fbf5b', '#
   return `<svg viewBox="0 0 100 170"><rect x="46" y="70" width="8" height="98" rx="4" fill="#fff"/><circle cx="50" cy="46" r="42" fill="${col}"/><path d="M50 46c0-10 16-8 14 4S42 66 34 52 44 22 62 26 86 52 74 68" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>`; };
 
 /** Icône d'un bloc vedette. */
-const blockIcon = (k, place) => k === 'cham' ? h('span.ico.piece', {}, h('i.p-0.cm.m1')) : k === 'up' ? h('span.ico.turn', { html: candy(2) }) : ico(k === 'belts' ? ICON.belt : goalIcon({ cage: 'cages' }[k] ?? k, place));
+const blockIcon = (k, place) => k === 'cham' ? h('span.ico.piece', {}, h('i.p-0.cm.m1')) : k === 'up' ? h('span.ico.turn', { html: candy(2) }) : ico(k === 'belts' || k === 'mirror' ? ICON[{ belts: 'belt', mirror: 'mirror' }[k]] : goalIcon({ cage: 'cages' }[k] ?? k, place));
 const ORDERS = { sr: ['bonbon rayé', 'bonbons rayés'], sw: ['bonbon explosif', 'bonbons explosifs'], sf: ['bonbon-hélice', 'bonbons-hélices'], sb: ['boule magique', 'boules magiques'] };
-const TEXTS = { flies: n => `Attrape les ${n} abeilles`, giants: n => n > 1 ? `Détruis les ${n} géants` : 'Détruis le géant', treasures: n => n > 1 ? `Trouve les ${n} trésors sous la gelée` : 'Trouve le trésor sous la gelée', jam: n => `Étale la confiture sur ${n} cases`, keys: n => `Casse les ${n} clés`, vases: n => `Casse les ${n} flacons`, choco: () => 'Élimine tout le chocolat', eggs: n => `Casse les ${n} œufs surprise`, cages: n => `Libère les ${n} bonbons du sucre filé`, timers: n => n > 1 ? `Désamorce les ${n} pétards` : 'Désamorce le pétard', boss: n => `Retire les ${n} cœurs du gardien` };
+const TEXTS = { balloons: n => n > 1 ? `Fais éclater les ${n} ballons` : 'Fais éclater le ballon', bubbles: n => n > 1 ? `Éclate les ${n} bulles` : 'Éclate la bulle', chests: n => n > 1 ? `Ouvre les ${n} coffres` : 'Ouvre le coffre', rails: n => `Fais avancer le train de ${n} cases`, flies: n => `Attrape les ${n} abeilles`, giants: n => n > 1 ? `Détruis les ${n} géants` : 'Détruis le géant', treasures: n => n > 1 ? `Trouve les ${n} trésors sous la gelée` : 'Trouve le trésor sous la gelée', jam: n => `Étale la confiture sur ${n} cases`, keys: n => `Casse les ${n} clés`, vases: n => `Casse les ${n} flacons`, choco: () => 'Élimine tout le chocolat', eggs: n => `Casse les ${n} œufs surprise`, cages: n => `Libère les ${n} bonbons du sucre filé`, timers: n => n > 1 ? `Désamorce les ${n} pétards` : 'Désamorce le pétard', boss: n => `Retire les ${n} cœurs du gardien` };
 const goalText = g => ORDERS[g.k] ? `Crée ${g.need} ${ORDERS[g.k][+(g.need > 1)]}` : TEXTS[g.k] ? TEXTS[g.k](g.need) : /^c\d$/.test(g.k) ? `Récolte ${g.need} bonbons ${NAMES[+g.k[1]]}` : g.k === 'jelly' ? 'Efface toute la gelée' : g.k === 'crates' ? `Casse les ${g.need} caramels` : g.need > 1 ? `Fais descendre ${g.need} cerises` : 'Fais descendre la cerise';
 
 async function start(n) {
   if (!(await mayPlay())) return;
   const L = LEVELS[n - 1], news = freshLesson(n, L, reached()), lessons = lessonsFor(n, L);
-  const ch = chapterOf(n), place = placeOf(ch);
+  const ch = chapterOf(n), place = sceneOf(ch);
   if (NOMS[n] && n % PER === 1 && !progress()[n]) await modal(CHAPTERS[ch], h('.stack.chap', { style: `--a:${colorsOf(ch)[0]};--b:${colorsOf(ch)[1]}` }, h('.crest', {}, ico(emblemOf(place))), h('p.center', {}, `Chapitre ${ch + 1}`), h('ul.goallist', {}, duoOf(ch).map(k => h('li', {}, blockIcon(k, place), BLOCKS[k])))), [{ label: 'En route !', value: true }]);
   if (news) await showLesson(news, true);
   const goals = new Board(L, 1).goals(), hard = hardOf(n), tier = tierOf(n), streak = Math.min(3, S.streak ?? 0);
-  const ok = await modal('Niveau ' + n, h('.stack', {}, NOMS[n] ? h('p.nom', {}, NOMS[n]) : null, hard ? h('p.badge.b' + hard, {}, hard === 3 ? NOMS[n] ? 'Gardien' : 'Gardien : ' + BOSSES[tier - 1] : HARD[hard], progress()[n] ? null : h('span', {}, ico(ICON.coin), '+' + bonusOf(n))) : null, h('ul.goallist', {}, goals.map(g => h('li', {}, ico(g.k === 'boss' ? boss(tier) : goalIcon(g.k, placeOf(chapterOf(n)))), goalText(g)))), h('p.center', {}, h('b', {}, L.moves + ' coups'), h('br'), h('span.small', {}, `Chaque coup économisé : +${nf(new Board(L, 1).movePoints())} points`)), streak ? h('p.streak', {}, ico(ICON.gift), `Série de ${S.streak} victoire${S.streak > 1 ? 's' : ''} : ${streak} bonbon${streak > 1 ? 's' : ''} spécia${streak > 1 ? 'ux offerts' : 'l offert'}`) : null, toolOf(n) && !progress()[n] ? h('p.streak', {}, ico(ICON[toolOf(n)]), `À gagner : ${TOOLS[toolOf(n)][2]}`) : null, progress()[n] ? h('p.small', {}, 'Record : ' + nf(progress()[n].score)) : null), [lessons.length && { label: 'Revoir l\'explication', value: 'help', kind: 'ghost' }, { label: 'Jouer', value: true }].filter(Boolean));
+  const ok = await modal('Niveau ' + n, h('.stack', {}, NOMS[n] ? h('p.nom', {}, NOMS[n]) : null, CONTES[n] ? h('p.conte', {}, raw(CONTES[n][+(lang === 'en')])) : null, hard ? h('p.badge.b' + hard, {}, hard === 3 ? NOMS[n] ? 'Gardien' : 'Gardien : ' + BOSSES[tier - 1] : HARD[hard], progress()[n] ? null : h('span', {}, ico(ICON.coin), '+' + bonusOf(n))) : null, h('ul.goallist', {}, goals.map(g => h('li', {}, ico(g.k === 'boss' ? boss(tier) : goalIcon(g.k, sceneOf(chapterOf(n)))), goalText(g)))), h('p.center', {}, h('b', {}, L.moves + ' coups'), h('br'), h('span.small', {}, `Chaque coup économisé : +${nf(new Board(L, 1).movePoints())} points`)), streak ? h('p.streak', {}, ico(ICON.gift), `Série de ${S.streak} victoire${S.streak > 1 ? 's' : ''} : ${streak} bonbon${streak > 1 ? 's' : ''} spécia${streak > 1 ? 'ux offerts' : 'l offert'}`) : null, toolOf(n) && !progress()[n] ? h('p.streak', {}, ico(ICON[toolOf(n)]), `À gagner : ${TOOLS[toolOf(n)][2]}`) : null, progress()[n] ? h('p.small', {}, 'Record : ' + nf(progress()[n].score)) : null), [lessons.length && { label: 'Revoir l\'explication', value: 'help', kind: 'ghost' }, { label: 'Jouer', value: true }].filter(Boolean));
   if (ok === 'help') { for (const k of lessons) await showLesson(k); return start(n); }
   if (!ok) return;
   const r = await playGame({
-    level: { ...L, gift: streak }, stars: L.stars, tier, scene: placeOf(chapterOf(n)), title: 'Niveau ' + n, boosters: true,
+    level: { ...L, gift: streak }, stars: L.stars, tier, scene: sceneOf(chapterOf(n)), title: 'Niveau ' + n, boosters: true,
     lose: async g => {
       for (;;) {
         const v = await modal(g.b.boom ? 'Le pétard a explosé !' : 'Plus de coups !', h('.stack', {}, h('ul.goallist', {}, h('li', {}, g.b.boom ? 'Continue : 5 coups et des mèches plus longues.' : 'Tu y étais presque.')), h('p.small', {}, `Tu as ${nf(player().coins)} pièces.`)),
