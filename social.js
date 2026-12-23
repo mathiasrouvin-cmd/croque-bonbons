@@ -1,14 +1,23 @@
 import { $, h, ico, nf, toast, modal, confirmBox, guard } from './ui.js';
-import { ICON, candy, emblem, boss, BOSSES } from './art.js';
-import { S, save, solo, call, callMe, signIn, signOut, forget, hasGoogle, googleReady, startGoogle, player, progress, NetError } from './api.js';
+import { ICON, candy, boss, BOSSES } from './art.js';
+import { S, save, solo, call, callMe, reached, signIn, signOut, forget, hasGoogle, googleReady, startGoogle, player, progress, NetError } from './api.js';
 import { ARENA } from './engine.js';
 import { playGame } from './game.js';
 import { version, askUpdate } from './update.js';
 import { tr, raw, locale } from './i18n.js';
 import { chatHidden, mayPlay } from './settings.js';
+import { image, palette } from './royaume.js';
+import { pancarte, cadreDe, decorer } from './onglets.js';
+import { chapterOf } from './world.js';
 
 const face = n => ico(candy(n, null, true), 'face');
+const badge = n => ico(image('blason', n), 'face');
+const etoile = () => ico(image('etoile', true)), rang = i => h('b.rank' + (i < 3 ? '.m' + (i + 1) : ''), {}, i + 1);
 const field = (label, props) => h('label.field', {}, h('span', {}, label), h('input', props));
+/** Avatar en médaillon : anneau or, argent, bronze ou sucre d'orge. */
+const medaille = (n, a = 'bronze') => h('span.cadre-avatar.' + a, {}, face(n));
+const etoiles = n => h('b.score', {}, etoile(), h('span.compte', {}, nf(n))), degats = n => h('b.cap', {}, nf(n));
+const bascule = (props, texte) => { const box = h('input', { type: 'checkbox', role: 'switch', ...props }); return [box, h('label.check', {}, h('span', {}, texte), box)]; };
 const empty = (title, text, ...more) => h('.empty', {}, h('h2', {}, title), h('p', {}, text), more);
 const seg = (items, cur, pick) => h('.seg', { role: 'tablist' }, items.map(([k, l, n]) => h('button', { role: 'tab', 'aria-selected': String(k === cur), onclick: () => pick(k) }, l, n ? h('i', {}, n) : null)));
 
@@ -40,7 +49,7 @@ export async function rename(rerender, welcome = false) {
 function authForm(rerender) {
   if (solo) return empty('Version démo', 'Cet aperçu contient l\'aventure solo. Les comptes et les guildes sont dans la version complète.');
   let create = true, avatar = 0;
-  const box = h('form.card.auth');
+  const box = h('form.card.auth.panneau', { style: cadreDe('rose') });
   const draw = () => {
     const btn = h('button.btn', {}, create ? 'Créer mon compte' : 'Me connecter');
     box.replaceChildren(
@@ -55,7 +64,7 @@ function authForm(rerender) {
     };
   };
   draw();
-  const srv = h('details.card', {}, h('summary', {}, 'Serveur de jeu'), h('p.small', {}, 'À remplir seulement si tu héberges ton propre serveur.'),
+  const srv = h('details.card.serveur', {}, h('summary', {}, 'Serveur de jeu'), h('p.small', {}, 'À remplir seulement si tu héberges ton propre serveur.'),
     field('Adresse', { id: 'f-server', type: 'url', placeholder: 'https://…', value: S.server }),
     h('button.btn.ghost', { type: 'button', onclick: () => {
       const v = $('#f-server').value.trim();
@@ -64,9 +73,9 @@ function authForm(rerender) {
     } }, 'Enregistrer'));
   if (!hasGoogle()) return h('div', {}, box, srv);
   const other = h('details.card', {}, h('summary', {}, 'Utiliser un pseudo et un mot de passe'), box);
-  box.classList.remove('card');
+  box.classList.remove('card', 'panneau');
   googleReady().then(ok => { if (!ok) other.open = true; });
-  return h('div', {}, h('.card.stack', {}, h('h2', {}, 'Joue avec ton compte'), googleBtn('Continuer avec Google', false),
+  return h('div', {}, h('.card.stack.panneau', { style: cadreDe('rose') }, h('span.croquin', { html: image('mascotte', 'salut'), 'aria-hidden': 'true' }), h('h2', {}, 'Joue avec ton compte'), googleBtn('Continuer avec Google', false),
     h('p.small', {}, 'Ton compte est créé en un appui et ta progression est conservée. Ton nom Google n\'est jamais montré aux autres joueurs.')), other, srv);
 }
 
@@ -74,16 +83,16 @@ function authForm(rerender) {
 function versionBox() {
   const name = h('b', {}, 'Version…'), msg = h('p.small', { role: 'status' });
   version().then(v => { name.textContent = tr('Version ' + v.name); }).catch(() => { name.textContent = tr('Version inconnue'); });
-  return h('.card.stack.version', {}, name, h('button.btn.ghost', { onclick: e => guard(e.currentTarget, async () => { msg.textContent = tr('Recherche en cours…'); msg.textContent = tr((await askUpdate()) ?? ''); }) }, 'Chercher une mise à jour'), msg);
+  return h('.card.stack.version', {}, h('p.ligne', {}, ico(image('cadeau', 'bleu', '#1e2f96')), name), h('button.btn.ghost', { onclick: e => guard(e.currentTarget, async () => { msg.textContent = tr('Recherche en cours…'); msg.textContent = tr((await askUpdate()) ?? ''); }) }, 'Chercher une mise à jour'), msg);
 }
 
 export function profileView(root, rerender) {
-  const p = player(), stars = Object.values(progress()).reduce((a, x) => a + x.stars, 0);
+  const p = player(), ch = chapterOf(reached()), stars = Object.values(progress()).reduce((a, x) => a + x.stars, 0);
   root.replaceChildren(h('.page', {},
-    h('.card.id', {}, face(p.avatar ?? 1), h('div', {}, h('h1', {}, p.name ? raw(p.name) : 'Invité'), h('p', {}, S.token ? 'Compte connecté' : 'Progression gardée sur cet appareil')),
-      h('dl', {}, h('div', {}, h('dt', {}, 'Étoiles'), h('dd', {}, nf(stars))), h('div', {}, h('dt', {}, 'Niveaux'), h('dd', {}, Object.keys(progress()).length)), h('div', {}, h('dt', {}, 'Pièces'), h('dd', {}, nf(p.coins))))),
+    decorer(h('.card.id.decor-o', {}, h('span.cadre-avatar', {}, face(p.avatar ?? 1)), h('div', {}, pancarte(p.name ? raw(p.name) : 'Invité'), h('p.plaque', {}, S.token ? 'Compte connecté' : 'Progression gardée sur cet appareil')),
+      h('dl', {}, [['etoile', 'Étoiles', nf(stars), true], ['carte', 'Niveaux', Object.keys(progress()).length], ['tresor', 'Pièces', nf(p.coins), 3]].map(([pic, k, v, a]) => h('div', {}, h('dt', {}, ico(image(pic, ...(a ? [a] : []))), k), h('dd.compte', {}, v))))), 'jour', palette(ch), ch),
     S.pending.length ? h('p.small', {}, `${S.pending.length} résultat(s) en attente de synchronisation.`) : '',
-    S.token ? h('.stack', {},
+    S.token ? h('.card.stack.compte-moi', {},
       S.me.google ? h('p.small', {}, 'Compte Google lié.') : hasGoogle() ? [googleBtn('Lier mon compte Google', true), h('p.small', {}, 'Pour retrouver ton compte même sans mot de passe.')] : null,
       h('button.btn', { onclick: () => rename(rerender) }, 'Changer mon pseudo'),
       h('button.btn.ghost', { onclick: async () => {
@@ -100,20 +109,24 @@ export function profileView(root, rerender) {
 }
 
 // ---------- Classement ----------
+/** Les trois premiers en scène. Décoratif : la liste dessous dit tout, dans l'ordre. */
+const podium = (l, art, val, star) => decorer(h('.podium.decor-o', { 'aria-hidden': 'true' }, [1, 0, 2].map(i => l[i] ? h('.marche.r' + (i + 1), {}, i ? null : ico(image('couronne'), 'couronne'), h('span.cadre-avatar', {}, art(l[i])), h('strong', {}, raw(l[i].name)), h('.colonne', {}, h('b.compte', {}, val(l[i])), star ? etoile() : null)) : h('span'))), 'jour');
 let board = 'players';
 export async function rankView(root) {
-  if (!S.token) return root.replaceChildren(h('.page', {}, empty('Classement', solo ? 'Le classement est disponible dans la version complète.' : 'Connecte-toi depuis l\'onglet Profil pour te mesurer aux autres joueurs.')));
+  if (!S.token) return root.replaceChildren(h('.page', {}, h('.coupe', { html: image('coupe'), 'aria-hidden': 'true' }), empty('Classement', solo ? 'Le classement est disponible dans la version complète.' : 'Connecte-toi depuis l\'onglet Profil pour te mesurer aux autres joueurs.')));
   const list = h('.list', {}, h('p.small', {}, 'Chargement…'));
-  const page = h('.page', {}, h('h1', {}, 'Classement'), h('div'), list);
+  const page = h('.page', {}, pancarte('Classement', 'miel'), h('div'), list);
   root.replaceChildren(page);
   let d; try { d = await call('leaderboard'); } catch (e) { return list.replaceChildren(empty('Oups', e.message)); }
   const draw = () => {
     page.children[1].replaceChildren(seg([['players', 'Joueurs'], ['guilds', 'Guildes de la semaine']], board, k => { board = k; draw(); }));
     const rows = d[board];
-    list.replaceChildren(...(rows.length ? rows.map((r, i) => h('.row' + (r.me ? '.me' : ''), {}, h('b.rank', {}, i + 1),
-      board === 'players' ? face(r.avatar) : ico(emblem(r.emblem), 'face'),
+    const art = r => (board === 'players' ? face(r.avatar) : badge(r.emblem));
+    page.querySelector('.podium')?.remove(); if (rows.length) list.before(podium(rows.slice(0, 3), art, r => nf(board === 'players' ? r.stars : r.damage), board === 'players'));
+    list.replaceChildren(...(rows.length ? rows.map((r, i) => h('.row.perso' + (r.me ? '.me' : ''), {}, rang(i),
+      board === 'players' ? medaille(r.avatar, ['or', 'argent'][i]) : art(r),
       h('.grow', {}, h('strong', {}, raw(r.name)), h('span', {}, board === 'players' ? `Niveau ${r.level}${r.guild ? ' · ' + r.guild : ''}` : 'Dégâts de raid')),
-      h('b', {}, nf(board === 'players' ? r.stars : r.damage), board === 'players' ? ico(ICON.star) : null)))
+      board === 'players' ? etoiles(r.stars) : degats(r.damage)))
       : [empty('Personne pour l\'instant', board === 'players' ? 'Termine un niveau pour ouvrir le classement.' : 'La première guilde à attaquer un boss prendra la tête.')]));
   };
   draw();
@@ -126,7 +139,7 @@ export const stopGuild = () => { clearInterval(timer); timer = 0; };
 export function guildView(root, rerender) {
   stopGuild();
   if (!S.token) return root.replaceChildren(h('.page', {},
-    h('.hero', {}, ico(boss(1), 'bossart'), h('h1', {}, 'À plusieurs, c\'est plus sucré'), h('p', {}, 'Rejoins une guilde de 30 joueurs, affrontez ensemble un boss chaque semaine et défiez-vous en duel.')), authForm(rerender)));
+    decorer(h('.hero.decor-o', {}, h('h1', {}, 'À plusieurs, c\'est plus sucré'), h('.estrade', {}, ico(boss(1), 'bossart')), h('p.plaque', {}, 'Rejoins une guilde de 30 joueurs, affrontez ensemble un boss chaque semaine et défiez-vous en duel.')), 'nuit'), authForm(rerender)));
   if (!S.me.guild) return findGuild(root, rerender);
   const page = h('.page', {}, h('p.small', {}, 'Chargement…')); root.replaceChildren(page);
   last = ''; G = null;
@@ -147,8 +160,8 @@ export function guildView(root, rerender) {
   const act = (btn, fn, msg) => guard(btn, async () => { await fn(); if (msg) toast(msg); await refresh(); });
   function frame() {
     tabs = h('div'); body = h('.gbody');
-    page.replaceChildren(h('.ghd', {}, ico(emblem(G.guild.emblem), 'emb'), h('div', {}, h('h1', {}, raw(G.guild.name)), h('p', {}, G.guild.description || 'Pas encore de description.')),
-      h('button.round', { 'aria-label': 'Options de la guilde', html: ICON.shield, onclick: options })), tabs, body);
+    page.replaceChildren(h('.ghd', {}, ico(image('blason', G.guild.emblem), 'emb'), h('div', {}, h('h1', {}, raw(G.guild.name)), h('p', {}, G.guild.description || 'Pas encore de description.')),
+      h('button.rond', { 'aria-label': 'Options de la guilde', html: image('reglages'), onclick: options })), tabs, body);
     content(true);
   }
   function content(fresh) {
@@ -165,14 +178,14 @@ export function guildView(root, rerender) {
     const r = G.raid, pct = Math.max(0, r.hp / r.max * 100);
     const contrib = G.members.filter(m => m.damage > 0);
     return h('div', {},
-      G.chests.map(c => h('.chest', {}, ico(ICON.gift), h('.grow', {}, h('strong', {}, `Coffre du palier ${c.tier}`), h('span', {}, 'Boss vaincu, bravo !')),
-        h('button.btn', { onclick: e => act(e.currentTarget, () => callMe('raid_claim', { p_raid: c.raid }), `+${c.coins} pièces !`) }, `+${c.coins}`))),
-      h('.bosscard', {}, h('.bosshead', {}, h('h2', {}, BOSSES[(r.tier - 1) % 4]), h('span', {}, 'Palier ' + r.tier)), ico(boss(r.tier), 'bossart'),
+      G.chests.map(c => h('.chest', {}, ico(image('coffre')), h('.grow', {}, h('strong', {}, `Coffre du palier ${c.tier}`), h('span', {}, 'Boss vaincu, bravo !')),
+        h('button.btn.vert', { onclick: e => act(e.currentTarget, () => callMe('raid_claim', { p_raid: c.raid }), `+${c.coins} pièces !`) }, ico(image('piece')), `+${c.coins}`))),
+      decorer(h('.bosscard.decor-o.panneau', { style: cadreDe('rouge') }, h('.bosshead', {}, pancarte(BOSSES[(r.tier - 1) % 4], 'rouge', 'h2'), h('span.cap', {}, 'Palier ' + r.tier)), h('.estrade', {}, ico(boss(r.tier), 'bossart')),
         h('.hp', { role: 'img', 'aria-label': `${nf(r.hp)} points de vie sur ${nf(r.max)}` }, h('i', { style: `width:${pct}%` }), h('b', {}, `${nf(r.hp)} / ${nf(r.max)}`)),
         h('button.btn.big', { disabled: r.left <= 0, onclick: e => attack(e.currentTarget) }, r.left > 0 ? 'Attaquer' : 'Reviens demain'),
-        h('p', {}, r.left > 0 ? `${r.left} attaque${r.left > 1 ? 's' : ''} aujourd'hui · ton score = tes dégâts` : 'Tes 3 attaques du jour sont utilisées.')),
-      h('h3', {}, 'Dégâts de la semaine'),
-      h('.list', {}, contrib.length ? contrib.map((m, i) => h('.row' + (m.id === G.me ? '.me' : ''), {}, h('b.rank', {}, i + 1), face(m.avatar), h('.grow', {}, h('strong', {}, raw(m.name))), h('b', {}, nf(m.damage)))) : h('p.small', {}, 'Personne n\'a encore attaqué. Le boss change chaque lundi.')));
+        h('p.plaque', {}, r.left > 0 ? `${r.left} attaque${r.left > 1 ? 's' : ''} aujourd'hui · ton score = tes dégâts` : 'Tes 3 attaques du jour sont utilisées.')), 'nuit'),
+      h('h3.titre', {}, 'Dégâts de la semaine'),
+      h('.list', {}, contrib.length ? contrib.map((m, i) => h('.row.perso' + (m.id === G.me ? '.me' : ''), {}, rang(i), medaille(m.avatar, ['or', 'argent'][i]), h('.grow', {}, h('strong', {}, raw(m.name))), degats(m.damage))) : h('p.small', {}, 'Personne n\'a encore attaqué. Le boss change chaque lundi.')));
   }
   async function arena(start, title, quitText, finish) {
     if (!(await mayPlay())) return;
@@ -196,14 +209,14 @@ export function guildView(root, rerender) {
   };
   function members() {
     const role = { chief: 'Chef', officer: 'Officier', member: 'Membre' };
-    return h('div', {}, h('p.small', {}, `${G.members.length} / 30 membres`), h('.list', {}, G.members.map(m => h('button.row' + (m.id === G.me ? '.me' : ''), { onclick: () => m.id !== G.me && memberMenu(m), disabled: m.id === G.me },
-      face(m.avatar), h('.grow', {}, h('strong', {}, raw(m.name)), h('span', {}, role[m.role])), h('b', {}, nf(m.stars), ico(ICON.star))))));
+    return h('div', {}, h('p.cap.effectif', {}, `${G.members.length} / 30 membres`), h('.list', {}, G.members.map(m => h('button.row.perso.' + m.role + (m.id === G.me ? '.me' : ''), { onclick: () => m.id !== G.me && memberMenu(m), disabled: m.id === G.me },
+      h('span.buste', {}, m.role === 'chief' ? ico(image('couronne'), 'couronne') : null, medaille(m.avatar, { chief: 'or', officer: 'argent' }[m.role])), h('.grow', {}, h('strong', {}, raw(m.name)), h('span.grade', {}, role[m.role])), etoiles(m.stars)))));
   }
   async function memberMenu(m) {
     const b = [{ label: 'Défier en duel', value: 'duel' }];
     if (G.role === 'chief') b.push({ label: m.role === 'officer' ? 'Rétrograder membre' : 'Nommer officier', value: m.role === 'officer' ? 'member' : 'officer', kind: 'ghost' }, { label: 'Transmettre le commandement', value: 'chief', kind: 'ghost' });
     if (G.role === 'chief' || (G.role === 'officer' && m.role === 'member')) b.push({ label: 'Exclure', value: 'kick', kind: 'danger' });
-    const v = await modal(m.name, h('.center', {}, face(m.avatar), h('p', {}, `${nf(m.stars)} étoiles · ${nf(m.damage)} dégâts cette semaine`)), b);
+    const v = await modal(m.name, h('.center.stack', {}, h('span.cadre-avatar', {}, face(m.avatar)), h('p', {}, `${nf(m.stars)} étoiles · ${nf(m.damage)} dégâts cette semaine`)), b);
     if (v === 'duel') { await act(null, () => call('duel_create', { p_user: m.id }), 'Défi lancé !'); tab = 'duels'; content(true); }
     else if (v === 'kick') { if (await confirmBox('Exclure ' + m.name + ' ?', 'Ce membre devra rejoindre à nouveau la guilde.', 'Exclure')) act(null, () => call('guild_kick', { p_user: m.id })); }
     else if (v === 'chief') { if (await confirmBox('Transmettre le commandement ?', m.name + ' deviendra chef et tu deviendras officier.', 'Transmettre')) act(null, () => call('guild_role', { p_user: m.id, p_role: v })); }
@@ -213,18 +226,19 @@ export function guildView(root, rerender) {
     if (!G.duels.length) return empty('Aucun duel', 'Même plateau pour les deux joueurs, 8 coups chacun, le meilleur score gagne 30 pièces.', h('button.btn', { onclick: () => { tab = 'members'; content(true); } }, 'Choisir un adversaire'));
     return h('.list', {}, G.duels.map(d => {
       const mineA = d.a_id === G.me, my = mineA ? d.a_score : d.b_score, ot = mineA ? d.b_score : d.a_score, foe = mineA ? d.b : d.a;
-      const done = d.a_done && d.b_done, txt = done ? (my > ot ? 'Victoire' : my < ot ? 'Défaite' : 'Égalité') : d.playable ? 'À toi de jouer' : my == null ? 'Partie abandonnée' : 'En attente de ' + foe;
-      return h('.row', {}, h('.grow', {}, h('strong', {}, 'Contre ' + foe), h('span', {}, txt + (my != null ? ` · ${nf(my)}` : '') + (done ? ` à ${nf(ot)}` : ''))),
-        d.playable ? h('button.btn', { onclick: () => arena(() => call('duel_start', { p_duel: d.id }), 'Duel contre ' + foe, 'Ce duel ne pourra pas être rejoué.', async (s, score) => {
+      const done = d.a_done && d.b_done, txt = done ? (my > ot ? 'Victoire' : my < ot ? 'Défaite' : 'Égalité') : d.playable ? 'À toi de jouer' : my == null ? 'Partie abandonnée' : 'En attente';
+      const face2 = (id, nom, n, gagne) => h('.duelliste' + (gagne ? '.gagne' : ''), {}, gagne ? ico(image('couronne'), 'couronne') : null, medaille(G.members.find(m => m.id === id)?.avatar ?? 1, gagne ? 'or' : 'argent'), h('strong', {}, nom), n == null ? null : h('b.compte', {}, nf(n)));
+      return decorer(h('.duel.decor-o', { role: 'group', 'aria-label': 'Contre ' + foe }, h('p.ruban.' + (done ? (my > ot ? 'gagne' : my < ot ? 'perdu' : 'egal') : 'attente'), {}, txt),
+        face2(G.me, 'Toi', my, done && my > ot), h('.milieu', {}, ico(image('epees')), d.playable ? h('button.btn', { onclick: () => arena(() => call('duel_start', { p_duel: d.id }), 'Duel contre ' + foe, 'Ce duel ne pourra pas être rejoué.', async (s, score) => {
           const r = await call('duel_finish', { p_duel: d.id, p_score: score });
           modal(r.other == null ? 'Score envoyé' : score > r.other ? 'Victoire !' : score < r.other ? 'Défaite…' : 'Égalité', h('.result', {}, h('p.bigscore', {}, nf(score)), h('p', {}, r.other == null ? `Au tour de ${foe} de jouer.` : `${foe} a fait ${nf(r.other)}.`)), [{ label: 'Continuer', value: 1 }]);
-        }) }, 'Jouer') : h('b.tag' + (txt === 'Victoire' ? '.win' : ''), {}, done ? txt : '…'));
+        }) }, 'Jouer') : null), face2(mineA ? d.b_id : d.a_id, raw(foe), ot, done && ot > my)), 'jour');
     }));
   }
   function chat(fresh) {
     if (fresh || !body.querySelector('.msgs')) {
       const inp = h('input', { id: 'f-chat', maxlength: 300, placeholder: 'Écris à ta guilde', 'aria-label': 'Message', autocomplete: 'off' });
-      const btn = h('button.round.send', { 'aria-label': 'Envoyer', html: ICON.send });
+      const btn = h('button.rond.menthe.send', { 'aria-label': 'Envoyer', html: image('envoyer') });
       body.replaceChildren(h('.msgs'), h('form.say', { onsubmit: e => { e.preventDefault(); const t = inp.value.trim(); if (t) act(btn, async () => { await call('guild_say', { p_body: t }); inp.value = ''; }); } }, inp, btn));
     }
     const box = body.querySelector('.msgs'), stick = fresh || box.scrollHeight - box.scrollTop - box.clientHeight < 60;
@@ -239,9 +253,9 @@ export function guildView(root, rerender) {
   }
   async function options() {
     const boss = G.role !== 'member';
-    const desc = h('textarea', { id: 'f-gdesc', maxlength: 140, rows: 3 }, raw(G.guild.description)), open = h('input', { type: 'checkbox', id: 'f-gopen', checked: G.guild.open });
-    const v = await modal('Ma guilde', h('.stack', {}, h('p', {}, 'Code d\'invitation'), h('p.code', {}, G.guild.code),
-      boss ? [h('label.field', {}, h('span', {}, 'Description'), desc), h('label.check', {}, open, 'Ouverte à tous (sinon, sur code)')] : null),
+    const desc = h('textarea', { id: 'f-gdesc', maxlength: 140, rows: 3 }, raw(G.guild.description)), [open, ouverte] = bascule({ id: 'f-gopen', checked: G.guild.open }, 'Ouverte à tous (sinon, sur code)');
+    const v = await modal('Ma guilde', h('.stack', {}, h('.field', {}, h('span', {}, 'Code d\'invitation'), h('b.code', {}, G.guild.code)),
+      boss ? [h('label.field', {}, h('span', {}, 'Description'), desc), ouverte] : null),
       [boss && { label: 'Enregistrer', value: 'save' }, { label: 'Quitter la guilde', value: 'leave', kind: 'danger' }].filter(Boolean));
     if (v === 'save') act(null, () => call('guild_edit', { p_description: desc.value, p_open: open.checked }), 'Enregistré.');
     if (v === 'leave' && await confirmBox('Quitter la guilde ?', G.members.length === 1 ? 'Tu es seul : la guilde sera supprimée.' : 'Tes duels en cours seront annulés.', 'Quitter'))
@@ -257,20 +271,20 @@ function findGuild(root, rerender) {
   const join = (btn, args) => guard(btn, async () => { await callMe('guild_join', args); toast('Bienvenue dans la guilde !'); rerender(); });
   const load = () => guard(null, async () => {
     const r = await call('guild_search', { p_query: q.value });
-    list.replaceChildren(...(r.length ? r.map(g => h('.row', {}, ico(emblem(g.emblem), 'face'), h('.grow', {}, h('strong', {}, raw(g.name)), h('span', {}, `${g.members} / 30${g.description ? ' · ' + g.description : ''}`)),
+    list.replaceChildren(...(r.length ? r.map(g => h('.row', {}, badge(g.emblem), h('.grow', {}, h('strong', {}, raw(g.name)), h('span', {}, `${g.members} / 30${g.description ? ' · ' + g.description : ''}`)),
       h('button.btn', { onclick: e => join(e.currentTarget, { p_guild: g.id }) }, 'Rejoindre'))) : [h('p.small', {}, 'Aucune guilde ouverte trouvée. Et si tu fondais la tienne ?')]));
   });
   let t; q.oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
-  root.replaceChildren(h('.page', {}, h('h1', {}, 'Trouve ta guilde'),
-    h('button.btn.big', { onclick: () => createGuild(rerender) }, 'Fonder une guilde'),
+  root.replaceChildren(h('.page.cherche', {}, pancarte('Trouve ta guilde', 'menthe'),
+    decorer(h('.decor-o.fonder', {}, h('.blasons', { 'aria-hidden': 'true' }, [1, 0, 2].map(n => ico(image('blason', n)))), h('button.btn.big', { onclick: () => createGuild(rerender) }, 'Fonder une guilde')), 'jour'),
     h('form.say', { onsubmit: e => { e.preventDefault(); if (code.value.trim()) join(e.submitter, { p_code: code.value }); } }, code, h('button.btn', {}, 'Entrer')),
     q, list));
   load();
 }
 async function createGuild(rerender) {
   let em = 0;
-  const name = h('input', { id: 'f-gname', maxlength: 24 }), desc = h('input', { id: 'f-gd', maxlength: 140 }), open = h('input', { type: 'checkbox', checked: true, id: 'f-go' });
-  const picks = h('.pickrow', {}, [0, 1, 2, 3, 4, 5].map(n => h('button.pick', { type: 'button', 'aria-label': 'Blason ' + (n + 1), 'aria-pressed': String(!n), onclick: () => { em = n; [...picks.children].forEach((x, i) => x.setAttribute('aria-pressed', i === n)); } }, ico(emblem(n), 'face'))));
-  const ok = await modal('Fonder une guilde', h('.stack', {}, picks, h('label.field', {}, h('span', {}, 'Nom'), name), h('label.field', {}, h('span', {}, 'Description'), desc), h('label.check', {}, open, 'Ouverte à tous')), [{ label: 'Fonder', value: true }]);
+  const name = h('input', { id: 'f-gname', maxlength: 24 }), desc = h('input', { id: 'f-gd', maxlength: 140 }), [open, ouverte] = bascule({ checked: true, id: 'f-go' }, 'Ouverte à tous');
+  const picks = h('.pickrow', {}, [0, 1, 2, 3, 4, 5].map(n => h('button.pick', { type: 'button', 'aria-label': 'Blason ' + (n + 1), 'aria-pressed': String(!n), onclick: () => { em = n; [...picks.children].forEach((x, i) => x.setAttribute('aria-pressed', i === n)); } }, badge(n))));
+  const ok = await modal('Fonder une guilde', h('.stack', {}, picks, h('label.field', {}, h('span', {}, 'Nom'), name), h('label.field', {}, h('span', {}, 'Description'), desc), ouverte), [{ label: 'Fonder', value: true }]);
   if (ok) guard(null, async () => { await callMe('guild_create', { p_name: name.value, p_emblem: em, p_description: desc.value, p_open: open.checked }); rerender(); });
 }

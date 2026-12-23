@@ -2623,5 +2623,147 @@ Les pétards mouillés|Soggy Firecrackers
 Le rouleau du calligraphe|The Calligrapher's Scroll
 Cinq chapitres redessinés, du niveau 401 au 500 : le canyon Noisette, les champs Violette, le phare Citron, les ruines Spéculoos et l'étang Matcha.|Five redrawn chapters, from level 401 to 500: Hazelnut Canyon, Violet Fields, Lemon Lighthouse, Speculoos Ruins and Matcha Pond.
 Tous les niveaux de 150 à 500 ont maintenant leur nouveau plateau.|Every level from 150 to 500 now has its new board.
+Remplir les vies ({} pièces)|Refill lives ({} coins)
+Remplir les vies coûte {} pièces. Il t'en manque {}.|Refilling lives costs {} coins. You need {} more.
+Gagne {} niveaux|Win {} levels
+Encore {} victoires : {} bonbons offerts|{} more wins in a row: {} free candies
+Encore {} victoires : {} bonbon offert|{} more wins in a row: {} free candy
+Encore {} victoire : {} bonbons offerts|{} more win in a row: {} free candies
+Encore {} victoire : {} bonbon offert|{} more win in a row: {} free candy
+Coupe|Cup
+Réglages|Settings
+En attente|Waiting
+Toi|You
+coups|moves
+Plein|Full
+{} vies sur {}|{} of {} lives
+{} vies|{} lives
+{} vie|{} life
+Tes vies|Your lives
+Tu n'as plus de vie|You have no lives left
+Prochaine vie dans|Next life in
+Tes vies sont au complet.|Your lives are full.
+On perd une vie quand un niveau nouveau est raté. Rejouer un niveau réussi est gratuit.|You lose a life when you fail a new level. Replaying a completed level is free.
+Retour à la carte|Back to the map
+Tu peux rejouer un niveau déjà réussi : c'est gratuit.|You can replay a completed level: it's free.
+Ton achat n'est pas terminé. Reprends-le : tu ne paieras pas deux fois.|Your purchase is not finished. Resume it: you will not pay twice.
+Reprendre mon achat|Resume my purchase
+Connexion coupée. Réessaie : tu ne paieras pas deux fois.|Connection lost. Try again: you will not pay twice.
+Un instant…|One moment…
+Je demande au serveur.|Asking the server.
+Vies illimitées|Unlimited lives
+Pour jouer sans jamais attendre.|Play without ever waiting.
+Comment avoir des vies ?|How do I get lives?
+Une vie revient toutes les 25 minutes, jusqu'à 5. Rejouer un niveau déjà réussi n'en coûte jamais.|A life comes back every 25 minutes, up to 5. Replaying a completed level never costs one.
+Viens ouvrir la case du jour.|Come and open today's box.
+Tu perds une vie.|You lose a life.
+Partie interrompue : tu perds une vie.|Game interrupted: you lose a life.
+Tu n'as pas encore joué : tu ne perds rien.|You have not played yet: you lose nothing.
+Tes bonus de départ seront perdus.|Your starting boosters will be lost.
+Il te restait à faire :|You still had to do:
+Tu n'as plus de coups.|You are out of moves.
+Tu en étais là :|You got this far:
+Tu redescends à la marche {}.|You go back down to step {}.
+Tu repars du bas de la montée.|You start again from the bottom of the climb.
+Tu perds une vie. Tu redescends à la marche {}.|You lose a life. You go back down to step {}.
+Tu perds une vie. Tu repars du bas de la montée.|You lose a life. You start again from the bottom of the climb.
+Partie interrompue : tu perds une vie. Tu redescends à la marche {}.|Game interrupted: you lose a life. You go back down to step {}.
+Partie interrompue : tu perds une vie. Tu repars du bas de la montée.|Game interrupted: you lose a life. You start again from the bottom of the climb.
+Duo|Duo
+Boule magique|Magic ball
+un duo|a duo
+une boule magique|a magic ball
+Commence le niveau avec un bonbon rayé et un explosif.|Start the level with a striped and an explosive candy.
+Commence le niveau avec une boule magique.|Start the level with a magic ball.
+Dès le niveau {}|From level {}
+Bonus de départ|Starting boosters
+Acheter {} à la boutique|Buy {} in the shop
+Plus de duo : la boutique en vend.|No duos left: the shop sells them.
+Plus de boule magique : la boutique en vend.|No magic balls left: the shop sells them.
+Série complète : 3 bonbons offerts !|Full series: 3 free candies!
+Encore {} victoire !|{} more win!
+Encore {} victoires !|{} more wins!
+Série complète !|Full series!
+Récupéré|Collected
+{} Marteau|{} hammer
+{} Mélange|{} shuffle
+{} Duo|{} duo
+{} Boule magique|{} magic ball
+Récupérer|Collect
+{} à récupérer|{} to collect
+Ajouté à ton stock :|Added to your stock:
+Voir|See
+Cadeau du jour|Daily gift
+Jour {}|Day {}
+Un jour manqué ? Tu reprends où tu en étais.|Missed a day? You carry on where you left off.
+Prendre mon cadeau|Take my gift
+Événements et souvenirs|Events and keepsakes
+Missions du jour|Missions of the day
+Missions|Missions
+Le panier de la semaine|Basket of the week
+Panier|Basket
+La montée du week-end|The weekend climb
+Montée|Climb
+Souvenirs|Keepsakes
+Mes souvenirs|My keepsakes
+{} souvenirs sur {}|{} of {} keepsakes
+{} souvenir sur {}|{} of {} keepsakes
+Bats le gardien d'un chapitre pour gagner son souvenir.|Beat a chapter's guardian to win its keepsake.
+Chaque jour, trois petites missions. Joue comme d'habitude, puis viens chercher tes cadeaux !|Three little missions every day. Play as usual, then come and collect your gifts!
+Chaque niveau nouveau réussi met des fruits dans ton panier. Les niveaux difficiles en donnent plus !|Every new level you win puts fruit in your basket. Hard levels give more!
+Ce week-end, gagne 7 niveaux nouveaux de suite. Une défaite te fait redescendre au dernier cadeau.|This weekend, win 7 new levels in a row. A loss takes you back down to the last gift.
+Encore |Ends in 
+Les trois réussies|All three done
+Prochain cadeau à {} fruits|Next gift at {} fruits
+Le panier est plein !|The basket is full!
+Marche {} sur 7|Step {} of 7
+Marche {}|Step {}
++{} dans le panier|+{} in the basket
+Réussis un niveau nouveau au premier essai|Win a new level on the first try
+Casse {} caramels|Break {} toffees
+Attrape les {} hérissons|Catch the {} hedgehogs
+Attrape le hérisson|Catch the hedgehog
+Croque les {} noix|Crack the {} nuts
+Croque la noix|Crack the nut
+Ouvre les {} boîtes en fer|Open the {} tins
+Ouvre la boîte en fer|Open the tin
+Allume les {} lampions|Light the {} lanterns
+Allume le lampion|Light the lantern
+Ramasse {} œufs dorés|Collect {} golden eggs
+Ramasse un œuf doré|Collect a golden egg
+Brume|Mist
+Hérissons|Hedgehogs
+Noix|Nuts
+Poules|Hens
+Boîtes en fer|Tins
+Lampions|Lanterns
+Cadeau inconnu.|Unknown gift.
+Les événements commencent au niveau 20.|Events start at level 20.
+La montée du week-end est terminée.|The weekend climb is over.
+Vérifie la date et l'heure de ton téléphone.|Check the date and time on your phone.
+Termine d'abord les trois missions.|Finish the three missions first.
+Cadeau déjà récupéré.|Gift already collected.
+Partie d'invité déjà reprise.|Guest game already carried over.
+{} j {} h|{} d {} h
+{} h {}|{} h {}
+{} min|{} min
+x {}|x {}
+La brume cache une partie du plateau. Récolte les bonbons de sa couleur : à zéro, elle se lève et montre sa surprise !|Mist hides part of the board. Collect candies of its colour: at zero, it lifts and shows its surprise!
+Le hérisson dort un coup sur deux. En boule, rien ne l'atteint : attrape-le avec un alignement voisin quand il est réveillé !|The hedgehog sleeps every other move. Curled up, nothing can touch it: catch it with a match next to it when it is awake!
+Un premier alignement à côté ouvre la noix. Croque-la avec un second avant qu'elle se referme : le chiffre montre les coups qui restent.|A first match next to the nut opens it. Crack it with a second one before it closes: the number shows the moves left.
+Tous les 3 coups reçus, la poule pond 3 œufs dorés sur le plateau. Ramasse-les avec des alignements à côté !|Every 3 hits, the hen lays 3 golden eggs on the board. Collect them with matches next to them!
+La boîte en fer résiste aux alignements. Seul un bonbon spécial peut l'ouvrir !|The tin resists matches. Only a special candy can open it!
+Un alignement à côté allume le lampion. Quand toute la guirlande brille, elle s'envole et laisse deux bonbons spéciaux !|A match next to a lantern lights it. When the whole garland glows, it flies away and leaves two special candies!
+La brume|The mist
+Le hérisson|The hedgehog
+La noix|The nut
+La poule|The hen
+La boîte en fer|The tin
+Les lampions|The lanterns
+{} : {} / {}|{}: {} / {}
+Le royaume des sucreries : tout le jeu a une nouvelle allure, avec un château, des paysages et de vraies fenêtres de bonbons.|The Sugar Kingdom: the whole game has a new look, with a castle, landscapes and candy windows.
+Des cœurs : 5 vies, une nouvelle toutes les 25 minutes. Rejouer un niveau réussi reste gratuit.|Hearts: 5 lives, a new one every 25 minutes. Replaying a completed level stays free.
+Des missions chaque jour, le panier, la montée du week-end et un album de souvenirs.|Daily missions, the basket, the weekend climb and an album of memories.
+Les caméléons sont beaucoup plus lisibles et les bonbons ont un léger relief.|Chameleons are much easier to read and candies have a soft relief.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
