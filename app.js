@@ -11,7 +11,7 @@ import { S, save, player, progress, reached, starsFor, finishLevel, onChange, sy
 import { playGame } from './game.js';
 import { play } from './sound.js';
 import { checkUpdate, bootOk } from './update.js';
-import { guildView, rankView, profileView, stopGuild, rename } from './social.js';
+import { guildView, rankView, profileView, stopGuild, rename, prevoir } from './social.js';
 import { settingsView, mayPlay } from './settings.js';
 import { FEASTS, FRUIT, BOOSTS, hearts, clock, itemPic, livesBox, calendarBox, boostRow, seriesRow, startWith, missionToken, podiums, note, shelf, announce, waiting } from './fetes.js';
 import { music } from './sound.js';
@@ -206,7 +206,7 @@ installPieces(); poserRoyaume(); poserCarte();
 }
 onChange(header);
 go('map');
-sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); });
+sync().then(() => { if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open) go('map'); if (online()) setTimeout(prevoir, 1500); });
 addEventListener('online', sync);
 const apres = f => requestAnimationFrame(() => setTimeout(f)); // l'écran d'abord, le son juste après : le premier son est long à préparer
 addEventListener('click', () => apres(() => music(S.opts.music)), { once: true }); // le navigateur n'autorise l'audio qu'après un premier toucher

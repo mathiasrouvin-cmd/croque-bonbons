@@ -2765,5 +2765,6 @@ Le royaume des sucreries : tout le jeu a une nouvelle allure, avec un château, 
 Des cœurs : 5 vies, une nouvelle toutes les 25 minutes. Rejouer un niveau réussi reste gratuit.|Hearts: 5 lives, a new one every 25 minutes. Replaying a completed level stays free.
 Des missions chaque jour, le panier, la montée du week-end et un album de souvenirs.|Daily missions, the basket, the weekend climb and an album of memories.
 Les caméléons sont beaucoup plus lisibles et les bonbons ont un léger relief.|Chameleons are much easier to read and candies have a soft relief.
+La guilde et le classement s'ouvrent tout de suite, sans attendre.|The guild and the ranking open right away, without waiting.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
