@@ -11,12 +11,12 @@
 const N = '.........', _ = '_________', V = '         '; // calque vide ; rangée pleine ; rangée de trous
 export default [
   // --- Plus une seule étiquette ---
-  { nom: 'La colle était au miel', idee: 'Un essaim en vacances a léché toutes les étiquettes de la gare ! Attrape les gourmandes autour de l\'œillet : dans la pointe, elles n\'ont presque plus de place pour fuir.', couleurs: 5, coups: 18, buts: { flies: true, collect: { 2: 70 } },
+  { nom: 'La colle était au miel', idee: 'Un essaim en vacances a léché toutes les étiquettes de la gare ! Attrape les gourmandes autour de l\'œillet : dans la pointe, elles n\'ont presque plus de place pour fuir.', couleurs: 5, coups: 16, buts: { flies: true, collect: { 2: 74 } },
     plan: [
       '   ___   ',
       '  _____  ',
       ' ___ ___ ',
-      _, _, _, _, _, _, _, _],
+      ' _______ ', ' _______ ', ' _______ ', ' _______ ', ' _______ ', ' _______ ', ' _______ ', ' _______ '],
     sur: [N, '..b...b..', N, '....b....', '.b.....b.', N, '..b.b.b..', N, '.b.....b.', '....b....', N] },
 
   { nom: 'Le chariot penche un peu', idee: 'Honorin a tout empilé du même côté : descends l\'escalier de malles marche par marche, ou attaque le grand mur par le flanc ?', couleurs: 5, coups: 22, buts: { eggs: true, crates: true },
@@ -56,7 +56,7 @@ export default [
       '333333333'],
     fond: ['JJJ...JJJ', 'JJJ...JJJ', N, N, N, N, N, N, N, N, N] },
 
-  { nom: 'Pique-nique pour trente cousins', idee: 'Trois paniers bien fermés, et l\'essaim a flairé le dessert : ouvre un couvercle à la fois, ou nettoie d\'abord les allées entre les paniers ?', couleurs: 5, coups: 22, buts: { eggs: true, flies: true },
+  { nom: 'Pique-nique pour trente cousins', idee: 'Trois paniers bien fermés, et l\'essaim a flairé le dessert : ouvre un couvercle à la fois, ou nettoie d\'abord les allées entre les paniers ?', couleurs: 5, coups: 19, buts: { eggs: true, flies: true },
     plan: [
       ' _______ ',
       _, _, _, _, _,
@@ -67,21 +67,21 @@ export default [
       'FF3FFF3FF'],
     sur: [N, 'b..b.b..b', N, '.b..b..b.', N, 'b..b.b..b', N, N, N, N, N] },
 
-  { nom: 'Les pas perdus, enfin retrouvés', idee: 'Tous les pas qu\'on perd en attendant un train finissent dans cette salle : deux grandes semelles sur le carrelage, la pointe se frotte vite, mais le talon est sous les malles.', couleurs: 5, coups: 23, buts: { treasures: true, jelly: true },
+  { nom: 'Les pas perdus, enfin retrouvés', idee: 'Tous les pas qu\'on perd en attendant un train finissent dans cette salle : deux grandes semelles sur le carrelage, la pointe se frotte vite, mais le talon est sous les malles.', couleurs: 5, coups: 23, buts: { treasures: true },
     plan: [
       ' __   __ ',
       '____ ____',
       '____ ____',
       '____ ____',
       '____ ____',
-      '____ ____',
-      ' _______ ',
-      ' _______ ',
-      '333___333',
-      '333___333',
-      '333___333'],
-    fond: ['.JJ...JJ.', '.JJ...JJ.', '.JJ...JJ.', N, N, N, N, N, 'JJJ...JJJ', 'JJJ...JJJ', 'JJJ...JJJ'],
-    tresors: [[1, 0, 2, 2], [6, 1, 2, 2], [0, 9, 3, 2], [6, 8, 3, 2]] },
+      _,
+      _,
+      _,
+      '222___222',
+      '222___222',
+      '222___222'],
+    fond: [N, '.JJ...JJ.', '.JJ...JJ.', '.JJ...JJ.', N, N, N, N, 'jjj...jjj', 'jjj...jjj', N],
+    tresors: [[1, 1, 2, 2], [6, 2, 2, 2], [0, 8, 3, 2], [6, 8, 3, 2]] },
 
   // 7. DIFFICILE
   { nom: 'La pile qui touche le plafond', idee: 'Une famille de seize, et pas un sac de moins ! La pile bouche toute la gauche : attaque-la par le flanc à mesure qu\'elle descend, sans laisser l\'essaim s\'installer.', couleurs: 5, coups: 25, buts: { eggs: true, crates: true, flies: true },
@@ -100,7 +100,7 @@ export default [
     sur: [N, '......b.b', N, '.....b.b.', N, '......b.b', '.....b...', '.......b.', N, '......b.b', N] },
 
   // 8. REPOS
-  { nom: 'Le banc du milieu, un thermos', idee: 'Il n\'y a qu\'un seul banc, et il grince. Une gorgée de rouge, une gorgée de vert, et on regarde passer les mondes.', couleurs: 5, coups: 22, buts: { collect: { 0: 62, 3: 62 } },
+  { nom: 'Le banc du milieu, un thermos', idee: 'Il n\'y a qu\'un seul banc, et il grince. Une gorgée de rouge, une gorgée de vert, et on regarde passer les mondes.', couleurs: 5, coups: 24, buts: { collect: { 0: 58, 3: 58 } },
     plan: [
       '___   ___',
       '___   ___',
@@ -111,12 +111,12 @@ export default [
       '__     __',
       '__     __'] },
 
-  { nom: 'Rangée trop près du radiateur', idee: 'Un voyageur du monde des neiges y gardait son chocolat : la valise a fondu ! Croque la coulée à chaque coup, les coins dorés tiennent encore.', couleurs: 5, coups: 25, buts: { choco: true, crates: true, flies: true },
+  { nom: 'Rangée trop près du radiateur', idee: 'Un voyageur du monde des neiges y gardait son chocolat : la valise a fondu ! Croque la coulée à chaque coup, les coins dorés tiennent encore.', couleurs: 5, coups: 26, buts: { choco: true, crates: true, flies: true },
     plan: [
       '  _____  ',
       ' _______ ',
       _, _, _, _,
-      '__X___X__',
+      _,
       '3XXX_XXX3',
       '3XXXXXXX3',
       '33XXXXX33',
@@ -124,7 +124,7 @@ export default [
     sur: [N, '..b...b..', N, 'b...b...b', N, '...b.b...', N, N, N, N, N] },
 
   // 10. LE GRAND TABLEAU
-  { nom: 'Tous les nez en l\'air', idee: 'La voilà, la Porte : deux piliers, un arc doré, et une frise de surprises tout là-haut. Ici tout monte vers elle ! Ronge les piliers, ou perce l\'arc par la clé de voûte ?', couleurs: 5, coups: 24, envers: true, buts: { giants: true, eggs: true, crates: true },
+  { nom: 'Tous les nez en l\'air', idee: 'La voilà, la Porte, et elle ne s\'ouvrira qu\'une fois la dernière valise rendue. Ici tout monte vers elle : ronge les deux piliers, ou perce l\'arc doré par le milieu ?', couleurs: 5, coups: 24, envers: true, buts: { giants: true, eggs: true, crates: true },
     plan: [
       '333FFF333',
       '33FFFFF33',
@@ -133,20 +133,21 @@ export default [
     geants: [[0, 3, 2, 6, 15], [7, 3, 2, 6, 15]] },
 
   // --- À qui le tour ? ---
-  { nom: 'La reine voyage avec son palais', idee: 'Une valise ronde, dorée, qui ronronne : c\'est la ruche ! Elle trône sur ses malles, et la cour bourdonne dans les deux couloirs : toque dessus en passant, puis ouvre le socle.', couleurs: 5, coups: 21, buts: { giants: true, flies: true, crates: true },
+  { nom: 'La reine voyage avec son palais', idee: 'Une valise ronde, dorée, qui ronronne : c\'est la ruche ! Elle trône sur ses malles, et la cour bourdonne dans les deux couloirs : toque dessus en passant, puis ouvre le socle.', couleurs: 5, coups: 24, buts: { giants: true, flies: true, crates: true },
     plan: [
       '   ___   ',
       ' _______ ',
       _, _, _, _, _, _, _,
-      '333333333',
+      '33_____33',
       '333333333'],
     sur: [N, '..b...b..', N, 'b.......b', '.b.....b.', 'b.......b', '.b.....b.', N, '..b...b..', N, N],
     geants: [[2, 3, 5, 4, 15]] },
 
-  { nom: 'Vingt et un tubes, pas un pinceau', idee: 'Trois couleurs bien rangées, des surprises coincées dessous : le peintre peint avec les doigts ! Garde le rouge, le jaune et le bleu pour ses tubes.', couleurs: 5, coups: 23, buts: { vases: true, eggs: true },
+  { nom: 'Vingt et un tubes, pas un pinceau', idee: 'Trois couleurs bien rangées, des surprises coincées dessous : le peintre peint avec les doigts ! Garde le rouge, le jaune et le bleu pour ses tubes.', couleurs: 5, coups: 20, buts: { vases: true, eggs: true },
     plan: [
       ' _______ ',
-      _, _, _, _, _,
+      _, _, _, _,
+      '33_333_33',
       'aa_ccc_ee',
       'aa_ccc_ee',
       'aa3ccc3ee',
@@ -154,7 +155,7 @@ export default [
       'FF3FFF3FF'] },
 
   // 13. DIFFICILE
-  { nom: 'Au fond des objets trouvés', idee: 'Un parapluie, un dentier et une moitié de moustache attendent sur l\'étagère fermée. Les clés sont sous les malles du bas : choisis ton côté, et surveille l\'essaim.', couleurs: 5, coups: 23, buts: { keys: true, treasures: true, flies: true },
+  { nom: 'Au fond des objets trouvés', idee: 'Un parapluie, un dentier et une moitié de moustache attendent sur l\'étagère fermée. Les clés sont sous les malles du bas : choisis ton côté, et surveille l\'essaim.', couleurs: 5, coups: 21, buts: { keys: true, treasures: true, flies: true },
     plan: [
       '  _____  ',
       _, _,
@@ -201,7 +202,7 @@ export default [
     sur: ['t.......t', N, '...t.t...', N, 't.......t', N, '..t...t..', N, '.t.....t.', N, N] },
 
   // 17. SUPER DIFFICILE
-  { nom: 'Tout l\'univers au dernier guichet', idee: 'Chacun a reconnu sa valise, et tout le monde passe en même temps ! Le guichet bouche le milieu et la file s\'accroche aux cordons : libère un côté, puis glisse-toi jusqu\'aux boîtes.', couleurs: 5, coups: 23, buts: { giants: true, cages: true, eggs: true, flies: true },
+  { nom: 'Tout l\'univers au dernier guichet', idee: 'Chacun a reconnu sa valise, et tout le monde passe en même temps ! Le guichet bouche le milieu et la file s\'accroche aux cordons : libère un côté, puis glisse-toi jusqu\'aux boîtes.', couleurs: 5, coups: 21, buts: { giants: true, cages: true, eggs: true, flies: true },
     plan: [
       '  _____  ',
       ' _______ ',
@@ -223,11 +224,11 @@ export default [
       _, _, _, _, _, _,
       ' _______ '] },
 
-  { nom: 'Les abeilles recollent un nom', idee: 'Un bonnet d\'enfant, un vieux billet… mais à qui ? Étale le miel sur toute l\'étiquette, jusque sous les coins dorés : le nom va apparaître.', couleurs: 5, coups: 23, buts: { jam: 76, flies: true, crates: true },
+  { nom: 'Les abeilles recollent un nom', idee: 'Un bonnet d\'enfant, un vieux billet… mais à qui ? Étale le miel sur toute l\'étiquette, jusque sous les coins dorés : le nom va apparaître.', couleurs: 5, coups: 24, buts: { jam: 68, flies: true, crates: true },
     plan: [
+      V,
       '  _______',
       ' ________',
-      '__ ______',
       '__ ______',
       '__ ______',
       ' ________',
@@ -236,11 +237,11 @@ export default [
       _,
       '333___333',
       '333333333'],
-    sur: [N, '.....b..b', N, '....b..b.', N, '.....b..b', N, '.b..b..b.', N, N, N],
-    fond: ['.......cc', '.......cc', N, N, N, N, N, N, N, N, N] },
+    sur: [N, '....b..b.', N, '....b..b.', N, '.....b..b', N, '.b..b..b.', N, N, N],
+    fond: [N, '.......cc', '.......cc', N, N, N, N, N, N, N, N] },
 
   // 20. GARDIEN
-  { nom: 'La Porte n\'attendait plus que lui', idee: '« Honorin », dit l\'étiquette. C\'était sa valise ! Offre à la Porte tes plus beaux bonbons spéciaux et vide les dernières boîtes. Elle s\'entrouvre… Hmm, ça sent le sucre !', couleurs: 5, coups: 23, buts: { boss: 20, eggs: true, crates: true },
+  { nom: 'La Porte n\'attendait plus que lui', idee: '« Honorin », dit l\'étiquette. C\'était sa valise ! Offre à la Porte tes plus beaux bonbons spéciaux et vide les dernières boîtes. Elle s\'entrouvre… Hmm, ça sent le sucre !', couleurs: 5, coups: 24, buts: { boss: 20, eggs: true, crates: true },
     plan: [
       '  _____  ',
       ' _______ ',

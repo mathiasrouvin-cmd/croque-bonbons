@@ -1,7 +1,7 @@
 // Chapitre 91 « Station Lunaire » (1801 à 1820) : la lettre arrivée avec cinquante ans de retard.
 // Apolline, factrice, fait sa dernière tournée avant la retraite, et c'est la plus longue : la Lune ! Dans sa sacoche, une ruche pour la serre de là-haut (1), des timbres
 // qui changent de prix (2), et une vieille enveloppe, « À l'habitant de la Lune », retrouvée derrière une armoire du bureau de poste. Décollage (3), pagaille en apesanteur (4),
-// alunissage (5), sas (6), jeep au fond du trou (7), un thé qui flotte (8). On sonne partout (9), la Terre se lève (10), les abeilles découvrent la serre (11), le robot Oblitérix
+// alunissage (5), sas (6), jeep au fond du trou (7), un thé qui flotte (8). On sonne partout (9), la Terre se lève (10), les abeilles découvrent la serre (11), le robot Tamponneur
 // tamponne (12), la nuit tombe pour quatorze jours (13), on saute pour se réchauffer (14)… et toujours personne pour la lettre ! Une vieille trace (15) mène au plus ancien robot
 // de la station (16), une pluie de cailloux enferme tout le monde dans la serre (17), et là, on l'ouvre : « Il y a quelqu'un, là-haut ? Si oui, allumez la lumière. » Apolline
 // reconnaît l'écriture : c'est la sienne, à sept ans (18). Alors on allume tout, fenêtre après fenêtre (19), jusqu'au Grand Projecteur (20). Sur la Terre, une petite fille lève le nez.
@@ -129,7 +129,7 @@ export default [
       'FF3FFF3FF'],
     sur: [N, '..b...b..', N, 'b..b.b..b', N, '.b..b..b.', N, N, N, N, N] },
 
-  { nom: 'Oblitérix tamponne plus vite', idee: 'Le robot a mis ses deux tapis en marche, et les boîtes rouges croisent les bleues : attends que la bonne couleur passe sous ton alignement.', couleurs: 5, coups: 19, buts: { vases: true, crates: true },
+  { nom: 'Le robot tamponne plus vite', idee: 'Le robot a mis ses deux tapis en marche, et les boîtes rouges croisent les bleues : attends que la bonne couleur passe sous ton alignement.', couleurs: 5, coups: 19, buts: { vases: true, crates: true },
     plan: [
       '   ___   ',
       '  _____  ',

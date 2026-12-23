@@ -10,13 +10,13 @@
 const N = '.........', _ = '_________'; // calque vide ; rangée pleine
 export default [
   // --- On monte à bord ---
-  { nom: 'Une comète ne s\'arrête jamais', idee: 'Trois mèches de caramel filent sous tes doigts, mais leurs traces de sucre restent en place : laisse le courant t\'apporter la bonne couleur.', couleurs: 5, coups: 15, buts: { jelly: true },
+  { nom: 'Une comète ne s\'arrête jamais', idee: '« Pourquoi as-tu une queue ? » lui a crié un enfant, et elle était déjà loin ! Les trois mèches filent, le sucre dessous reste en place : attends la bonne couleur.', couleurs: 5, coups: 15, buts: { jelly: true },
     plan: [
       '      ___',
       '    _____',
       '  _______',
-      _, _, _, _, _, _, _, '33333333_'],
-    fond: [N, N, N, N, N, N, 'JJJJJJJ..', N, 'JJJJJJJJJ', N, 'JJJJJJJJJ'],
+      _, _, _, _, _, _, _, '333333333'],
+    fond: [N, N, N, N, N, N, 'JJJJJJJJ.', N, 'JJJJJJJJJ', N, 'JJJJJJJJJ'],
     tapis: [[6, -1], [8, -1], [10, -1]] },
 
   { nom: 'Le pouce levé', idee: 'Pour arrêter une comète, il faut un pouce qui se voit de loin ! Gratte d\'abord le pouce, tout fin, ou attaque le gros poing par ses deux flancs ?', couleurs: 5, coups: 18, buts: { giants: true },
@@ -102,7 +102,7 @@ export default [
     tapis: [[2, 1], [7, -1]] },
 
   // 10. LE GRAND TABLEAU
-  { nom: 'La voilà tout entière', idee: 'La tête à droite, trois longs voiles de caramel qui s\'ouvrent derrière elle : pousse la grosse tête, ou défais les voiles un par un ?', couleurs: 5, coups: 19, buts: { giants: true, jelly: true },
+  { nom: 'La voilà tout entière', idee: 'La tête à droite, trois longs voiles de caramel qui s\'ouvrent derrière elle : pousse la grosse tête, ou défais les voiles un par un ?', couleurs: 5, coups: 18, buts: { giants: true, jelly: true },
     plan: [
       '______   ',
       _, _, _, _, _, _, _, _, _,
@@ -132,7 +132,7 @@ export default [
     tapis: [[4, 1], [7, -1]] },
 
   // 13. DIFFICILE
-  { nom: 'La queue passe devant', idee: 'Autour du soleil, le vent souffle si fort que tout se retourne ! Le caramel fume dans quatre cachettes du plafond : ouvre-les avant que ça siffle.', couleurs: 5, coups: 20, envers: true, meche: 15, buts: { timers: true, crates: true, cages: true },
+  { nom: 'La queue passe devant', idee: 'Autour du soleil, le vent souffle si fort que tout se retourne ! Le caramel fume dans quatre cachettes du plafond : ouvre-les avant que ça siffle.', couleurs: 5, coups: 19, envers: true, meche: 15, buts: { timers: true, crates: true, cages: true },
     plan: [
       '3_3_3_3_3',
       '333333333',
@@ -180,7 +180,7 @@ export default [
 
   // --- La colline ---
   // 17. SUPER DIFFICILE
-  { nom: 'Comment ça se freine, une comète ?', idee: 'La Terre approche, et personne n\'a jamais essayé ! Entre les deux gros sabots, un seul passage : use-les, décolle la courroie, et va chercher les deux clés des freins tout au fond.', couleurs: 5, coups: 20, buts: { giants: true, keys: true, cages: true, jelly: true },
+  { nom: 'Comment ça se freine, une comète ?', idee: 'La Terre approche, et personne n\'a jamais essayé ! Entre les deux gros sabots, un seul passage : use-les, décolle la courroie, et va chercher les deux clés des freins tout au fond.', couleurs: 5, coups: 19, buts: { giants: true, keys: true, cages: true, jelly: true },
     plan: [
       '         ',
       ' _______ ',
@@ -206,7 +206,7 @@ export default [
       '  _____  ',
       '   ___   '] },
 
-  { nom: 'Sur le bout de la langue', idee: 'Odilon a quatre-vingt-quatre ans, et il a oublié la fin ! Elle est là, tout au bout : dégage ses deux joues, puis descends la langue jusqu\'à la pointe.', couleurs: 5, coups: 22, buts: { giants: true, treasures: true },
+  { nom: 'Sur le bout de la langue', idee: 'Odilon, l\'enfant de la devinette, a quatre-vingt-quatre ans et il a oublié la fin ! Elle est là, tout au bout : dégage ses deux joues, puis descends la langue jusqu\'à la pointe.', couleurs: 5, coups: 22, buts: { giants: true, treasures: true },
     plan: [
       '  _____  ',
       ' _______ ',

@@ -63,7 +63,7 @@ export default [
     fond: ['...JJJ...', '..JJJJJ..', '.JJJJJJJ.', N, N, N, N, N, N, N, N],
     tresors: [[3, 0, 3, 2], [1, 2, 3, 1], [5, 2, 3, 1]] },
 
-  { nom: 'Qui a posé ce dé ici ?', idee: 'Un dé à coudre grand comme une maison ! Use-le par les deux côtés à la fois, et décolle la poussière qu\'il a laissée sur l\'étagère.', couleurs: 5, coups: 19, envers: true, buts: { giants: true, jelly: true },
+  { nom: 'Qui a posé ce dé ici ?', idee: 'Un dé à coudre grand comme une maison ! Use-le par les deux côtés à la fois, et décolle la poussière qu\'il a laissée sur l\'étagère.', couleurs: 5, coups: 18, envers: true, buts: { giants: true, jelly: true },
     plan: [
       _, _, _, _, _, _, _, _, _,
       '__     __',
@@ -72,7 +72,7 @@ export default [
     geants: [[3, 2, 3, 4, 15], [2, 6, 5, 1, 12]] },
 
   // 7. DIFFICILE
-  { nom: 'L\'armoire aux mille étoffes', idee: 'Deux grandes portes, trois clés posées tout en haut, et les plus beaux tissus derrière : vise les clés tout de suite, il faudra du temps pour les étagères.', couleurs: 5, coups: 22, envers: true, buts: { keys: true, treasures: true },
+  { nom: 'L\'armoire aux mille étoffes', idee: 'Deux grandes portes, trois clés tout en haut, derrière une planche d\'or, et les plus beaux tissus derrière : vise les clés tout de suite, il faudra du temps pour les étagères.', couleurs: 5, coups: 22, envers: true, buts: { keys: true, treasures: true },
     plan: [
       '333KKK333',
       '333333333',
@@ -109,7 +109,7 @@ export default [
     tresors: [[0, 1, 4, 1], [5, 1, 3, 1], [1, 5, 3, 1], [4, 5, 4, 1], [1, 9, 4, 1], [6, 9, 3, 1]] },
 
   // 10. LE GRAND TABLEAU
-  { nom: 'L\'aurore vue d\'en haut', idee: 'D\'ici, on voit toute l\'étoffe onduler sous sa tringle d\'or, avec une couleur roulée dans chaque vague : suis une vague jusqu\'au bout, ou décroche la tringle pour tout ouvrir ?', couleurs: 5, coups: 23, envers: true, buts: { treasures: true, crates: true },
+  { nom: 'L\'aurore vue d\'en haut', idee: 'D\'ici, on voit toute l\'étoffe onduler sous sa tringle d\'or, avec une couleur roulée dans chaque vague : commence par les vagues du bas, ou décroche d\'abord la tringle ?', couleurs: 5, coups: 22, envers: true, buts: { treasures: true, crates: true },
     plan: [
       '333333333',
       '__ ___ __',
@@ -133,10 +133,10 @@ export default [
     fond: [N, 'jjj...jjj', 'jjj...jjj', N, N, N, '.JJ...JJ.', '.JJ...JJ.', '.JJ...JJ.', N, N],
     tresors: [[0, 1, 3, 2], [6, 1, 3, 2], [1, 6, 2, 3], [6, 6, 2, 3]] },
 
-  { nom: 'Les grands ciseaux', idee: 'Les deux lames mordent dans l\'ourlet doré, là-haut : passe par la vis au milieu, chaque bonbon spécial posé là sert les deux lames.', couleurs: 5, coups: 24, envers: true, buts: { crates: true, jelly: true },
+  { nom: 'Les grands ciseaux', idee: 'Les deux lames mordent dans l\'ourlet, là-haut : passe par la vis au milieu, chaque bonbon spécial posé là sert les deux lames.', couleurs: 5, coups: 24, envers: true, buts: { crates: true, jelly: true },
     plan: [
-      '33__ __33',
-      '333_ _333',
+      '222_ _222',
+      '222_ _222',
       '____ ____',
       '____ ____',
       ' _______ ',
@@ -165,7 +165,7 @@ export default [
     tresors: [[0, 0, 3, 2], [6, 0, 3, 2]] },
 
   // 14. REPOS
-  { nom: 'Un coup de queue dans la neige', idee: 'Ourlet s\'étire, sa queue balaie la neige du ciel, et chaque flocon devient une étincelle : fais filer des rayés et ramasse du jaune.', couleurs: 5, coups: 19, envers: true, buts: { special: { r: 10 }, collect: { 2: 55 } },
+  { nom: 'Un coup de queue dans la neige', idee: 'Ourlet s\'étire, sa queue balaie la neige du ciel, et chaque flocon devient une étincelle : fais filer des rayés et ramasse du jaune.', couleurs: 5, coups: 18, envers: true, buts: { special: { r: 10 }, collect: { 2: 55 } },
     plan: [
       '    ___  ',
       '   _____ ',
@@ -195,7 +195,7 @@ export default [
     fond: [N, N, N, N, N, N, N, N, '.JJJJJJ..', '.JJJJJJ..', '.JJJJJJ..'],
     tresors: [[1, 8, 3, 3], [4, 8, 3, 3]] },
 
-  { nom: 'La machine pique droit', idee: 'Tac tac tac ! Le tissu avance d\'un côté, revient de l\'autre, et les points passent sous l\'aiguille : ouvre-les au passage pour monter jusqu\'aux canettes.', couleurs: 5, coups: 21, envers: true, buts: { treasures: true, crates: true, cages: true },
+  { nom: 'La machine pique droit', idee: 'Tac tac tac ! Le tissu avance d\'un côté, revient de l\'autre, et les points passent sous l\'aiguille : ouvre-les au passage pour monter jusqu\'aux canettes.', couleurs: 5, coups: 20, envers: true, buts: { treasures: true, crates: true, cages: true },
     plan: [
       '333333333',
       '333333333',
@@ -203,7 +203,7 @@ export default [
       ' ___ ___ ',
       ' ___ ___ '],
     sur: [N, N, N, 'KK.KKK.KK', N, 'KK.KKK.KK', N, N, N, N, N],
-    fond: ['JJ.JJJ.JJ', 'JJ.JJJ.JJ', N, N, N, N, N, N, N, N, N],
+    fond: ['jj.JJJ.jj', 'jj.JJJ.jj', N, N, N, N, N, N, N, N, N],
     tresors: [[0, 0, 2, 2], [3, 0, 3, 2], [7, 0, 2, 2]],
     tapis: [[3, 1], [5, -1]] },
 
@@ -220,7 +220,7 @@ export default [
     geants: [[0, 3, 2, 5, 11], [7, 3, 2, 5, 11]] },
 
   // 18. REPOS
-  { nom: 'La robe pend au cintre', idee: 'Et si, en couleurs, plus personne ne reconnaissait la Nuit ? Elle hésite. En attendant, du rouge et du bleu pour lui préparer une infusion.', couleurs: 5, coups: 20, buts: { collect: { 0: 58, 4: 58 } },
+  { nom: 'La robe pend au cintre', idee: 'Et si, en couleurs, plus personne ne reconnaissait la Nuit ? Elle hésite. En attendant, du rouge et du bleu pour lui préparer une infusion.', couleurs: 5, coups: 19, buts: { collect: { 0: 58, 4: 58 } },
     plan: [
       '   ___   ',
       '     _   ',

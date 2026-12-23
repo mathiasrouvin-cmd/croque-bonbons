@@ -61,9 +61,9 @@ export default [
       '33F333F33'] },
 
   // --- Une heure d'été ---
-  { nom: 'Deux volcans à la réglisse', idee: 'Pas plus hauts qu\'un tabouret, mais quel caractère ! Croque la réglisse pour qu\'elle ne déborde pas, et souffle les étincelles qui retombent autour.', couleurs: 5, coups: 23, meche: 10, buts: { choco: true, timers: true, crates: true },
+  { nom: 'Deux volcans à la réglisse', idee: 'Pas plus hauts qu\'un tabouret, mais quel caractère ! Croque la réglisse pour qu\'elle ne déborde pas, et souffle les étincelles qui retombent autour.', couleurs: 5, coups: 24, meche: 10, buts: { choco: true, timers: true, crates: true },
     plan: [
-      '   ___   ',
+      V,
       ' _______ ', _, _, _, _, _,
       '_XX___XX_',
       '3XX___XX3',

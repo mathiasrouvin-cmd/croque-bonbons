@@ -1,10 +1,10 @@
 {
-  "code": 24,
+  "code": 25,
   "shell": 5,
-  "name": "2.9.0",
+  "name": "2.10.0",
   "news": [
-    "Niveaux 301 à 1300 entièrement redessinés à la main : 50 nouveaux chapitres, chacun avec son histoire et son gardien.",
-    "La difficulté monte pas à pas : chaque niveau est réglé un par un.",
-    "Une surprise attend les plus courageux au niveau 1000."
+    "Niveaux 1301 à 2000 entièrement redessinés à la main : 35 nouveaux chapitres, chacun avec son histoire et son gardien.",
+    "Cap sur l'espace : à partir du niveau 1801, dix chapitres de la Lune jusqu'au Royaume Sucré.",
+    "Une grande finale vous attend au niveau 2000."
   ]
 }
