@@ -71,7 +71,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 .cell,.jelly,.piece,.cursor{position:absolute;left:0;top:0;width:var(--s);height:var(--s);}
 .cell,.jelly,.cursor{transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)))}
 .cell{background:#f1edff}.cell.odd{background:#e2dafc}
-.jelly{pointer-events:none;transition:opacity .25s,background-color .25s;opacity:0}.jelly.j1,.jelly.j2{opacity:1;background:#ff9cc3;box-shadow:inset 0 0 0 3px #ffd3e4}.jelly.j2{background:#ff4f92;box-shadow:inset 0 0 0 5px #ffd3e4}
+.jelly{pointer-events:none;transition:opacity .25s;opacity:0}.jelly.j1,.jelly.j2{opacity:1}
 .piece{will-change:transform}.piece i{position:absolute;inset:1.5%;background-size:contain;background-position:center;background-repeat:no-repeat}
 .piece .tm::before{content:"";position:absolute;inset:21%;border-radius:50%;background:#3a1024;border:2px solid #fff}.piece .tm::after{content:attr(data-t);position:absolute;inset:27%;display:grid;place-items:center;color:#fff;font:400 calc(var(--s) * .36)/1 Lilita,sans-serif;letter-spacing:-.03em}
 .piece .hot::before{background:#d81e5b}
@@ -129,11 +129,10 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 .piece .cm::before{content:none}/* Caméléon : demandé par le client, à garder. La pastille montre le VRAI bonbon suivant, en grand (forme et couleur). */
 .piece .cm{background-size:80%;background-position:0 0}.piece .cm::after{box-sizing:border-box;width:62%;height:62%;border:max(2px,calc(var(--s,40px)*.05)) solid #7b3fc4;right:-6%;bottom:-6%}
 
-/* Lisibilité : cases d'une seule couleur, trous à travers lesquels on voit le décor, gelée bien marquée */
+/* Lisibilité : cases d'une seule couleur, trous à travers lesquels on voit le décor */
 .cell{background:#a5b2e0;box-shadow:0 0 0 .6px #a5b2e0}.cell::before{content:"";position:absolute;inset:1px;border-radius:14%;background:#b3bfe9}
 .rim{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)));border-radius:3px;background:#f39a1f;box-shadow:0 0 0 3px #f39a1f}
 #game .stage{background:none;box-shadow:none}#game .board{clip-path:inset(-3px -10px -10px)}#game .board.aim{clip-path:none}
-.jelly.j1{background:#7ff0da;box-shadow:0 0 0 .6px #7ff0da,inset 0 0 0 1px #b4fbec}.jelly.j2{background:#12a08c;box-shadow:0 0 0 .6px #12a08c,inset 0 0 0 1px #45c3b1}
 .piece i{inset:4%}.piece i[class^="p-11"]{inset:0}
 .halo{position:absolute;inset:0;z-index:4;pointer-events:none;filter:drop-shadow(0 0 2px #b35a00) drop-shadow(0 0 5px #fff3a0)}.halo b{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)));border:0 solid #fff27a}
 .halo .t{border-top-width:3px}.halo .d{border-bottom-width:3px}.halo .l{border-left-width:3px}.halo .r{border-right-width:3px}

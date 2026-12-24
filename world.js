@@ -52,7 +52,7 @@ export const toolOf = n => ({ 10: 'shuffle', 0: 'hammer' })[n % PER] ?? null;
 /** Niveau où chaque nouveauté apparaît, avec son conseil. */
 export const NEWS = {
   special: [3, 'Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.'],
-  jelly: [4, 'La gelée turquoise disparaît quand tu détruis le bonbon posé dessus.'],
+  jelly: [4, 'La neige fond quand tu détruis le bonbon posé dessus. Si elle est prise dans la glace bleue, il faut deux coups.'],
   crates: [2, 'Les caramels se cassent quand tu fais un alignement juste à côté.'],
   cherries: [10, 'Vide les cases sous la cerise pour la faire tomber tout en bas.'],
   choco: [13, 'Casse le chocolat en faisant un alignement à côté. Si tu n\'en casses pas pendant un coup, il s\'étend !'],
@@ -61,7 +61,7 @@ export const NEWS = {
   eggs: [43, 'Casse l\'œuf surprise par des alignements voisins : un bonbon spécial en sort !'],
   cham: [63, 'Le caméléon change de couleur à chaque coup. La pastille montre sa prochaine couleur.'],
   up: [83, 'Monde à l\'envers : ici, les bonbons tombent vers le haut !'],
-  treasures: [101, 'Un trésor est caché sous la gelée. Efface toute la gelée qui le recouvre pour le trouver !'],
+  treasures: [101, 'Un trésor est caché sous la neige. Efface toute la neige qui le recouvre pour le trouver !'],
   giants: [121, 'Ce géant prend plusieurs cases. Fais des alignements à côté pour l\'user : le chiffre montre les coups qui restent.'],
   flies: [141, 'L\'abeille change de bonbon à chaque coup. Aligne le bonbon où elle s\'est posée pour l\'attraper !'],
   jam: [161, 'Fais un alignement qui touche la confiture : elle s\'étale sur toutes les cases du coup.'],
