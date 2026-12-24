@@ -2777,5 +2777,7 @@ Android : bonbons dessinés par la carte graphique, avec des explosions plus bel
 Les bombes cassent le sol : nouvelles fissures sous les bonbons.|Bombs now crack the floor beneath the sweets.
 La gelée devient de la neige, bien plus facile à voir.|Jelly is now snow, and much easier to see.
 Neige prise dans la glace bleue : il faut deux coups.|Snow frozen under blue ice takes two hits.
+Boule magique + bonbon spécial : les lasers transforment chaque cible, puis tout part.|Magic ball + special sweet: lasers transform every target, then they all go off.
+Bonbons spéciaux plus lents et plus forts, sans voile sombre sur le plateau.|Special sweets are slower and punchier, with no dark veil over the board.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

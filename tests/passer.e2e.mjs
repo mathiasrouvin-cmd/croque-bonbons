@@ -24,14 +24,15 @@ const step = async p => {
 
 /** Gagne le niveau 1 puis renvoie le temps entre l'annonce de la victoire et la boîte de résultat. */
 async function play(how) {
-  const p = await (await br.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' })).newPage(); p.setDefaultTimeout(20000);
+  const p = await (await br.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: 'reduce', serviceWorkers: 'block' })).newPage(); p.setDefaultTimeout(20000);
+  await p.route(/game\.js/, async q => { const f = await q.fetch(), c = await f.text(), a = 'this.els = new Map(); this.busy = true;'; assert.ok(c.includes(a)); await q.fulfill({ response: f, body: c.replace(a, 'globalThis.partieEnCours = this; ' + a) }); }); // pour savoir quand le jeu accepte un geste
   p.on('pageerror', e => errs.push(e.message)); await p.goto(`http://localhost:${srv.address().port}/`);
   await p.click('.node.now'); await p.getByRole('button', { name: 'J\'ai compris' }).click(); await p.getByRole('button', { name: 'Jouer' }).click();
-  // Un coup, puis on attend que le plateau soit calme : un geste après la victoire passerait déjà les animations
-  const open = () => p.locator('#modal').evaluate(d => d.open), calm = () => p.evaluate(() => [...document.querySelectorAll('.piece')].map(e => e.dataset.i + e.firstChild.className).join());
+  // Un coup, puis on attend que le jeu rende la main : un geste pendant une animation est ignoré, et après la victoire il passerait déjà les animations
+  const open = () => p.locator('#modal').evaluate(d => d.open), libre = () => p.waitForFunction(() => { const g = globalThis.partieEnCours; return (g && !g.busy) || document.querySelector('.skip') || document.querySelector('#modal').open; }, null, { timeout: 30000 });
   for (let k = 0; k < 40 && !(await p.locator('.skip').count()) && !(await open()); k++) {
-    await step(p);
-    for (let a = null, b; !(await p.locator('.skip').count()) && (b = await calm()) !== a; a = b) await p.waitForTimeout(450);
+    await libre(); if (await p.locator('.skip').count() || await open()) break;
+    await step(p); await libre();
   }
   if (!(await p.locator('.skip').count()) && await open()) { await p.close(); return play(how); } // le robot joue sans regarder l'objectif : il perd parfois, on refait une partie
   await p.locator('.skip').waitFor(); const t = Date.now(), [shown, reste] = await p.evaluate(() => ['.points b', '.moves b'].map(q => +document.querySelector(q).textContent.replace(/\D/g, '')));
