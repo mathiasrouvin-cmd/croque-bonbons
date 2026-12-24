@@ -74,7 +74,7 @@
 #game.haut .dock::before{inset:-24px 0 0}#game.haut .ami.debout{display:block}
 
 /* ---------- Blocs ---------- */
-.jelly.j1,.jelly.j2{background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;box-shadow:none}
+.jelly.j1,.jelly.j2{background:none;box-shadow:none}.ourlet{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)));pointer-events:none;transition:opacity .25s}.ourlet.parti{opacity:0}.jelly::before,.ourlet::before{content:"";position:absolute;inset:-20%;background:center/100% 100% no-repeat}
 .voile{position:absolute;left:0;top:0;width:calc(var(--s)*var(--w,1));height:calc(var(--s)*var(--h,1));transform:translate(calc(var(--x)*var(--s)),calc(var(--y)*var(--s)));opacity:.6;pointer-events:none}.voile svg{display:block;width:100%;height:100%}
 .piece i{inset:2.5%}.piece i[class^="p-11"]{inset:0}.fog{box-shadow:none;scale:1.025}.gate,.belt{background-size:101% 101%}
 .piece .tm::before{inset:9%;border:0;border-radius:0;background-color:transparent;background-position:center;background-size:contain;background-repeat:no-repeat}.piece .tm::after{inset:20% 26% 10% 20%;font-size:calc(var(--s)*.46);color:#fff;-webkit-text-stroke:calc(var(--s)*.07) #12082a;paint-order:stroke fill}.piece .hot::after{-webkit-text-stroke-color:#4a0014}

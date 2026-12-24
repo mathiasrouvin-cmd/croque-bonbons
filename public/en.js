@@ -80,14 +80,14 @@ Le miroir recopie ton alignement de l'autre côté du plateau. Joue à gauche po
 Certains géants sont vivants ! L'un marche après chaque coup, l'un lance un bonbon spécial quand on le touche, l'autre se coupe en deux.|Some giants are alive! One walks after each turn, one throws a special candy when hit, and another splits in two.
 Détruis les {} géants|Destroy the {} giants
 Détruis le géant|Destroy the giant
-Trouve les {} trésors sous la gelée|Find the {} treasures under the jelly
-Trouve le trésor sous la gelée|Find the treasure under the jelly
+Trouve les {} trésors sous la neige|Find the {} treasures under the snow
+Trouve le trésor sous la neige|Find the treasure under the snow
 Étale la confiture sur {} cases|Spread the jam over {} squares
 Casse les {} clés|Break the {} keys
 Casse les {} flacons|Break the {} bottles
 Retire les {} cœurs du gardien|Take away the guardian's {} hearts
 Récolte {} bonbons {}|Collect {} {} candies
-Efface toute la gelée|Clear all the jelly
+Efface toute la neige|Clear all the snow
 Casse les {} caramels|Break the {} toffees
 Fais descendre {} cerises|Bring down {} cherries
 Fais descendre la cerise|Bring down the cherry
@@ -122,7 +122,7 @@ Un L ou un T donne un bonbon explosif : une petite bombe qui souffle tout autour
 Échange deux bonbons spéciaux entre eux pour un effet géant.|Swap two special candies together for a giant effect.
 Forme un carré de 4 : le bonbon-hélice s'envole vers la case la plus utile. Échange-le avec un rayé ou un explosif pour qu'il l'emporte !|Make a square of 4: the propeller candy flies to the most useful square. Swap it with a striped or explosive one and it carries it along!
 Aligne 4 bonbons pour créer un rayé qui vide toute une ligne.|Line up 4 candies to make a striped one that clears a whole line.
-La gelée turquoise disparaît quand tu détruis le bonbon posé dessus.|Turquoise jelly disappears when you destroy the candy on top.
+La neige fond quand tu détruis le bonbon posé dessus. Si elle est prise dans la glace bleue, il faut deux coups.|Snow melts when you destroy the candy on top. If it is frozen under blue ice, it takes two hits.
 Les caramels se cassent quand tu fais un alignement juste à côté.|Toffees break when you make a match right next to them.
 Vide les cases sous la cerise pour la faire tomber tout en bas.|Clear the squares under the cherry to drop it to the bottom.
 Casse le chocolat en faisant un alignement à côté. Si tu n'en casses pas pendant un coup, il s'étend !|Break chocolate by matching next to it. If you break none during a move, it spreads!
@@ -448,7 +448,7 @@ Démonstration animée|Animated demo
 Aligner 3 bonbons|Match 3 candies
 Le bonbon rayé|The striped candy
 Le bonbon explosif|The exploding candy
-La gelée|Jelly
+La neige|Snow
 La boule magique|The magic ball
 Mélanger deux spéciaux|Combine two specials
 Les caramels|Toffees
@@ -483,7 +483,7 @@ Chocolat|Chocolate
 Monde à l'envers|Upside-down world
 En route !|Let's go!
 Ouvert !|Open!
-Un trésor est caché sous la gelée. Efface toute la gelée qui le recouvre pour le trouver !|A treasure is hidden under the jelly. Clear all the jelly covering it to find it!
+Un trésor est caché sous la neige. Efface toute la neige qui le recouvre pour le trouver !|A treasure is hidden under the snow. Clear all the snow covering it to find it!
 Ce géant prend plusieurs cases. Fais des alignements à côté pour l'user : le chiffre montre les coups qui restent.|This giant fills several squares. Make matches next to it to wear it down: the number shows the hits left.
 L'abeille change de bonbon à chaque coup. Aligne le bonbon où elle s'est posée pour l'attraper !|The bee moves to another candy every turn. Match the candy it is sitting on to catch it!
 Fais un alignement qui touche la confiture : elle s'étale sur toutes les cases du coup.|Make a match that touches the jam: it spreads to every square of the match.
@@ -2775,5 +2775,7 @@ Un écran de chargement avant chaque partie : tout est prêt avant le premier co
 Neuf nouveaux blocs : brume, hérissons, coffres, noix, poules, rails, boîtes, miroir et lampes.|Nine new blocks: mist, hedgehogs, chests, nuts, hens, rails, tins, mirror and lamps.
 Android : bonbons dessinés par la carte graphique, avec des explosions plus belles.|Android: sweets are now drawn by the graphics chip, with better-looking explosions.
 Les bombes cassent le sol : nouvelles fissures sous les bonbons.|Bombs now crack the floor beneath the sweets.
+La gelée devient de la neige, bien plus facile à voir.|Jelly is now snow, and much easier to see.
+Neige prise dans la glace bleue : il faut deux coups.|Snow frozen under blue ice takes two hits.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));

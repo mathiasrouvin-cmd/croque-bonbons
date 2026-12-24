@@ -13,7 +13,7 @@ Un chapitre = un lieu, deux blocs vedettes et 20 niveaux qui racontent quelque c
 - `conte` : `['français', 'english']`, UNE phrase affichée à la joueuse avant le niveau, 90 caractères au plus. C'est l'histoire qui avance, drôle ou tendre, au présent, avec le héros du chapitre ; pas une consigne. `en` : le nom du niveau en anglais.
 - `plan` : 11 lignes de 9 caractères. Espace = trou ; `_` bonbon ; `1` `2` `3` caisse à 1, 2, 3 coups ; `X` chocolat (s'étend) ; `E` `F` œuf à 1, 2 coups ; `K` clé ; `G` case fermée par une porte ; `a` `b` `c` `d` `e` flacon rouge, rose, jaune, vert, bleu ; `O` ballon à gonfler 3 fois, `o` 2 fois (dès 301) ; `U` bulle (dès 401).
 - `sur` (facultatif) : 11 x 9, ce qui est posé sur un bonbon. `.` rien ; `k` `K` prison à 1, 2 couches ; `b` abeille ; `m` caméléon ; `t` pétard (donner aussi `meche: 6 à 15`).
-- `fond` (facultatif) : 11 x 9. `.` rien ; `j` `J` gelée à 1, 2 couches ; `c` confiture de départ.
+- `fond` (facultatif) : 11 x 9. `.` rien ; `j` `J` gelée à 1, 2 couches (dessinée en neige, puis en neige sous la glace) ; `c` confiture de départ.
 - `coffres: [[x, y, [couleurs]]]` (2 x 2 cases, 1 à 3 cadenas, dès 501), `rails: [[[x, y], [x, y], …]]` (les coins du trajet ; le train part du premier et doit arriver au dernier, dès 601), `miroir: true` (dès 701). Buts : `balloons`, `bubbles`, `chests`, `rails` à `true` ; le miroir n'est pas un but.
 - `geants: [[x, y, largeur, hauteur, coups 1-8, pouvoir]]` (pouvoir facultatif, dès 361 : `'marche'`, `'cadeau'` ou `'double'`), `tresors: [[x, y, largeur, hauteur]]` (entièrement sous la gelée), `tapis: [[ligne, 1 ou -1]]` (rangée entière de 9 cases sans trou), `cerises: n`, `envers: true` (tout tombe vers le haut). x de 0 à 8, y de 0 (haut) à 10.
 

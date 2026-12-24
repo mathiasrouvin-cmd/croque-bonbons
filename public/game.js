@@ -119,6 +119,11 @@ class Game {
     const box = (cls, i, w = 1, t = 1, html = '') => this.board.appendChild(h(cls, { style: `--x:${i % W};--y:${(i / W) | 0};--w:${w};--h:${t}`, html }));
     for (const [y, d] of this.level.belts ?? []) for (let x = 0; x < W; x++) this.board.insertBefore(h('.belt' + (d < 0 ? '.left' : ''), { style: `--x:${x};--y:${y}` }), this.jellies[0]);
     this.loot = this.b.treasures.map((t, n) => { const el = box('.loot', t.i, t.w, t.h, lootArt(n, t.w, t.h)); this.board.insertBefore(el, this.jellies[0]); el.voile = box('.voile', t.i, t.w, t.h, lootArt(n, t.w, t.h, true)); return el; });
+    // La nappe de neige déborde sur les cases voisines, jamais sur le cadre
+    this.ourlets = this.b.jelly.map((v, i) => {
+      if (!v) return null; const x = i % W, y = (i / W) | 0, bord = (a, b) => a < 0 || b < 0 || a >= W || b >= H || this.b.wall[b * W + a] ? '0' : '-20%', c = [bord(x, y - 1), bord(x + 1, y), bord(x, y + 1), bord(x - 1, y)];
+      const el = this.board.insertBefore(h('.ourlet', { style: `--x:${x};--y:${y}` }), this.jellies[0]); if (c.includes('0')) el.style.clipPath = this.jellies[i].style.clipPath = `inset(${c.join(' ')})`; return el;
+    });
     for (const [y, d] of this.level.belts ?? []) this.board.append(h('.rail' + (d < 0 ? '.left' : ''), { style: `--y:${y}` }));
     this.jams = this.b.jam?.map((v, i) => box('.jam' + (v ? '.on' : ''), i));
     this.gateEls = this.b.gates.map(i => [i, box('.gate', i)]);
@@ -160,7 +165,7 @@ class Game {
   decor(root, p) {
     const mur = i => this.b.wall[i], mask = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => !mur(y * W + x))), s = this.board.clientWidth / W || CASE, large = (innerWidth - W * s) / 2 * CASE / s > 8;
     const cote = q => root.querySelector(q).getBoundingClientRect().bottom, d = this.dock.getBoundingClientRect(), lieux = { t0: this.board.getBoundingClientRect().top, bar: cote('.bar'), hud: cote('.hud') }; // tout mesurer avant de rien changer
-    this.cadre.style.cssText = `--m:${MARGE / CASE};--hc:${(H * CASE + 2 * MARGE + 14) / CASE};background-image:url("data:image/svg+xml,${encodeURIComponent(autonome(cadrePlateau(mask, CASE, MARGE, large ? {} : { e: 1.3, w: 4.4, o: .7 })))}")`;
+    this.cadre.style.cssText = `--m:${MARGE / CASE};--hc:${(H * CASE + 2 * MARGE + 14) / CASE};background-image:url("data:image/svg+xml,${encodeURIComponent(autonome(cadrePlateau(mask, CASE, MARGE, { ...(large ? {} : { e: 1.3, w: 4.4, o: .7 }), ...(this.level.jelly && { sol: ['#9a9be6', '#abaef0'] }) /* sol plus foncé : la neige ressort */ })))}")`;
     root.style.background = `linear-gradient(${p.ciel.join()})`; const peint = this.paysage(root, p, s, lieux); this.dock.style.setProperty('--comptoir', fond('comptoir', Math.round((d.height + 26) * 390 / d.width)));
     // Croquin s'assoit dans un coin découpé du plateau ; sans coin libre, il se tient sur le comptoir s'il y a la place
     const assise = x => { let y = 0; while (y < H && mur(y * W + x)) y++; return y > +root.style.getPropertyValue('--r0') && y < 5 ? y : 0; }, x = assise(0) ? 0 : assise(W - 1) ? W - 1 : -1;
@@ -431,7 +436,7 @@ class Game {
       const ok = g.k === 'boss' ? s.fx.map(f => f.i) : g.k[0] === 's' ? made : this.shown.flatMap((p, i) => p && (g.k === 'jelly' ? s.jelly[i] < this.jellyShown[i] : g.k === 'cages' ? p.k && (gone(i) || !s.cells[i].k) : g.k === 'jam' ? s.jam[i] && !this.jams[i].classList.contains('on') : g.k === 'flies' ? p.b && gone(i) : gone(i) && (/^c\d$/.test(g.k) ? p.c === +g.k[1] : p.c === { crates: CRATE, choco: CHOCO, eggs: EGG, cherries: CHERRY, vases: VASE, keys: KEY, balloons: BALLOON, bubbles: BUBBLE, hedgehogs: HEDGE, nuts: NUT, tins: TIN, lamps: LAMP, golden: GOLD }[g.k])) ? [i] : []);
       const el = g.k === 'boss' ? this.bossEl.firstChild : this.goalEls[n].firstChild;
       ok.slice(0, 6).forEach((i, m) => {
-        const t = when(i) + 120 + m * 55, p = this.shown[i]; this.fx.orb(i, el, g.k === 'jelly' ? '#7fe9f5' : p ? colorOf(p) : '#ffd45a', t, 620);
+        const t = when(i) + 120 + m * 55, p = this.shown[i]; this.fx.orb(i, el, g.k === 'jelly' ? '#cfe6ff' : p ? colorOf(p) : '#ffd45a', t, 620);
         if (g.k !== 'boss') el.animate([{ transform: 'none' }, { transform: 'scale(1.4) rotate(-8deg)', offset: 0.35 }, { transform: 'none' }], { duration: 260, delay: t + 600, easing: 'ease-out' });
       });
     });
@@ -468,7 +473,7 @@ class Game {
     });
     this.status(s);
   }
-  jelly(i, v) { const c = 'jelly j' + v; if (this.jellies[i].className !== c) { this.jellies[i].className = c; return true; } }
+  jelly(i, v) { const c = 'jelly j' + v; if (this.jellies[i].className !== c) { this.jellies[i].className = c; if (!v) this.ourlets[i]?.classList.add('parti'); return true; } }
   /** Images clés d'un bonbon : l'éclat n'est gardé qu'avec PixiJS, où il ne coûte rien. */
   eclat(images) { return this.P ? images : mat(images); }
   grow(el, delay = 0) {
