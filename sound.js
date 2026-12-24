@@ -111,15 +111,15 @@ export const SOUNDS = {
   charge: (d, len = 0.2) => { breath(d, len, 220, 900, 0.1, 0.9); osc(120, 330, at(d), len, 0.12, len * 0.45, 'triangle', len * 0.9); },
   /** Vrombissement d'hélice qui monte, puis un impact. */
   fly: d => {
-    for (let i = 0; i < 11; i++) bubble(210 + i * 24 + (i % 2) * 40, d + i * 0.052, 0.07);
-    breath(d, 0.58, 300, 1100, 0.09, 1.1); thud(d + 0.6, 0.18, 1200, 150, 0.35); crunch(d + 0.61, 0.16); bell(note(6), d + 0.62, 0.05, 0.45);
+    for (let i = 0; i < 11; i++) bubble(210 + i * 24 + (i % 2) * 40, d + i * 0.071, 0.07);
+    breath(d, 0.8, 300, 1100, 0.09, 1.1); thud(d + 0.82, 0.18, 1200, 150, 0.35); crunch(d + 0.83, 0.16); bell(note(6), d + 0.84, 0.05, 0.45);
   },
   /** Montée électrique, pluie d'étincelles accordées, puis souffle final. */
-  bomb: (d, count = 8) => {
-    osc(90, 360, at(d), 0.42, 0.18, 0.12, 'triangle', 0.4); osc(136, 540, at(d), 0.4, 0.07, 0.15, 'triangle', 0.38);
+  bomb: (d, count = 8, pas = 0.045, charge = 0.36, transforme = false) => { // une note par laser ; transforme : un accord au lieu du souffle
+    osc(90, 360, at(d), charge + 0.06, 0.18, 0.12, 'triangle', charge + 0.04); osc(136, 540, at(d), charge + 0.04, 0.07, 0.15, 'triangle', charge + 0.02);
     const n = Math.min(count, 12);
-    for (let i = 0; i < n; i++) { mallet(note((i * 2) % 9), d + 0.36 + i * 0.045, 0.085, 0.3); grain(d + 0.36 + i * 0.045, rnd(700, 1400), 0.12); }
-    explode(d + 0.42 + n * 0.045, 0.6, 0.65);
+    const e = pas * count / n || pas; for (let i = 0; i < n; i++) { mallet(note((i * 2) % 9), d + charge + i * e, 0.085, 0.3); grain(d + charge + i * e, rnd(700, 1400), 0.12); }
+    if (transforme) [0, 2, 4, 7].forEach((x, i) => bell(note(x), d + charge + n * e + i * 0.07, 0.07, 0.7)); else explode(d + charge + 0.06 + n * e, 0.6, 0.65);
   },
   /** Naissance d'un bonbon spécial : aspiration, éclosion ronde, puis arpège qui monte. big = 2 pour la boule magique. */
   make: (d = 0, big = 1) => {
@@ -129,7 +129,7 @@ export const SOUNDS = {
     for (let i = 0; i < 5 * big; i++) grain(d + 0.1 + i * 0.05, rnd(900, 1700), 0.06);
   },
   /** Deux bonbons spéciaux tournent et fusionnent : la tension monte. */
-  fuse: () => { osc(98, 392, at(0), 0.46, 0.2, 0.2, 'triangle', 0.45); osc(147, 588, at(0), 0.44, 0.08, 0.22, 'triangle', 0.43); breath(0, 0.48, 220, 1300, 0.16); for (let i = 0; i < 8; i++) bubble(note(i % 7) * 0.8, 0.44 * Math.sqrt(i / 8), 0.06); },
+  fuse: () => { osc(98, 392, at(0), 0.66, 0.2, 0.28, 'triangle', 0.65); osc(147, 588, at(0), 0.64, 0.08, 0.3, 'triangle', 0.63); breath(0, 0.68, 220, 1300, 0.16); for (let i = 0; i < 8; i++) bubble(note(i % 7) * 0.8, 0.64 * Math.sqrt(i / 8), 0.06); },
   crate: d => { thud(d, 0.13, 1100, 180, 0.42); mallet(rnd(145, 170), d, 0.17, 0.14); for (let i = 0; i < 4; i++) grain(d + 0.03 + i * rnd(0.02, 0.04), rnd(500, 1100), 0.15); },
   pompe: (d = 0) => { breath(d, 0.22, 300, 1000, 0.12); osc(180, 330, at(d), 0.22, 0.1, 0.06); },
   bulle: (d = 0) => { bubble(rnd(420, 520), d, 0.09); bubble(rnd(620, 760), d + 0.07, 0.06); },

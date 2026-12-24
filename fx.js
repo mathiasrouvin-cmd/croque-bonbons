@@ -53,12 +53,13 @@ export function fissurer(board, avant, i, r, sol, delay) {
     for (let b = t; b < t + h; b++) for (let a = l; a < l + w; a++) if (sol(b * W + a)) g.rect(a - 0.02, b - 0.02, 1.04, 1.04); g.clip(); g.translate(x, y); dessin(g); return boite.appendChild(c);
   };
   const halo = (g, q, tons) => { const k = g.createRadialGradient(0, 0, 0, 0, 0, q); tons.forEach((c, n) => k.addColorStop(n / (tons.length - 1), c)); g.fillStyle = k; g.fillRect(-q, -q, 2 * q, 2 * q); }, plein = (g, c, p) => { g.fillStyle = c; g.fill(p); };
-  couche(g => { halo(g, R * 1.2, ['#5a1c4a88', '#5a1c4a55', '#5a1c4a00']); g.save(); g.translate(0.035, 0.06); plein(g, '#fffffff2', trou); g.restore(); plein(g, '#4a1040', trou); plein(g, '#2e0830', fond); }); // bord éclairé, paroi, fond éteint
+  couche(g => { halo(g, R * 0.6, ['#5a1c4a44', '#5a1c4a00']); g.save(); g.translate(0.035, 0.06); plein(g, '#fffffff2', trou); g.restore(); plein(g, '#4a1040', trou); plein(g, '#2e0830', fond); }); // bord éclairé, paroi, fond éteint
   const chaud = couche(g => { halo(g, R * 0.95, ['#ff9a3d99', '#ff9a3d44', '#ff9a3d00']); plein(g, '#4a1040', trou); plein(g, '#a04a6a', fond); plein(g, '#ffe06a', coeur); }); // la braise, qui s'éteint
   boite.className = 'fissure'; boite.style.cssText = `left:${l / W * 100}%;top:${t / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;transform-origin:${(x - l) / w * 100}% ${(y - t) / h * 100}%`; board.insertBefore(boite, avant);
   const duration = big ? 1500 : 1250; boite.animate([{ transform: 'scale(.25)', opacity: 0 }, { transform: 'scale(.8)', opacity: 1, offset: 0.06 }, { transform: 'none', opacity: 1, offset: 0.16 }, { transform: 'none', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 0 }], { duration, delay, fill: 'both' });
   chaud.animate([{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.85 }, { opacity: 0 }], { duration, delay, fill: 'both' }); setTimeout(() => boite.remove(), delay + duration);
 }
+const LENTEUR = 1.35;
 let riche = false; // bonbons dessinés par PixiJS : la page a de la marge, les effets gardent toute leur finesse
 let quality = 1; // baisse d'elle-même si le téléphone peine, et reste ainsi pour la suite
 const DEHORS = typeof document === 'undefined' && typeof WorkerGlobalScope !== 'undefined'; // ce fichier tourne dans l'atelier des effets
@@ -84,6 +85,8 @@ export class Fx {
   /** Garde-fou sans lien avec l'affichage : une fois le dernier effet terminé, la toile est vidée et cachée quoi qu'il arrive. */
   watch() { const left = this.until - performance.now(); this.dog = left > 0 ? setTimeout(() => this.watch(), left + 200) : 0; if (left <= 0) this.stop(); }
   stop() { cancelAnimationFrame(this.raf); clearTimeout(this.dog); this.raf = this.dog = this.until = 0; this.items = []; this.montrer(false); this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, this.c.width, this.c.height); }
+  /** Comme add, au ralenti : les grands moments prennent leur temps. */
+  lent(delay, dur, draw, light) { this.add(delay, dur * LENTEUR, (g, p, t) => draw(g, p, t / LENTEUR), light); }
   many(n) { return Math.max(2, Math.round(n * quality)); }
   frame() {
     if (DEHORS && !riche && performance.now() - this.last < 9.7) { this.raf = requestAnimationFrame(() => this.frame()); return; } // écran à 120 Hz : les effets se contentent de 60 (à 90 Hz, 11,1 ms par image, on les dessine toutes), les bonbons gardent tout
@@ -108,17 +111,11 @@ export class Fx {
   }
 
   // ---------- Briques ----------
-  /** Ombre violette locale : sur le plateau clair, c'est elle qui fait briller les lumières posées dessus. */
-  shade(x, y, r, delay, dur, a = 0.6) { this.add(delay, dur, (g, p) => stamp(g, 'puff', x, y, r, '#2a0a45', a * Math.min(1, p * 9) * (1 - p) ** 1.5)); }
-  /** Pénombre : fait ressortir la lumière des grands moments. */
-  dim(delay, dur, a = 0.5) {
-    this.add(delay, dur, (g, p) => { const v = this.view; g.globalAlpha = a * Math.min(1, p * 5, (1 - p) * 3.5); g.fillStyle = '#16041f'; g.fillRect(v.l, v.t, v.r - v.l, v.b - v.t); });
-  }
   /** Braises : traits lumineux projetés, freinés par l'air puis rattrapés par la gravité. */
   embers(x, y, color, delay, n, v, life = 900, up = 1.5) {
     const bits = Array.from({ length: this.many(n) }, (_, k) => { const a = rnd(0, TAU), s = v * rnd(0.35, 1); return { vx: Math.cos(a) * s, vy: Math.sin(a) * s - up, w: rnd(0.04, 0.1), c: k % 3 ? color : '#fff3c4', e: rnd(0.6, 1) }; });
     const at = (b, t) => { const d = (1 - Math.exp(-3 * t)) / 3; return [x + b.vx * d, y + b.vy * d + 3.2 * t * t]; };
-    this.add(delay, life, (g, p, t) => {
+    this.lent(delay, life, (g, p, t) => {
       g.lineCap = 'round';
       for (const b of bits) {
         const q = p / b.e; if (q >= 1) continue;
@@ -180,7 +177,7 @@ export class Fx {
   }
   /** Bonbon rayé : deux comètes filent vers les bords et sèment des étincelles. pace : ms par case, calé sur la casse. */
   beam(i, dir, color, delay, power = 1, pace = 42) {
-    const hz = dir === 'h', N = hz ? W : H, c = hz ? cx(i) : cy(i), l = hz ? cy(i) : cx(i), far = Math.max(c, N - c) + 1.5, run = far * pace, dur = run + 420, xy = (u, v) => hz ? [u, v] : [v, u];
+    const hz = dir === 'h', N = hz ? W : H, c = hz ? cx(i) : cy(i), l = hz ? cy(i) : cx(i), far = Math.max(c, N - c) + 1.5, run = far * pace, dur = run + 560, xy = (u, v) => hz ? [u, v] : [v, u];
     this.add(delay, dur, (g, p, t) => {
       if (!hz) g.transform(0, 1, 1, 0, 0, 0); // même dessin, axes échangés
       const ms = t * 1000, reach = Math.min(far, ms / pace), fade = 1 - clamp((ms - run * 0.6) / (dur - run * 0.6)), from = Math.max(-1.2, c - reach), to = Math.min(N + 1.2, c + reach), len = to - from;
@@ -195,7 +192,7 @@ export class Fx {
     const x = cx(i), y = cy(i), R = r + 0.9;
     if (r > 4) return this.nova(x, y, delay);
     if (r) return this.boom(x, y, r, color, delay, power);
-    this.add(delay, 480, (g, p) => { const e = out(p); glow(g, x, y, 0.5 + 0.8 * e, color, 0.9 * (1 - p)); ring(g, x, y, 1.05 * e, 0.3 * (1 - p), color, 1 - p); });
+    this.lent(delay, 480, (g, p) => { const e = out(p); glow(g, x, y, 0.5 + 0.8 * e, color, 0.9 * (1 - p)); ring(g, x, y, 1.05 * e, 0.3 * (1 - p), color, 1 - p); });
     this.embers(x, y, color, delay, 6, 4.5, 600);
   }
   /** La bombe : cratère fissuré, éclair en étoile, boule de feu épaisse, onde de choc, puis fumée. Dessinée en couleurs pleines pour rester forte sur fond clair. */
@@ -203,11 +200,11 @@ export class Fx {
     const R = r + 0.7, big = r > 3, full = power > 0.6, puffs = this.many(full ? 12 + r * 6 : 6), life = big ? 1050 : 850;
     // Éclair en étoile, comme dans une bande dessinée
     const tips = Array.from({ length: 28 }, (_, k) => [k / 28 * TAU, k % 2 ? 0.55 : rnd(0.95, 1.3)]);
-    this.add(delay, 260, (g, p) => { for (const [z, c] of [[1.12, '#ff5a1e'], [0.92, '#ffd23a'], [0.62, '#fffdf0']]) { g.globalAlpha = p < 0.45 ? 1 : (1 - p) / 0.55; g.fillStyle = c; g.beginPath(); for (const [a, l] of tips) { const d = R * l * z * (0.55 + 0.6 * out(p)); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.fill(); } });
+    this.lent(delay, 260, (g, p) => { for (const [z, c] of [[1.12, '#ff5a1e'], [0.92, '#ffd23a'], [0.62, '#fffdf0']]) { g.globalAlpha = p < 0.45 ? 1 : (1 - p) / 0.55; g.fillStyle = c; g.beginPath(); for (const [a, l] of tips) { const d = R * l * z * (0.55 + 0.6 * out(p)); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.fill(); } });
     // Boule de feu : ronds pleins cernés de sombre, du blanc au rouge, puis fumée
     const balls = Array.from({ length: puffs }, (_, k) => ({ a: rnd(0, TAU), d: R * Math.sqrt((k + 0.5) / puffs) * 0.95, s: rnd(0.42, 0.8) * (big ? 1.35 : 1), l: rnd(0, 0.14) }));
     const heat = q => q < 0.12 ? '#fffbe0' : q < 0.26 ? '#ffe04a' : q < 0.42 ? '#ff9a1f' : q < 0.56 ? '#ec4a1c' : '#d9bccb';
-    this.add(delay + 100, life, (g, p) => {
+    this.lent(delay + 100, life, (g, p) => {
       for (const edge of [true, false]) for (const b of balls) {
         const q = clamp((p - b.l) / (1 - b.l)); if (!q) continue;
         const e = out(Math.min(1, q * 1.7)), z = b.s * (0.5 + 0.75 * e) * (q > 0.5 ? 1 - (q - 0.5) * 1.1 : 1); if (z <= 0) continue;
@@ -216,7 +213,7 @@ export class Fx {
       }
     });
     // Ondes de choc qui dépassent largement la zone détruite
-    for (const [lag, w, c] of big ? [[0, 0.7, '#ffffff'], [90, 0.5, '#ff8a1e'], [200, 0.35, color]] : [[0, 0.5, '#ffffff'], [80, 0.32, '#ff8a1e']]) this.add(delay + lag, big ? 720 : 520, (g, p) => { const e = out(p); ring(g, x, y, R * (0.5 + 1.5 * e), (w + 0.16) * (1 - p), '#7a1c12', (1 - p) * 0.55); ring(g, x, y, R * (0.5 + 1.5 * e), w * (1 - p), c, 1 - p); });
+    for (const [lag, w, c] of big ? [[0, 0.7, '#ffffff'], [90, 0.5, '#ff8a1e'], [200, 0.35, color]] : [[0, 0.5, '#ffffff'], [80, 0.32, '#ff8a1e']]) this.lent(delay + lag, big ? 720 : 520, (g, p) => { const e = out(p); ring(g, x, y, R * (0.5 + 1.5 * e), (w + 0.16) * (1 - p), '#7a1c12', (1 - p) * 0.55); ring(g, x, y, R * (0.5 + 1.5 * e), w * (1 - p), c, 1 - p); });
     this.embers(x, y, FIRE, delay, (24 + r * 12) * power, 11 + r * 3, 1150, 3);
   }
   /** Un bonbon soufflé par une bombe : ses vrais morceaux sont projetés loin du centre (ox, oy), grossissent vers le joueur puis tombent hors de l'écran. */
@@ -224,7 +221,7 @@ export class Fx {
     const cut = shards(cls), x = cx(i), y = cy(i), n = quality > 0.7 ? 4 : 2; if (!cut) return this.burst(i, color, delay, 6);
     const away = Math.atan2(y - oy || rnd(-1, 1), x - ox || rnd(-1, 1)), near = 1.25 - 0.09 * Math.hypot(x - ox, y - oy), Q = [[-0.27, -0.27], [0.25, -0.27], [0.25, 0.25], [-0.27, 0.25]];
     const bits = Array.from({ length: n }, (_, k) => { const m = n === 4 ? k : k * 2, a = away + rnd(-0.75, 0.75), v = force * near * rnd(0.55, 1.25); return { c: cut[m], q: Q[m], vx: Math.cos(a) * v, vy: Math.sin(a) * v - rnd(3, 7), w: rnd(-13, 13), z: rnd(0.25, 0.8) }; });
-    this.add(delay, 1350, (g, p, t) => {
+    this.lent(delay, 1350, (g, p, t) => {
       for (const b of bits) {
         const d = (1 - Math.exp(-1.5 * t)) / 1.5, z = 1 + b.z * Math.min(1, t * 2.5); g.save(); g.translate(x + b.q[0] + b.vx * d, y + b.q[1] + b.vy * d + 9 * t * t); g.rotate(b.w * t); g.scale(z, z);
         g.globalAlpha = Math.min(1, (1 - p) * 4); g.drawImage(b.c, -0.5 - b.q[0], -0.5 - b.q[1], 1, 1); g.restore();
@@ -233,7 +230,7 @@ export class Fx {
   }
   /** Deux boules magiques : tout l'écran s'embrase en arc-en-ciel. */
   nova(x, y, delay) {
-    this.add(delay, 1500, (g, p) => {
+    this.lent(delay, 1500, (g, p) => {
       const e = out(p); glow(g, x, y, 3 + 9 * e, '#ffffff', 0.8 * (1 - clamp(p / 0.4))); glow(g, x, y, 2 + 8 * e, '#c07bff', 0.6 * (1 - p));
       RAINBOW.forEach((c, k) => { const q = clamp((p - k * 0.07) / 0.6); if (q && q < 1) ring(g, x, y, 11 * out(q), 0.75 * (1 - q) + 0.05, c, 1 - q); });
     }, true);
@@ -254,10 +251,10 @@ export class Fx {
     }, true);
   }
   /** La boule magique se charge : anneau de six couleurs qui tourne de plus en plus vite. */
-  charge(i, delay, dur) {
+  charge(i, delay, dur, tient = 0) { // tient : temps pendant lequel elle continue de tirer
     const x = cx(i), y = cy(i);
     this.gather(x, y, 2.4, RAINBOW, delay, dur, 18);
-    this.add(delay, dur + 500, (g, p) => { const a = Math.min(1, p * 4) * Math.min(1, (1 - p) * 2.5); RAINBOW.forEach((c, k) => { const t = k / 6 * TAU + p * p * 14; for (let m = 0; m < 5; m++) glow(g, x + Math.cos(t - m * 0.13) * 0.72, y + Math.sin(t - m * 0.13) * 0.72, 0.3 - m * 0.04, m ? c : '#ffffff', a * (1 - m / 5)); }); }, true);
+    this.add(delay, dur + 500 + tient, (g, p) => { const a = Math.min(1, p * 4) * Math.min(1, (1 - p) * 2.5); RAINBOW.forEach((c, k) => { const t = k / 6 * TAU + p * p * 14; for (let m = 0; m < 5; m++) glow(g, x + Math.cos(t - m * 0.13) * 0.72, y + Math.sin(t - m * 0.13) * 0.72, 0.3 - m * 0.04, m ? c : '#ffffff', a * (1 - m / 5)); }); }, true);
     this.rays(x, y, 3.2, '#c07bff', delay + dur * 0.5, dur + 500, 0.7);
   }
 
@@ -269,8 +266,6 @@ export class Fx {
       const x0 = cx(j) - x, y0 = cy(j) - y, d = Math.hypot(x0, y0), a = Math.atan2(y0, x0);
       this.add(0, t0 + 60, (g, p) => { for (let k = 0; k < 7; k++) { const u = clamp(p - k * 0.045), e = u * u, dd = d * (1 - e), aa = a + e * 2.2; glow(g, x + Math.cos(aa) * dd, y + Math.sin(aa) * dd, 0.42 - k * 0.045, k ? color : '#ffffff', 0.8 * (1 - k / 7)); } }, true);
     }
-    if (magic) this.dim(0, 1300, 0.6);
-    this.shade(x, y, magic ? 5 : 2.2, t0 - 120, magic ? 1450 : 780, 0.85);
     this.rays(x, y, magic ? 4.2 : 2.6, magic ? '#ffd9ff' : color, t0, magic ? 1300 : 850, 0.9);
     this.add(t0, 620, (g, p) => { const e = out(p); glow(g, x, y, 0.8 + 1.1 * e, '#ffffff', 0.85 * (1 - clamp(p / 0.45))); ring(g, x, y, 0.4 + 1.5 * e, 0.28 * (1 - p), color, 1 - p); ring(g, x, y, 0.3 + e, 0.12 * (1 - p), '#ffffff', 1 - p); }, true);
     this.twinkle(x, y, magic ? 2 : 1.1, magic ? '#ffffff' : color, t0 + 60, magic ? 16 : 7);
@@ -287,7 +282,7 @@ export class Fx {
   /** Deux bonbons spéciaux se cherchent, tournent l'un autour de l'autre et fusionnent. */
   fuse(a, b, ca, cb, dur) {
     const x = (cx(a) + cx(b)) / 2, y = (cy(a) + cy(b)) / 2;
-    this.dim(0, dur + 900, 0.7); this.gather(x, y, 3.6, [ca, cb, '#ffffff'], 0, dur, 26); this.rays(x, y, 4.5, GOLD, dur * 0.45, dur * 1.3, 0.8);
+    this.gather(x, y, 3.6, [ca, cb, '#ffffff'], 0, dur, 26); this.rays(x, y, 4.5, GOLD, dur * 0.45, dur * 1.3, 0.8);
     this.add(dur - 40, 520, (g, p) => { glow(g, x, y, 1 + 2.6 * out(p), '#ffffff', 0.8 * (1 - p)); ring(g, x, y, 3.4 * out(p), 0.35 * (1 - p), cb, 1 - p); }, true);
   }
   // ---------- Récompenses ----------
@@ -370,6 +365,6 @@ class FxLoin {
   orb(i, el, ...a) { this.dire('orb', i, this.but(el), ...a); }
   trail(at, ...a) { this.dire('trail', Array.from({ length: 41 }, (_, k) => at(k / 40)), ...a); }
 }
-for (const nom of ['shade', 'dim', 'embers', 'twinkle', 'rays', 'gather', 'fire', 'burst', 'beam', 'blast', 'shatter', 'bolt', 'charge', 'birth', 'fuse', 'party']) FxLoin.prototype[nom] = function (...a) { this.dire(nom, ...a); };
+for (const nom of ['embers', 'twinkle', 'rays', 'gather', 'fire', 'burst', 'beam', 'blast', 'shatter', 'bolt', 'charge', 'birth', 'fuse', 'party']) FxLoin.prototype[nom] = function (...a) { this.dire(nom, ...a); };
 /** Effets d'une partie : dans l'atelier s'il est prêt, sinon dans la page. */
 export const ouvrirFx = (canvas, home) => { preparerFx(); return pret ? new FxLoin(canvas, home) : new Fx(canvas, home); };
