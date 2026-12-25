@@ -6,7 +6,7 @@ En ligne : **3.1.0** (code 37, shell 5). `lisible`, `main` et `blocs` sont au m�
 - Interface en français simple ; toute phrase nouvelle a sa ligne `Français|English` dans `public/en.js` (`tests/parametres.e2e.mjs` signale les oublis).
 - Lisibilité d'abord : bonbons grands, simples, bien distincts (rose et non violet, trop proche du bleu) ; fond de page clair ; fond de plateau uni avec des cases visibles, pas de damier.
 - Seuls les indices bougent tout seuls. Sons doux, jamais stridents, mais explosions avec de l'impact et des animations un peu lentes.
-- Toucher l'écran passe les animations de fin. La mise à jour est proposée à chaque ouverture.
+- Toucher l'écran passe les animations de fin. La mise à jour s'installe toute seule à l'ouverture, derrière l'écran de démarrage ; si le jeu est déjà ouvert, elle est proposée sur la carte et avant chaque niveau.
 - Chaque nouveauté a son mini-tuto animé (`tuto.js`) et arrive seule, sur un niveau facile.
 - Difficulté : exigeante, réglée avec le robot moyen existant (`tools/calibre.mjs`). Un robot très fort a été essayé puis écarté : il ne représente pas un vrai joueur.
 - Pas de chapitres répétitifs, pas de gros blocs à taper dix fois : géants rares, 5 à 8 coups, vivants.

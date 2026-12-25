@@ -9,6 +9,7 @@
 #accueil .mot{position:relative;width:min(74vw,440px);aspect-ratio:474/152}#accueil .l path{fill:none;stroke:#fff3e2;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
 #accueil .l{animation:pop .42s calc(var(--i)*55ms) cubic-bezier(.2,.9,.3,1) both}#accueil .n{animation:noue .8s .1s cubic-bezier(.2,.9,.25,1) both}
 .vite #accueil .studio{display:none}.vite #accueil .barre i{animation-delay:0s}
+#accueil.maj{animation-delay:60s}#accueil.maj .barre i{animation:barre 16s cubic-bezier(.15,.7,.3,1) both}#accueil .etat{position:absolute;left:0;right:0;bottom:calc(8% + 34px);margin:0;text-align:center;font:400 24px/1.2 Lilita,system-ui,sans-serif;color:#fff;-webkit-text-stroke:.2em #7a0b3b;paint-order:stroke fill}
 #accueil.fini{opacity:0;transition:opacity .28s .16s;pointer-events:none}#accueil.fini .barre i{animation:none;transition:transform .16s}
 /* Les pages s'ouvrent une première fois derrière l'écran : dessinées pour de vrai, donc prêtes, mais jamais vues */
 .repet{position:fixed;z-index:98;overflow:hidden;pointer-events:none}#accueil~#modal,#accueil~#modal::backdrop{opacity:.01!important;animation:none!important;transition:none!important}#accueil~#modal,#accueil~#modal *{pointer-events:none!important}

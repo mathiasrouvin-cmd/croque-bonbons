@@ -172,6 +172,8 @@ Impossible de vérifier. Regarde ta connexion et réessaie.|Could not check. Che
 La version {} n'a pas pu être téléchargée. Réessaie dans un moment.|Version {} could not be downloaded. Try again in a moment.
 Mise à jour disponible|Update available
 Nouvelle version prête|New version ready
+Mise à jour du jeu…|Updating the game…
+Jeu mis à jour : version {}|Game updated: version {}
 Le fichier se télécharge dans ton navigateur : ouvre-le pour l'installer. Ta progression est conservée.|The file downloads in your browser: open it to install. Your progress is kept.
 Plus tard|Later
 Télécharger|Download
@@ -2779,5 +2781,6 @@ La gelée devient de la neige, bien plus facile à voir.|Jelly is now snow, and 
 Neige prise dans la glace bleue : il faut deux coups.|Snow frozen under blue ice takes two hits.
 Boule magique + bonbon spécial : les lasers transforment chaque cible, puis tout part.|Magic ball + special sweet: lasers transform every target, then they all go off.
 Bonbons spéciaux plus lents et plus forts, sans voile sombre sur le plateau.|Special sweets are slower and punchier, with no dark veil over the board.
+Les mises à jour s'installent toutes seules à l'ouverture du jeu.|Updates now install by themselves when the game opens.
 `;
 export default t.split('\n').filter(l => l.includes('|')).map(l => l.split('|'));
