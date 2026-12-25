@@ -1,9 +1,8 @@
 {
-  "code": 40,
+  "code": 41,
   "shell": 5,
-  "name": "3.4.0",
+  "name": "3.4.1",
   "news": [
-    "Boule magique + bonbon spécial : les lasers transforment chaque cible, puis tout part.",
-    "Bonbons spéciaux plus lents et plus forts, sans voile sombre sur le plateau."
+    "Les mises à jour s'installent toutes seules à l'ouverture du jeu."
   ]
 }

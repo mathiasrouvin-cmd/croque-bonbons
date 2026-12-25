@@ -10,7 +10,7 @@ import { sceneOf, duoOf, BLOCKS, PER, CHAPTERS, HARD, hardOf, colorsOf, chapterO
 import { S, save, player, progress, reached, starsFor, finishLevel, onChange, sync, spend, buy, stock, COST, STAR, MORE, canPay, unsure, owed, useOwed, dropMoves, giftReady, online, finishGoogle, lives, nextLife, loseLife, today, LIVES } from './api.js';
 import { playGame, preparerPartie } from './game.js';
 import { play } from './sound.js';
-import { checkUpdate, bootOk } from './update.js';
+import { checkUpdate, bootOk, majAuDemarrage, apresDemarrage, proposerMaj } from './update.js';
 import { guildView, rankView, profileView, stopGuild, rename, prevoir } from './social.js';
 import { settingsView, mayPlay } from './settings.js';
 import { FEASTS, FEAST_FROM, FRUIT, BOOSTS, openFeast, album, hearts, clock, itemPic, livesBox, calendarBox, boostRow, seriesRow, startWith, missionToken, podiums, note, shelf, announce, waiting } from './fetes.js';
@@ -143,7 +143,7 @@ let launching = false; // du paiement des bonus à la fin de la partie, aucune a
 
 /** chosen : bonus de départ cochés, d'abord ceux déjà payés et pas encore joués ; err : message à montrer dans la boîte. */
 async function start(n, chosen = owed(), err = null) {
-  if (launching || !(await mayPlay())) return;
+  if (launching || await proposerMaj() || !(await mayPlay())) return;
   const isNew = !progress()[n];
   if (isNew && !lives() && !(await livesBox(true))) return go('map');
   const L = LEVELS[n - 1], news = freshLesson(n, L, reached()), lessons = lessonsFor(n, L);
@@ -225,16 +225,18 @@ async function demarrer() {
   // Ce qui touche à la sauvegarde se fait tout de suite, avant la fin du chargement de la page
   { // partie fermée en plein jeu la dernière fois
     const g = S.playing; delete S.playing; dropMoves();
-    if (g?.moved && g.isNew && !progress()[g.n]) { const say = [lives() !== Infinity ? 'Partie interrompue : tu perds une vie.' : null, fallen(fail(g.n, { moved: 1 }))].filter(Boolean); if (say.length) accueilParti.then(() => setTimeout(() => toast(say.join(' ')), 300)); }
+    if (g?.moved && g.isNew && !progress()[g.n]) { const say = [lives() !== Infinity ? 'Partie interrompue : tu perds une vie.' : null, fallen(fail(g.n, { moved: 1 }))].filter(Boolean); if (say.length) { S.avis = say.join(' '); save(); } }
+    // Gardé jusqu'à l'affichage : une mise à jour peut recharger le jeu avant. Après elle, « Jeu mis à jour » passe d'abord.
+    if (S.avis) { let maj = false; try { maj = !!sessionStorage.maj; } catch { /* rien */ } accueilParti.then(() => setTimeout(() => { toast(S.avis); delete S.avis; save(); }, maj ? 3500 : 300)); }
   }
   lives(); onChange(header);
   await pause(); installPieces(); await pause(); poserRoyaume(); poserCarte(); await pause();
   go('map'); await affichee();
   let avant = JSON.stringify(progress());
   const suivre = () => { const p = JSON.stringify(progress()); if (online() && tab === 'map' && $('#game').hidden && !$('#modal').open && p !== avant) { avant = p; go('map'); } }, envoi = sync();
-  quitterAccueil(preparer(envoi.then(suivre, () => {}))); envoi.then(() => accueilParti).then(() => { suivre(); if (online()) setTimeout(prevoir, 1500); });
-  const google = finishGoogle(); google.catch(() => {}).then(bootOk); // dès que le jeu tourne : fermer l'APK pendant le logo ne doit pas ramener l'ancienne version
-  google.finally(() => accueilParti).then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; return checkUpdate(true); }).then(pause).then(announce);
+  const google = finishGoogle(), lance = google.catch(() => {}).then(bootOk); // dès que le jeu tourne : fermer l'APK pendant le logo ne doit pas ramener l'ancienne version
+  quitterAccueil(preparer(envoi.then(suivre, () => {})), majAuDemarrage(lance, google.then(Boolean, () => true)).catch(() => {})); envoi.then(() => accueilParti).then(() => { suivre(); if (online()) setTimeout(prevoir, 1500); });
+  google.finally(() => accueilParti).then(m => { if (m) { go('me'); m === 'created' ? rename(() => go('me'), true) : toast(m); } }, e => toast(e.message)).then(() => { started = true; return apresDemarrage(); }).then(pause).then(announce);
 }
 /** Derrière l'écran de démarrage : données du serveur, images, puis chaque page et chaque fenêtre de la carte ouvertes une première fois. Rien ne se charge plus ensuite. */
 async function preparer(envoi) {
